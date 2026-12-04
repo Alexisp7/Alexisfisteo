@@ -1,0 +1,110 @@
+/* Apuntes y tareas por curso: hoja blanca con acento vino */
+.ap{
+  --ap-papel:#ffffff; --ap-tinta:#1d1a20; --ap-gris:#68616c; --ap-tenue:#9a93a0;
+  --ap-linea:#ebe6ec; --ap-vino:#6d2142; --ap-vino-2:#8e3358; --ap-velo:#f8f1f4;
+  position:relative; z-index:2; isolation:isolate;
+  width:100vw; margin-left:calc(50% - 50vw);
+  background:var(--ap-papel); color:var(--ap-tinta);
+  font:400 15px/1.6 Inter,'Helvetica Neue',Arial,sans-serif; -webkit-font-smoothing:antialiased;
+  color-scheme:light; text-align:left;
+}
+.ap *,.ap *::before,.ap *::after{box-sizing:border-box}
+.ap :where(h2,h3,h4,p,ol,ul,figure){margin:0;padding:0}
+:where(.ap) a{color:inherit;text-decoration:none;border:0}
+.ap ::selection{background:rgba(109,33,66,.16)}
+.ap-marco{max-width:1180px;margin:0 auto;padding:96px 48px 112px}
+
+/* cabecera */
+.ap-cab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,34ch);gap:24px 56px;align-items:end;padding-bottom:40px;border-bottom:1px solid var(--ap-tinta)}
+.ap-cab h2{font:500 clamp(44px,6vw,76px)/.95 'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em;color:var(--ap-tinta)}
+.ap-cab p{color:var(--ap-gris);font-size:14px;line-height:1.65}
+
+.ap-cuerpo{display:grid;grid-template-columns:230px minmax(0,1fr);gap:64px;padding-top:48px}
+
+/* índice */
+.ap .ap-indice{display:block;gap:0}
+.ap-indice ol{list-style:none;position:sticky;top:32px;display:grid;gap:2px}
+.ap .ap-indice a{box-shadow:none;display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0 10px 14px;border-left:1px solid var(--ap-linea);color:var(--ap-gris);font-size:13.5px;line-height:1.35;transition:color .2s,border-color .2s}
+.ap-indice b{font-weight:500;font-variant-numeric:tabular-nums;color:var(--ap-tenue);font-size:12px}
+.ap-indice a:hover,.ap-indice a[aria-current="true"]{color:var(--ap-tinta);border-left-color:var(--ap-vino)}
+.ap-indice a[aria-current="true"] b{color:var(--ap-vino)}
+
+/* subsección */
+.ap-sub{scroll-margin-top:24px}
+.ap-sub + .ap-sub{margin-top:88px}
+.ap-sub-cab{display:grid;grid-template-columns:1fr auto;column-gap:24px;row-gap:8px;align-items:baseline;margin-bottom:28px}
+.ap-sub-cab h3{font:500 clamp(30px,3.4vw,40px)/1.08 'Cormorant Garamond',Georgia,serif;color:var(--ap-tinta)}
+.ap-periodo{font-size:12.5px;color:var(--ap-vino);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ap-nota{grid-column:1/-1;color:var(--ap-gris);font-size:14px;max-width:62ch}
+
+/* pestañas */
+.ap-pestanas{display:flex;gap:28px;border-bottom:1px solid var(--ap-linea);margin-bottom:8px}
+.ap-pestanas button{appearance:none;background:none;border:0;padding:12px 0 13px;margin-bottom:-1px;font:500 14px Inter,Arial,sans-serif;color:var(--ap-gris);cursor:pointer;border-bottom:1.5px solid transparent;transition:color .2s,border-color .2s}
+.ap-pestanas button span{font-weight:400;color:var(--ap-tenue);margin-left:4px;font-variant-numeric:tabular-nums}
+.ap-pestanas button:hover{color:var(--ap-tinta)}
+.ap-pestanas button[aria-selected="true"]{color:var(--ap-vino);border-bottom-color:var(--ap-vino)}
+.ap-pestanas button[aria-selected="true"] span{color:var(--ap-vino-2)}
+
+/* lista con hilo del semestre */
+.ap-lista{list-style:none;position:relative;padding-left:34px}
+.ap-lista::before{content:"";position:absolute;left:6px;top:34px;bottom:34px;width:1px;background:linear-gradient(var(--ap-vino),rgba(109,33,66,.22))}
+.ap-fila{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:20px;align-items:center;padding:20px 0;border-bottom:1px solid var(--ap-linea)}
+.ap-fila:last-child{border-bottom:0}
+.ap-nodo{position:absolute;left:-33px;top:50%;width:11px;height:11px;margin-top:-5.5px;border:1px solid var(--ap-vino);border-radius:50%;background:var(--ap-papel);transition:background .2s,transform .2s}
+.ap-fila:hover .ap-nodo,.ap-fila:focus-within .ap-nodo{background:var(--ap-vino);transform:scale(1.15)}
+.ap-etq{font-size:12px;color:var(--ap-vino);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.ap-texto h4{font:500 22px/1.2 'Cormorant Garamond',Georgia,serif;color:var(--ap-tinta)}
+.ap-desc{color:var(--ap-gris);font-size:13.5px;line-height:1.55;margin-top:5px;max-width:66ch}
+.ap-pags{font-size:12.5px;color:var(--ap-gris);text-align:right;font-variant-numeric:tabular-nums;line-height:1.5}
+.ap-peso{display:block;color:var(--ap-tenue);font-size:11.5px}
+.ap-acc{display:flex;align-items:center;gap:6px}
+.ap-ver{display:inline-flex;align-items:center;height:34px;padding:0 16px;border:1px solid var(--ap-vino);border-radius:17px;color:var(--ap-vino);font-size:13px;font-weight:500;transition:background .2s,color .2s}
+.ap-ver:hover{background:var(--ap-vino);color:#fff}
+.ap-bajar{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--ap-gris);transition:background .2s,color .2s}
+.ap-bajar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.ap-bajar:hover{background:var(--ap-velo);color:var(--ap-vino)}
+.ap a:focus-visible,.ap button:focus-visible{outline:2px solid var(--ap-vino);outline-offset:3px}
+
+/* vista previa de la primera página */
+.ap-vista{position:fixed;left:0;top:0;z-index:30;pointer-events:none;width:210px;padding:8px;background:#fff;border:1px solid var(--ap-linea);box-shadow:0 18px 40px -18px rgba(60,20,40,.35);opacity:0;transform:translate3d(-999px,0,0);transition:opacity .18s ease}
+.ap-vista.horizontal{width:300px}
+.ap-vista img{display:block;width:100%;height:auto}
+.ap-vista.on{opacity:1}
+
+/* visor */
+.ap-visor{width:min(1100px,94vw);height:min(92vh,1400px);max-width:none;max-height:none;padding:0;border:0;background:#fff;color:var(--ap-tinta);box-shadow:0 30px 80px -20px rgba(0,0,0,.5);font-family:Inter,Arial,sans-serif}
+.ap-visor[open]{display:flex;flex-direction:column}
+.ap-visor::backdrop{background:rgba(29,26,32,.62)}
+.ap-visor header{display:flex;align-items:center;gap:20px;padding:14px 18px 14px 24px;border-bottom:1px solid var(--ap-linea)}
+.ap-visor h2{flex:1;min-width:0;font:500 22px/1.2 'Cormorant Garamond',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-visor header a{font-size:13px;color:var(--ap-vino);white-space:nowrap}
+.ap-visor header a:hover{text-decoration:underline;text-underline-offset:3px}
+.ap-visor-cerrar{appearance:none;width:36px;height:36px;border:0;border-radius:50%;background:none;font:300 26px/1 Inter,Arial,sans-serif;color:var(--ap-gris);cursor:pointer}
+.ap-visor-cerrar:hover{background:var(--ap-velo);color:var(--ap-vino)}
+.ap-visor iframe{flex:1;width:100%;border:0;background:#f4f2f5}
+html.ap-abierto{overflow:hidden}
+
+@media (max-width:960px){
+  .ap-marco{padding:72px 32px 88px}
+  .ap-cab{grid-template-columns:1fr}
+  .ap-cuerpo{grid-template-columns:1fr;gap:36px;padding-top:28px}
+  .ap-indice ol{position:static;display:flex;flex-wrap:wrap;gap:8px}
+  .ap-indice a{border:1px solid var(--ap-linea);border-radius:18px;padding:7px 14px;gap:10px}
+  .ap-vista{display:none}
+}
+@media (max-width:640px){
+  .ap-marco{padding:56px 16px 72px}
+  .ap-lista{padding-left:26px}
+  .ap-lista::before{left:5px}
+  .ap-nodo{left:-26px;width:10px;height:10px;margin-top:-5px;top:30px}
+  .ap-fila{grid-template-columns:1fr auto;gap:10px 14px;align-items:end}
+  .ap-texto{grid-column:1/-1}
+  .ap-pags{text-align:left}
+  .ap-peso{display:inline;margin-left:6px}
+  .ap-sub-cab{grid-template-columns:1fr}
+  .ap-visor{width:100vw;height:100dvh}
+  .ap-visor-nueva{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ap *{transition:none!important}}
+.ap .ap-visor{position:fixed;inset:0;margin:auto}
+.ap h2,.ap h3,.ap h4{font-variant-numeric:lining-nums}

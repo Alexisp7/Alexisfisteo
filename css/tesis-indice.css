@@ -1,0 +1,65 @@
+/* Índice de los cursos que vienen de la tesis (Mecánica cuántica y Computación cuántica):
+   un «Índice general» de libro con líneas de puntos, en vino sobre blanco. */
+.ti { --t-tinta:#1d1a20; --t-tinta-2:#46404a; --t-tinta-3:#7a7380; --t-regla:#e7e2e8; --t-vino:#6d2142; --t-oro:#A8791A;
+  max-width:860px; margin:0 auto; padding:72px 24px 40px; color:var(--t-tinta); font:400 17px/1.65 Newsreader, Georgia, serif; }
+.ti a { color:var(--t-vino); text-decoration:none; }
+.ti-cab { padding-bottom:34px; border-bottom:1px solid var(--t-tinta); }
+.ti-serie { font:700 10px 'Space Mono',monospace; letter-spacing:.26em; text-transform:uppercase; color:var(--t-tinta-3); }
+.ti-cab h1 { margin:16px 0 0; font:500 clamp(46px,7vw,78px)/.98 'Cormorant Garamond',serif; letter-spacing:-.01em; color:var(--t-tinta); }
+.ti-cab h1 em { color:var(--t-vino); }
+.ti-lema { margin-top:18px; max-width:60ch; font:italic 400 21px/1.5 'Cormorant Garamond',serif; color:var(--t-tinta-2); }
+.ti-fuente { margin-top:20px; max-width:70ch; padding-left:14px; border-left:2px solid var(--t-vino); font:400 13px/1.6 Inter, Arial, sans-serif; color:var(--t-tinta-3); }
+.ti-fuente em { color:var(--t-tinta-2); }
+.ti-otro { margin-top:16px; font:400 13px/1.6 Inter, Arial, sans-serif; color:var(--t-tinta-3); }
+.ti-otro a { border-bottom:1px solid rgba(109,33,66,.25); }
+.ti-k { margin-top:44px; font:700 10px 'Space Mono',monospace; letter-spacing:.26em; text-transform:uppercase; color:var(--t-tinta-3); }
+.ti-lista { list-style:none; margin:10px 0 0; padding:0; }
+.ti-cap { padding:20px 0 18px; border-bottom:1px solid var(--t-regla); }
+.ti-a { display:flex; align-items:baseline; gap:16px; color:var(--t-tinta) !important; }
+.ti-n { flex:none; min-width:66px; font:700 12px 'Space Mono',monospace; letter-spacing:.04em; color:var(--t-vino); }
+.ti-t { font:500 25px/1.2 'Cormorant Garamond',serif; transition:color .25s; }
+.ti-pts { flex:1 1 40px; min-width:24px; align-self:center; height:1px; margin-top:8px; background:radial-gradient(circle, var(--t-tinta-3) .8px, transparent 1.2px) 0 50%/7px 3px repeat-x; opacity:.55; }
+.ti-ir { flex:none; font:700 10px 'Space Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--t-vino); }
+.ti-ir i { display:inline-block; margin-left:8px; font-style:normal; transition:transform .3s cubic-bezier(.2,.8,.2,1); }
+.ti-a:hover .ti-t { color:var(--t-vino); }
+.ti-a:hover .ti-ir i { transform:translateX(5px); }
+.ti-d { margin:6px 0 0 82px; max-width:64ch; font-size:15.5px; color:var(--t-tinta-2); }
+.ti-sub { margin:10px 0 0 82px; }
+.ti-sub summary { cursor:pointer; width:max-content; font:500 12px Inter, Arial, sans-serif; color:var(--t-tinta-3); list-style:none; }
+.ti-sub summary::-webkit-details-marker { display:none; }
+.ti-sub summary::before { content:'+'; display:inline-block; width:14px; color:var(--t-vino); transition:transform .25s; }
+.ti-sub[open] summary::before { transform:rotate(45deg); }
+.ti-sub summary:hover { color:var(--t-tinta); }
+.ti-sub ol { list-style:none; margin:8px 0 0; padding:0 0 0 14px; border-left:1px solid var(--t-regla); columns:2; column-gap:28px; }
+.ti-sub li { break-inside:avoid; }
+.ti-sub li a { display:flex; gap:10px; padding:3px 0; font:400 13px/1.45 Inter, Arial, sans-serif; color:var(--t-tinta-2); }
+.ti-sub li a b { flex:none; min-width:42px; font-weight:500; color:var(--t-tinta-3); font-variant-numeric:tabular-nums; }
+.ti-sub li a:hover { color:var(--t-vino); }
+.ti mjx-container { font-size:100% !important; }
+@media (prefers-reduced-motion:no-preference) {
+  .ti-cab > *, .ti-cap { animation:ti-sube .8s cubic-bezier(.16,1,.3,1) both; }
+  .ti-cap { animation-delay:calc(.25s + var(--k) * 45ms); }
+  .ti-cab > :nth-child(2) { animation-delay:.05s; } .ti-cab > :nth-child(3) { animation-delay:.1s; } .ti-cab > :nth-child(4) { animation-delay:.15s; }
+  @keyframes ti-sube { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+}
+@media (max-width:700px) {
+  .ti { padding-top:44px; }
+  .ti-a { flex-wrap:wrap; gap:4px 12px; }
+  .ti-pts { display:none; }
+  .ti-n { min-width:0; }
+  .ti-t { flex:1 1 100%; font-size:23px; }
+  .ti-ir { display:none; }
+  .ti-d, .ti-sub { margin-left:0; }
+  .ti-sub ol { columns:1; }
+}
+
+/* página propia (Computación cuántica) */
+body.ti-pagina { margin:0; background:#fff; -webkit-font-smoothing:antialiased; }
+html.fx-llega body.ti-pagina::after { background:#fff !important; }
+.ti-nav { display:flex; justify-content:center; padding:22px 16px 0; }
+.ti-nav a { font:700 10px 'Space Mono',monospace; letter-spacing:.18em; text-transform:uppercase; color:#7a7380; padding:6px 16px; text-decoration:none; }
+.ti-nav a:hover, .ti-nav a.active { color:#1d1a20; }
+.ti-nav a.active { text-decoration:underline; text-underline-offset:6px; text-decoration-color:#6d2142; }
+.ti-nav span { color:#d6cfd8; padding:6px 0; font-size:11px; }
+.ti-pie { padding:30px 16px 40px; text-align:center; font:400 12px Inter, Arial, sans-serif; color:#7a7380; border-top:1px solid #e7e2e8; margin-top:40px; }
+@media (max-width:700px) { .ti-nav a { padding:6px 8px; letter-spacing:.1em; } }

@@ -1431,14 +1431,167 @@ var menu = function () {
     };
   }
 
+  // ═════════ V · Computación cuántica: el circuito U_LMG de la tesis ═════════
+  // N = 3 qubits, λ = 1, γ = 0, h = 1, T = 1, n = 2 pasos de Trotter (Tabla 5.2: F = 0,9873).
+  // build_u_lmg_circuit: X en todos (|111⟩), y por paso una capa R_z(−hΔt) y R_xx(−λΔt/N) en cada par.
+  // El estado se calcula de verdad (vector de 8 amplitudes) a medida que el pulso cruza cada compuerta.
+  function escenaCircuito(svg, salida) {
+    var s = 4, P = camara(985, 425, s, 22), g = el('g', { 'class': 'qc' }, svg);
+    var N = 3, LAM = 1, H = 1, T = 1, NP = 2, DT = T / NP, TH = -H * DT, PH = -(LAM * DT / N);
+    var YQ = [-17, -3, 11];               // q0 al fondo, q2 al frente
+    var X0 = -62, X1 = 64;
+    // columnas del circuito (en orden temporal)
+    var cols = [{ x: -52, t: 'X', q: [0, 1, 2], et: 'Etapa 0 · preparación |111⟩ = |J, −J⟩' }];
+    var cx = -38;
+    for (var paso = 0; paso < NP; paso++) {
+      cols.push({ x: cx, t: 'Rz', q: [0, 1, 2], et: 'Etapa 1 · capa R_z(−hΔt) · paso ' + (paso + 1) + ' de ' + NP }); cx += 12;
+      [[0, 1], [0, 2], [1, 2]].forEach(function (pq) {
+        cols.push({ x: cx, t: 'Rxx', q: pq, et: 'Etapas 2–4 · R_xx(q' + '₀₁₂'[pq[0]] + ',q' + '₀₁₂'[pq[1]] + ') · paso ' + (paso + 1) + ' de ' + NP }); cx += 12;
+      });
+      cx += 2;
+    }
+    cols.push({ x: 60, t: 'M', q: [0, 1, 2], et: 'Medición' });
+
+    // ── mesa ──
+    sombraPlanta(g, P, -72, -40, 72, 32, 0);
+    caja(g, P, -72, -40, -6, 144, 72, 6, 'lo');
+    regla(g, P, -70, 70, 32, 0, 2, 5);
+    [[-69, -37], [69, -37], [-69, 29], [69, 29]].forEach(function (q) { tornillo(g, P(q[0], q[1], 0)); });
+    // histograma de probabilidades: tablero de pie al fondo
+    var HX = -44, HW = 88, HZ = 38, HY = -38;
+    caja(g, P, HX - 4, HY - 2, 0, HW + 8, 2, HZ + 8, 'hi');
+    var hist = el('g', { 'class': 'qc-hist' }, g);
+    for (var z = 0; z <= 1.0001; z += .25) linea(hist, P(HX, HY, 4 + z * HZ * .86), P(HX + HW, HY, 4 + z * HZ * .86), z ? 'qc-rejilla' : 'qc-eje');
+    var barras = [], etiq = [], pct = [];
+    for (var b = 0; b < 8; b++) {
+      var bx = HX + 2 + b * 11;
+      barras.push(el('polygon', { 'class': 'qc-barra' }, hist));
+      var lab = el('text', { 'class': 'qc-ket', x: 0, y: 0, transform: enPlano(P, 'y', P(bx + 3.5, HY, 1.2)) }, hist);
+      lab.textContent = '|' + ((b >> 2) & 1) + ((b >> 1) & 1) + (b & 1) + '⟩';
+      etiq.push(lab);
+      var tp = el('text', { 'class': 'qc-pct', x: 0, y: 0 }, hist); pct.push(tp);
+    }
+    var tit = el('text', { 'class': 'qc-hist-t', x: 0, y: 0, transform: enPlano(P, 'y', P(HX + HW / 2, HY, HZ + 4.8)) }, hist);
+    tit.textContent = 'probabilidades |⟨b|ψ⟩|²';
+    // cables de los qubits
+    YQ.forEach(function (y, q) {
+      caja(g, P, X0, y - .6, 0, X1 - X0, 1.2, .5, 'mid');
+      var t = el('text', { 'class': 'qc-q', x: 0, y: 0, transform: enPlano(P, 'z', P(X0 - 4, y, 0)) }, g); t.textContent = 'q' + '₀₁₂'[q];
+    });
+    // compuertas: de atrás hacia adelante (y creciente) y de izquierda a derecha
+    var piezas = [];
+    cols.forEach(function (c) { c.g = []; });
+    var orden = [];
+    cols.forEach(function (c, k) {
+      if (c.t === 'Rxx') orden.push({ y: YQ[c.q[0]], k: k, tipo: 'barra' });
+      c.q.forEach(function (q) { orden.push({ y: YQ[q], k: k, q: q, tipo: 'caja' }); });
+    });
+    orden.sort(function (a, b) { return a.y - b.y || cols[a.k].x - cols[b.k].x || (a.tipo === 'barra' ? -1 : 1); });
+    orden.forEach(function (o) {
+      var c = cols[o.k], gg = el('g', { 'class': 'qc-puerta qc-' + c.t.toLowerCase() }, g);
+      if (o.tipo === 'barra') {       // enlace de la R_xx entre sus dos qubits
+        var y0 = YQ[c.q[0]], y1 = YQ[c.q[1]];
+        caja(gg, P, c.x - .7, y0, 0, 1.4, y1 - y0, 3.2, 'tinta');
+      } else {
+        var w = c.t === 'M' ? 8 : 7, hgt = c.t === 'M' ? 5 : 4.6;
+        caja(gg, P, c.x - w / 2, YQ[o.q] - w / 2, 0, w, w, hgt, c.t === 'X' ? 'tinta' : c.t === 'Rxx' ? 'rojo' : c.t === 'M' ? 'hi' : 'mid');
+        var ctr = P(c.x, YQ[o.q], hgt);
+        if (c.t === 'M') {           // medidor: arco y aguja sobre la tapa
+          var m = el('g', { transform: enPlano(P, 'z', ctr) }, gg);
+          el('path', { 'class': 'qc-arco', d: 'M-9 4 A10 10 0 0 1 9 4' }, m);
+          c.aguja = c.aguja || []; c.aguja.push(el('line', { 'class': 'qc-aguja', x1: 0, y1: 5, x2: 0, y2: -6 }, m));
+        } else {
+          var tx = el('text', { 'class': 'qc-t' + (c.t === 'X' ? ' qc-t-claro' : c.t === 'Rxx' ? ' qc-t-claro' : ''), x: 0, y: 0, transform: enPlano(P, 'z', ctr) }, gg);
+          if (c.t === 'X') tx.textContent = 'X';
+          else { tx.textContent = 'R'; var sb = el('tspan', { 'class': 'qc-sub', dy: 3.4 }, tx); sb.textContent = c.t === 'Rz' ? 'z' : 'xx'; }
+        }
+      }
+      c.g.push(gg);
+    });
+    placa(g, P, -66, 20, 0, 40, 9, 'N=3 · λ=1 · h=1 · T=1 · n=2');
+    // pulso que recorre los cables
+    var pulsos = YQ.map(function () { return el('line', { 'class': 'qc-pulso' }, g); });
+
+    // ── simulación del estado (base computacional, q0 = bit menos significativo, como en Qiskit) ──
+    var re = new Float64Array(8), im = new Float64Array(8), prob = new Float64Array(8), vista = new Float64Array(8);
+    function reinicia() { re.fill(0); im.fill(0); re[0] = 1; }
+    function aplicaX(q) { var m = 1 << q; for (var i = 0; i < 8; i++) if (!(i & m)) { var j = i | m, a = re[i], b = im[i]; re[i] = re[j]; im[i] = im[j]; re[j] = a; im[j] = b; } }
+    function aplicaRz(t, q) {   // diag(e^{−it/2}, e^{it/2})
+      var m = 1 << q, c = Math.cos(t / 2), sn = Math.sin(t / 2);
+      for (var i = 0; i < 8; i++) { var sg = (i & m) ? 1 : -1, a = re[i], b = im[i]; re[i] = a * c - b * sn * sg; im[i] = b * c + a * sn * sg; }
+    }
+    function aplicaRxx(p, q1, q2) {   // e^{−ip XX/2} = cos(p/2) I − i sin(p/2) XX
+      var m = (1 << q1) | (1 << q2), c = Math.cos(p / 2), sn = Math.sin(p / 2), r2 = re.slice(), i2 = im.slice();
+      for (var i = 0; i < 8; i++) { var j = i ^ m; re[i] = c * r2[i] + sn * i2[j]; im[i] = c * i2[i] - sn * r2[j]; }
+    }
+    function aplica(c) {
+      if (c.t === 'X') c.q.forEach(aplicaX);
+      else if (c.t === 'Rz') c.q.forEach(function (q) { aplicaRz(TH, q); });
+      else if (c.t === 'Rxx') aplicaRxx(PH, c.q[0], c.q[1]);
+    }
+    function entropia() {   // S(q0 | q1 q2) en bits, por la matriz reducida de q0
+      var a = 0, d = 0, br = 0, bi = 0;
+      for (var i = 0; i < 8; i += 2) { a += re[i] * re[i] + im[i] * im[i]; d += re[i + 1] * re[i + 1] + im[i + 1] * im[i + 1]; br += re[i] * re[i + 1] + im[i] * im[i + 1]; bi += im[i] * re[i + 1] - re[i] * im[i + 1]; }
+      var tr = a + d, det = a * d - (br * br + bi * bi), disc = Math.sqrt(Math.max(0, tr * tr / 4 - det)), l1 = tr / 2 + disc, l2 = tr / 2 - disc;
+      return -[l1, l2].reduce(function (acc, l) { return acc + (l > 1e-12 ? l * Math.log2(l) : 0); }, 0);
+    }
+    function coma(v, n) { return v.toFixed(n).replace('.', ','); }
+
+    // ── tiempo ──
+    var CICLO = 15, VIAJE = 10.4, t = 0, hecho = -1;
+    reinicia(); for (var i = 0; i < 8; i++) vista[i] = i === 0 ? 1 : 0;
+    function xPulso(tt) { var u = Math.min(1, Math.max(0, (tt - .8) / VIAJE)); u = u * u * (3 - 2 * u) * .25 + u * .75; return X0 + (X1 - X0) * u; }
+    function dibujaBarras() {
+      for (var b = 0; b < 8; b++) {
+        var bx = HX + 2 + b * 11, h = 4 + vista[b] * HZ * .86;
+        barras[b].setAttribute('points', pts([P(bx, HY, 4), P(bx + 7, HY, 4), P(bx + 7, HY, h), P(bx, HY, h)]));
+        barras[b].classList.toggle('qc-barra-fuerte', vista[b] > .5);
+        var pc = vista[b], c = P(bx + 3.5, HY, h + 1.6);
+        pct[b].setAttribute('transform', enPlano(P, 'y', c));
+        pct[b].textContent = pc < .0005 ? '' : (pc > .995 ? '100 %' : coma(pc * 100, pc < .1 ? 1 : 0) + ' %');
+      }
+    }
+    dibujaBarras();
+    return {
+      tick: function (dt) {
+        t += dt; if (t >= CICLO) { t -= CICLO; hecho = -1; reinicia(); }
+        var xp = xPulso(t);
+        // compuertas cruzadas: se aplican en orden, una sola vez por ciclo
+        while (hecho + 1 < cols.length && cols[hecho + 1].x <= xp) { hecho++; aplica(cols[hecho]); }
+        for (var i = 0; i < 8; i++) { prob[i] = re[i] * re[i] + im[i] * im[i]; vista[i] += (prob[i] - vista[i]) * Math.min(1, dt * 5); }
+        dibujaBarras();
+        cols.forEach(function (c, k) {
+          var cerca = Math.abs(xp - c.x) < 3.2 && t > .8 && t < .8 + VIAJE + .3;
+          c.g.forEach(function (gg) { gg.classList.toggle('qc-viva', cerca);  });
+          if (c.aguja) c.aguja.forEach(function (a, q) {
+            var p1 = 0, m = 1 << q; for (var i = 0; i < 8; i++) if (i & m) p1 += vista[i];
+            a.setAttribute('transform', 'rotate(' + f(-60 + 120 * (k <= hecho ? p1 : 0)) + ' 0 5)');
+          });
+        });
+        var enViaje = t > .8 && t < .8 + VIAJE;
+        pulsos.forEach(function (pl, q) {
+          var a = P(Math.max(X0, xp - 7), YQ[q], .8), b = P(xp, YQ[q], .8);
+          pl.setAttribute('x1', f(a[0])); pl.setAttribute('y1', f(a[1])); pl.setAttribute('x2', f(b[0])); pl.setAttribute('y2', f(b[1]));
+          pl.style.opacity = enViaje ? 1 : 0;
+        });
+        var S = entropia(), p111 = prob[7], viva = -1;
+        cols.forEach(function (c, k) { if (Math.abs(xp - c.x) < 3.2 && enViaje && k < cols.length - 1) viva = k; });
+        if (viva >= 0 && viva > hecho) salida(cols[viva].et.replace('R_z', 'Rz').replace('R_xx', 'Rxx'), hecho < 0 ? 'S(q₀ | q₁q₂) = 0 bits' : 'S(q₀ | q₁q₂) = ' + coma(S, 4) + ' bits  ·  P(111) = ' + coma(p111, 4));
+        else if (hecho < 0) salida('|ψ⟩ = |000⟩  ·  registro vacío', 'S(q₀ | q₁q₂) = 0 bits');
+        else if (hecho < cols.length - 1) salida(cols[hecho].et.replace('R_z', 'Rz').replace('R_xx', 'Rxx'), 'S(q₀ | q₁q₂) = ' + coma(S, 4) + ' bits  ·  P(111) = ' + coma(p111, 4));
+        else salida('U_LMG(T) listo · fidelidad 0,9873 frente a la evolución exacta', 'P(111) = ' + coma(p111, 4) + '  ·  S(q₀ | q₁q₂) = ' + coma(S, 4) + ' bits');
+      }
+    };
+  }
+
   // ═════════ menú ═════════
   var escenas = Array.prototype.slice.call(raiz.querySelectorAll('.mc-escena'));
   var items = Array.prototype.slice.call(raiz.querySelectorAll('.mc-item'));
   var lect1 = raiz.querySelector('[data-lect="1"]'), lect2 = raiz.querySelector('[data-lect="2"]');
   var activo = 0;
   function salida(i) { return function (a, b) { if (i === activo) { lect1.textContent = a; lect2.textContent = b; } }; }
-  // las cuatro escenas se arman por partes, una por tarea: entre una y otra el navegador respira y la hoja sigue animada
-  var fabricas = [escenaRelatividad, escenaSternGerlach, window.escenaMomento || escenaProblemas, window.escenaTeorica || escenaProblemas], mods = [];
+  // las cinco escenas se arman por partes, una por tarea: entre una y otra el navegador respira y la hoja sigue animada
+  var fabricas = [escenaRelatividad, escenaSternGerlach, window.escenaMomento || escenaProblemas, window.escenaTeorica || escenaProblemas, escenaCircuito], mods = [];
   return new Promise(function (fin) {
     (function parte(i) {
       if (i === fabricas.length) { fin(resto()); return; }
@@ -1552,8 +1705,9 @@ var menu = function () {
   });
   raiz.addEventListener('keydown', function (ev) {
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-      ev.preventDefault(); var n = (activo + (ev.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length;
-      items[n].querySelector('a').focus();
+      ev.preventDefault();
+      var vis = items.slice().sort(function (a, b) { return a.getBoundingClientRect().top - b.getBoundingClientRect().top; }), k = vis.indexOf(items[activo]);   // orden en pantalla (Computación cuántica va bajo Mecánica cuántica)
+      vis[(k + (ev.key === 'ArrowDown' ? 1 : vis.length - 1)) % vis.length].querySelector('a').focus();
     }
   });
   elegir(0);

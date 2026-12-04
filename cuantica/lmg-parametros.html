@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modelo LMG: elección de parámetros — Mecánica cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Modelo LMG: elección de parámetros — Parte 6: los parámetros del proyecto y su justificación."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Mecánica cuántica">
+      <a class="ts-curso-t" href="../mecanica-cuantica.html">Mecánica cuántica</a>
+      <ol><li><a href="fundamentos.html"><b>2.1</b><span>Fundamentos de mecánica cuántica</span></a></li><li><a href="ising.html"><b>2.2</b><span>Modelo de Ising clásico y cuántico</span></a></li><li><a href="entrelazamiento.html"><b>2.3</b><span>Entrelazamiento y su cuantificación</span></a></li><li><a href="lmg-hamiltoniano.html"><b>2.4.1–3</b><span>Modelo LMG: origen, Hamiltoniano y estados de Dicke</span></a></li><li><a href="lmg-campo-medio.html"><b>2.4.4–5</b><span>Modelo LMG: campo medio y puntos críticos</span></a></li><li><a href="lmg-termodinamica.html"><b>2.4.6</b><span>Modelo LMG: física estadística</span></a></li><li><a href="lmg-solucion-exacta.html"><b>2.4.7–8</b><span>Modelo LMG: solución exacta y bipartición</span></a></li><li aria-current="page"><a href="lmg-parametros.html"><b>2.4.9</b><span>Modelo LMG: elección de parámetros</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Mecánica cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../mecanica-cuantica.html">Mecánica cuántica</a><i>·</i><span>2.4.9</span></p>
+        <h1>Modelo LMG: elección de parámetros</h1>
+        <p class="ts-lema">Parte 6: los parámetros del proyecto y su justificación.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="2.4.9" id="parte-6-elección-justificada-de-los-parámetros-del-proyecto">
+
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-d2f445a984.svg"/></p>
+</div>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Las cinco partes anteriores
+dejaron el LMG completamente caracterizado como problema físico y
+matemático, pero siempre en función de parámetros libres <span class="math inline">\(N,\lambda,\gamma,h\)</span>. Esta parte final no
+repite ninguna derivación: toma las conclusiones ya obtenidas y las
+convierte en una elección concreta, justificando cada valor con lo que
+ya se demostró antes –no con preferencia o conveniencia arbitraria.</p>
+<section id="unidades-fijar-la-escala-de-energía-con-lambda">
+<h2 class="unnumbered">Unidades: fijar la escala de energía con <span class="math inline">\(\lambda\)</span></h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> En ningún resultado de las
+Partes 4 y 5 aparecen <span class="math inline">\(h\)</span> y <span class="math inline">\(\lambda\)</span> por separado: el punto crítico es
+<span class="math inline">\(h_c=\lambda\)</span> (ecuación (<a href="lmg-campo-medio.html#eq:mf-critical">2.19</a>)), el gap es <span class="math inline">\(\Omega(h)=\sqrt{(h-\lambda)(h-\lambda\gamma)}\)</span>
+(ecuación (<a href="lmg-campo-medio.html#eq:hp-gap">2.28</a>)), y toda la física relevante
+depende únicamente del cociente adimensional <span class="math inline">\(h/\lambda\)</span>. Esto significa que <span class="math inline">\(\lambda\)</span> no es una cantidad física
+independiente que debamos “adivinar”: es la unidad natural de energía
+del problema. En esta tesis fijamos <span class="math display">\[\lambda
+\equiv 1,\]</span> y expresamos de aquí en adelante <span class="math inline">\(h\)</span> en unidades de <span class="math inline">\(\lambda\)</span>. Esta convención difiere de la de
+<a href="#ref-Dusuel2004">Dusuel y Vidal</a> (2004), quienes fijan <span class="math inline">\(h=1\)</span> y dejan <span class="math inline">\(\lambda\)</span> libre<sup>16</sup>,
+pero ambas describen la misma física: lo único invariante es <span class="math inline">\(h/\lambda\)</span>.</p>
+</section>
+<section id="anisotropía-por-qué-gamma0-no-es-una-simplificación-es-una-consecuencia">
+<h2 class="unnumbered">Anisotropía: por qué <span class="math inline">\(\gamma=0\)</span> no es una simplificación, es una
+consecuencia</h2>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La Parte 1 estableció
+que la interacción colectiva de esta tesis proviene físicamente del
+acoplamiento efectivo mediado por fonones entre iones atrapados. La
+técnica estándar para generar ese acoplamiento de forma controlada son
+los pulsos bicromáticos tipo <em>Mølmer-S<span>ø</span>rensen</em>,
+ampliamente documentados en la literatura de computación cuántica con
+iones atrapados<sup>17</sup>, y estos pulsos generan, a orden
+dominante, un acoplamiento efectivo de la forma <span class="math inline">\(\sum_{i&lt;j}\sigma_i^x\sigma_j^x\)</span>:
+<strong>sin</strong> componente <span class="math inline">\(\sigma_i^y\sigma_j^y\)</span>. Comparando con el
+Hamiltoniano microscópico de la Parte 2, <span class="math display">\[H
+=
+-\frac{\lambda}{N}\sum_{i&lt;j}\left(\sigma_i^x\sigma_j^x+\gamma\,\sigma_i^y\sigma_j^y\right)
+- h\sum_i\sigma_i^z,\]</span> esto corresponde exactamente a <span class="math display">\[\gamma \equiv 0,\]</span> el caso que la Parte 2
+ya había bautizado como <em>LMG de tipo Ising</em>. No elegimos <span class="math inline">\(\gamma=0\)</span> por simplicidad matemática: es
+el valor que la plataforma física real nos entrega. Como bono adicional,
+la Parte 4 mostró que la posición del punto crítico <span class="math inline">\(h_c=\lambda\)</span> no depende de <span class="math inline">\(\gamma\)</span>, de modo que fijar <span class="math inline">\(\gamma=0\)</span> no cambia dónde ocurre la física
+interesante –solo elimina un parámetro que, en nuestra plataforma, nunca
+fue realmente libre.</p>
+</section>
+<section id="número-de-partículas-un-rango-a-explorar-no-un-único-valor-todavía">
+<h2 class="unnumbered">Número de partículas: un rango a explorar, no un
+único valor todavía</h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> La Viabilidad del Cap. 1 ya
+fijó el rango <span class="math inline">\(N=4\)</span> a <span class="math inline">\(N=8\)</span> qubits como el límite realista de
+esta tesis. Esta parte no reduce ese rango a un solo número: lo reafirma
+como un <strong>barrido necesario</strong>, porque el primer punto de
+validación establecido en la Parte 5 –<span class="math inline">\(E_0/N\to\varepsilon_0(h)\)</span> al crecer <span class="math inline">\(N\)</span>– es, por definición, una afirmación
+sobre una tendencia, y una tendencia no puede verificarse con un solo
+valor de <span class="math inline">\(N\)</span>. Por lo tanto, el Cap. 5
+(Resultados) deberá diagonalizar <span class="math inline">\(H_{LMG}\)</span> para <em>varios</em> valores de
+<span class="math inline">\(N\)</span> dentro de <span class="math inline">\(\{4,\dots,8\}\)</span> antes de fijar el valor
+final que se usará para construir <span class="math inline">\(U_{LMG}\)</span> y ejecutar el protocolo completo
+de <em>annealing</em>; ese valor final se elegirá con base en esos
+resultados (fidelidad y tiempo de simulación), no de antemano.</p>
+</section>
+<section id="campo-transverso-por-qué-conviene-operar-cerca-de-hlambda1">
+<h2 class="unnumbered">Campo transverso: por qué conviene operar cerca
+de <span class="math inline">\(h/\lambda=1\)</span></h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Aquí entra la tensión que la
+Parte 5 dejó planteada, y conviene formularla con los números del
+cálculo exacto en el rango de la tesis. <strong>Para <span class="math inline">\(N=4\)</span> a <span class="math inline">\(8\)</span>, el entrelazamiento del estado
+fundamental no es máximo en <span class="math inline">\(h_c\)</span></strong>: vale <span class="math inline">\(\approx1\)</span> bit en la fase rota (máximo de
+<span class="math inline">\(1{,}009\)</span> bits en <span class="math inline">\(h=0{,}36\lambda\)</span> con <span class="math inline">\(N=8\)</span>) y en <span class="math inline">\(h=\lambda\)</span> solo <span class="math inline">\(0{,}172\)</span>, <span class="math inline">\(0{,}215\)</span> y <span class="math inline">\(0{,}248\)</span> bits para <span class="math inline">\(N=4\)</span>, <span class="math inline">\(6\)</span> y <span class="math inline">\(8\)</span> (Fig. <a href="lmg-solucion-exacta.html#fig:entropy-profile">2.25</a>); el pico cerca de <span class="math inline">\(h_c\)</span> es un fenómeno que aparece al crecer
+<span class="math inline">\(N\)</span> (Parte 5b). Lo que sí caracteriza
+a la vecindad de <span class="math inline">\(h/\lambda=1\)</span> es que
+ahí el fundamental deja de ser un gato y pasa a ser casi un producto: es
+la <strong>región de cruce</strong> (<em>crossover</em>), en la que
+<span class="math inline">\(S(N/2)\)</span> cae de <span class="math inline">\(\approx1\)</span> bit a <span class="math inline">\(\approx0{,}1\)</span> bits. La caída más rápida
+ocurre en <span class="math inline">\(h=0{,}42\lambda\)</span>, <span class="math inline">\(0{,}55\lambda\)</span> y <span class="math inline">\(0{,}62\lambda\)</span> para <span class="math inline">\(N=4\)</span>, <span class="math inline">\(6\)</span> y <span class="math inline">\(8\)</span>, y en <span class="math inline">\(0{,}87\lambda\)</span> para <span class="math inline">\(N=40\)</span>: se acerca a <span class="math inline">\(h_c\)</span> al crecer <span class="math inline">\(N\)</span>. Además, para <span class="math inline">\(N\)</span> finito el gap en <span class="math inline">\(h=\lambda\)</span> es pequeño pero nunca nulo –<a href="#ref-Dusuel2004">Dusuel y Vidal</a> (2004) muestran que cierra
+como <span class="math inline">\(N^{-1/3}\)</span>–, de modo que operar
+ahí no paga el precio de una criticidad genuina.</p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> En consecuencia, esta
+tesis elige operar en la <strong>región de cruce alrededor de <span class="math inline">\(h/\lambda=1\)</span></strong>, que es donde el
+entrelazamiento del fundamental es más sensible al campo, sin fijar
+todavía el valor exacto: el valor preciso para cada <span class="math inline">\(N\)</span> se decide con los resultados numéricos
+del Cap. 5 –en particular, con el umbral de fidelidad <span class="math inline">\(0{,}95\)</span> fijado en el Cap. 1– y no
+antes.</p>
+<div id="tab:parte6-parametros">
+<div class="tabla"><table>
+<caption><strong>Tabla 2.4.</strong> Parametrización elegida para el
+resto de la tesis, con la justificación física o matemática que la
+respalda. El valor final de <span class="math inline">\(N\)</span> y
+<span class="math inline">\(h\)</span> dentro de estos rangos se fijará
+con los resultados del Cap. 5.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><strong>Parámetro</strong></th>
+<th style="text-align: center;"><strong>Valor / rango
+elegido</strong></th>
+<th style="text-align: left;"><strong>Justificación</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(\lambda\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1\)</span>
+(unidad de energía)</td>
+<td style="text-align: left;">Solo <span class="math inline">\(h/\lambda\)</span> es físicamente invariante
+(Partes 4–5)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(\gamma\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: left;">Acoplamiento Mølmer–S<span>ø</span>rensen
+real: solo <span class="math inline">\(\sigma^x\sigma^x\)</span> (Parte
+1)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(N\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\{4,5,6,7,8\}\)</span> (barrido)</td>
+<td style="text-align: left;">Viabilidad Cap. 1; necesario para
+verificar <span class="math inline">\(E_0/N\to\varepsilon_0(h)\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(h\)</span></td>
+<td style="text-align: center;">vecindad de <span class="math inline">\(h/\lambda=1\)</span></td>
+<td style="text-align: left;">Región de cruce: <span class="math inline">\(S(N/2)\)</span> pasa de <span class="math inline">\(\approx1\)</span> a <span class="math inline">\(\approx0\)</span> bits; gap finito</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="caja hallazgo">
+<p class="caja-t">Puente: de <span class="math inline">\(H_{LMG}\)</span> parametrizado
+a un circuito cuántico</p>
+<p>Con <span class="math inline">\(N,\lambda,\gamma,h\)</span> acotados,
+<span class="math inline">\(H_{LMG}\)</span> deja de ser una familia
+abstracta y se convierte en un objeto especificado sobre <span class="math inline">\(N\)</span> qubits. Al estar escrito solo con <span class="math inline">\(J_x,J_y,J_z\)</span> (Parte 2), se descompone en
+dos generadores que la plataforma de iones realiza por separado, <span class="math display">\[\underbrace{-hJ_z}_{\text{rotaciones } \hat R_z
+\text{ de cada qubit}} \quad\text{y}\quad \underbrace{-\lambda
+J_x^2/N}_{\text{pulso colectivo Mølmer--S{\o}rensen}},\]</span> de modo
+que <em>cualquier</em> evolución generada por <span class="math inline">\(H_{LMG}\)</span> –en particular <span class="math inline">\(U_{LMG}(T)=\mathcal T\exp(-i\int_0^T
+H_{LMG}(t)\,dt)\)</span>, que se construye en el Cap. 4– se sintetiza
+alternando estos dos bloques (Trotter). La última parte de esta sección
+desarrolla esa caracterización y precisa hasta dónde llega: los dos
+bloques conservan la paridad, así que para un conjunto universal hace
+falta un tercer pulso, la rotación <span class="math inline">\(\hat
+R_x\)</span> resonante.</p>
+</div>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Dusuel2004" role="listitem">
+Dusuel, Sébastien, y Julien Vidal. 2004. <span>«Finite-Size Scaling
+Exponents of the Lipkin-Meshkov-Glick Model»</span>. <em>Physical Review
+Letters</em> 93 (23): 237204. <a href="https://doi.org/10.1103/PhysRevLett.93.237204">https://doi.org/10.1103/PhysRevLett.93.237204</a>.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="lmg-solucion-exacta.html"><small>Anterior</small><span>Modelo LMG: solución exacta y bipartición</span></a><a class="sig" href="../mecanica-cuantica.html"><small>Índice</small><span>Mecánica cuántica</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#unidades-fijar-la-escala-de-energía-con-lambda">Unidades: fijar la escala de energía con \(\lambda\)</a></li><li class="t2"><a href="#anisotropía-por-qué-gamma0-no-es-una-simplificación-es-una-consecuencia">Anisotropía: por qué \(\gamma=0\) no es una simplificación, es una
+consecuencia</a></li><li class="t2"><a href="#número-de-partículas-un-rango-a-explorar-no-un-único-valor-todavía">Número de partículas: un rango a explorar, no un
+único valor todavía</a></li><li class="t2"><a href="#campo-transverso-por-qué-conviene-operar-cerca-de-hlambda1">Campo transverso: por qué conviene operar cerca
+de \(h/\lambda=1\)</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

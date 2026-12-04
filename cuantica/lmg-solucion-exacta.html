@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modelo LMG: solución exacta y bipartición — Mecánica cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Modelo LMG: solución exacta y bipartición — Partes 5 y 5b: diagonalización exacta, observables y la entropía según la bipartición."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Mecánica cuántica">
+      <a class="ts-curso-t" href="../mecanica-cuantica.html">Mecánica cuántica</a>
+      <ol><li><a href="fundamentos.html"><b>2.1</b><span>Fundamentos de mecánica cuántica</span></a></li><li><a href="ising.html"><b>2.2</b><span>Modelo de Ising clásico y cuántico</span></a></li><li><a href="entrelazamiento.html"><b>2.3</b><span>Entrelazamiento y su cuantificación</span></a></li><li><a href="lmg-hamiltoniano.html"><b>2.4.1–3</b><span>Modelo LMG: origen, Hamiltoniano y estados de Dicke</span></a></li><li><a href="lmg-campo-medio.html"><b>2.4.4–5</b><span>Modelo LMG: campo medio y puntos críticos</span></a></li><li><a href="lmg-termodinamica.html"><b>2.4.6</b><span>Modelo LMG: física estadística</span></a></li><li aria-current="page"><a href="lmg-solucion-exacta.html"><b>2.4.7–8</b><span>Modelo LMG: solución exacta y bipartición</span></a></li><li><a href="lmg-parametros.html"><b>2.4.9</b><span>Modelo LMG: elección de parámetros</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Mecánica cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../mecanica-cuantica.html">Mecánica cuántica</a><i>·</i><span>2.4.7–8</span></p>
+        <h1>Modelo LMG: solución exacta y bipartición</h1>
+        <p class="ts-lema">Partes 5 y 5b: diagonalización exacta, observables y la entropía según la bipartición.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="2.4.7" id="parte-5-solución-exacta-y-extracción-de-observables-físicos">
+<h2><span class="num">2.4.7</span>Parte 5 — Solución exacta y extracción de observables físicos</h2>
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-998060bf9d.svg"/></p>
+</div>
+<section id="de-las-fórmulas-cerradas-a-una-matriz-numérica">
+<h3 class="unnumbered">De las fórmulas cerradas a una matriz
+numérica</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Las ecuaciones (<a href="lmg-hamiltoniano.html#eq:Hdiag">2.16</a>) y (<a href="lmg-hamiltoniano.html#eq:Hoffdiag">2.17</a>) de la
+Parte 3 son fórmulas cerradas: dados <span class="math inline">\(N,\lambda,\gamma,h\)</span>, y ordenando los
+estados de Dicke <span class="math inline">\(\ket{J,m}\)</span> por
+paridad de <span class="math inline">\(m\)</span> (Figura <a href="lmg-hamiltoniano.html#fig:dicke-chain">2.16</a>), producen dos matrices hermíticas
+<strong>tridiagonales</strong> explícitas, cada una de tamaño a lo sumo
+<span class="math inline">\(\lceil(N+1)/2\rceil\)</span>: la diagonal
+principal viene de la ecuación (<a href="lmg-hamiltoniano.html#eq:Hdiag">2.16</a>) y las dos
+subdiagonales (superior e inferior, iguales entre sí por hermiticidad)
+vienen de la ecuación (<a href="lmg-hamiltoniano.html#eq:Hoffdiag">2.17</a>). A partir de
+aquí, encontrar el estado fundamental deja de ser un problema de física
+y pasa a ser un problema estándar de álgebra lineal numérica:
+diagonalizar una matriz hermítica tridiagonal de tamaño pequeño (a lo
+sumo <span class="math inline">\(5\)</span> para <span class="math inline">\(N=8\)</span>, el límite fijado en la Viabilidad
+del Cap. 1), para lo cual existen algoritmos numéricamente estables y
+exactos hasta precisión de máquina (por ejemplo, el algoritmo QL con
+corrimientos, o cualquier rutina de diagonalización densa estándar, dado
+que las matrices son tan pequeñas que la eficiencia no es una
+preocupación real aquí).</p>
+</section>
+<section id="qué-bloque-de-paridad-contiene-el-estado-fundamental-físico">
+<h3 class="unnumbered">Qué bloque de paridad contiene el estado
+fundamental físico</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La Parte 2 mostró que
+<span class="math inline">\(H_{LMG}\)</span> no conecta estados de
+paridad distinta, de modo que hay que decidir en cuál de los dos bloques
+buscar. El estado físico de preparación (Parte 3) es <span class="math inline">\(\ket{J,-J}\)</span>, el de menor <span class="math inline">\(m\)</span> posible. Con el operador de paridad
+<span class="math inline">\(\Pi=\exp[i\pi(J_z+N/2)]\)</span> definido en
+la Parte 2, su autovalor sobre <span class="math inline">\(\ket{J,-J}\)</span> es <span class="math inline">\(e^{i\pi(-J+J)}=e^{0}=+1\)</span>: el estado
+inicial vive en el bloque de <strong>paridad par</strong>. Como <span class="math inline">\(H_{LMG}\)</span> preserva esa paridad exactamente,
+el estado fundamental físicamente relevante –el que se obtiene
+evolucionando o preparando el sistema desde <span class="math inline">\(\ket{J,-J}\)</span>– se encuentra siempre dentro
+de ese mismo bloque, sin importar <span class="math inline">\(\lambda,\gamma,h\)</span>. Esto no es una
+suposición adicional: es una consecuencia directa de las simetrías ya
+establecidas.</p>
+</section>
+<section id="energía-del-estado-fundamental-primer-punto-de-validación">
+<h3 class="unnumbered">Energía del estado fundamental: primer punto de
+validación</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> El autovalor más bajo del
+bloque de paridad par, que llamaremos <span class="math inline">\(E_0(N,\lambda,\gamma,h)\)</span>, es la energía
+exacta del estado fundamental –sin ninguna aproximación, salvo el
+redondeo numérico de la diagonalización. Este es el primer punto de
+contacto con la Parte 4: la energía <em>por espín</em> debe satisfacer
+<span class="math display">\[\frac{E_0(N,\lambda,\gamma,h)}{N}
+\;\xrightarrow[N\to\infty]{}\; \varepsilon_0(h)\]</span> con <span class="math inline">\(\varepsilon_0(h)\)</span> la energía de campo
+medio de la Parte 4 (una u otra rama, según la fase). La Fig. <a href="#fig:lmg-validacion">2.24</a>a hace esa comprobación: la
+desviación máxima entre <span class="math inline">\(E_0/N\)</span> y
+<span class="math inline">\(\varepsilon_0\)</span> en <span class="math inline">\(0{,}02\le h/\lambda\le2{,}5\)</span> es <span class="math inline">\(0{,}078\)</span> para <span class="math inline">\(N=4\)</span>, <span class="math inline">\(0{,}043\)</span> para <span class="math inline">\(N=8\)</span>, <span class="math inline">\(0{,}019\)</span> para <span class="math inline">\(N=20\)</span>, <span class="math inline">\(0{,}0042\)</span> para <span class="math inline">\(N=100\)</span> y <span class="math inline">\(0{,}0011\)</span> para <span class="math inline">\(N=400\)</span>. El producto <span class="math inline">\(N\times\)</span>desviación solo varía entre <span class="math inline">\(0{,}31\)</span> y <span class="math inline">\(0{,}45\)</span>: la corrección de tamaño finito
+decrece como <span class="math inline">\(1/N\)</span>, tal como anticipó
+la Parte 4.</p>
+</section>
+<section id="brechas-de-energía-segundo-punto-de-validación-y-una-precisión-necesaria">
+<h3 class="unnumbered">Brechas de energía: segundo punto de validación,
+y una precisión necesaria</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> La <strong>brecha</strong>
+(<em>gap</em>) es la diferencia de energía entre el fundamental y un
+estado excitado. Hay dos brechas naturales: <span class="math inline">\(E_1^{\rm par}-E_0^{\rm par}\)</span>, dentro del
+bloque físico, y <span class="math inline">\(E_0^{\rm impar}-E_0^{\rm
+par}\)</span>, hacia el otro bloque. La Ec. (<a href="lmg-campo-medio.html#eq:hp-gap">2.28</a>) predice cuál de las dos es <span class="math inline">\(\Omega\)</span>: un bosón de Holstein–Primakoff es
+una unidad de desviación, <span class="math inline">\(J_z=J-a^\dagger
+a\)</span>, así que <em>cambia <span class="math inline">\(m\)</span> en
+uno y por lo tanto cambia la paridad</em>. En consecuencia, <span class="math inline">\(\Omega\)</span> es la brecha hacia el bloque
+impar, y la primera excitación dentro del bloque par tiene dos bosones y
+está en <span class="math inline">\(2\Omega\)</span>.</p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La Fig. <a href="#fig:lmg-validacion">2.24</a>b lo confirma con <span class="math inline">\(N=400\)</span>: en <span class="math inline">\(h=1{,}5\lambda\)</span> la brecha al bloque impar
+es <span class="math inline">\(0{,}870\)</span> frente a <span class="math inline">\(\Omega=0{,}866\)</span>, y la del mismo bloque es
+<span class="math inline">\(1{,}746\)</span> frente a <span class="math inline">\(2\Omega=1{,}732\)</span> (con <span class="math inline">\(N=40\)</span>: <span class="math inline">\(0{,}903\)</span> y <span class="math inline">\(1{,}860\)</span>). En la fase rota el
+comportamiento es el opuesto: los dos bloques se vuelven degenerados (la
+brecha azul tiende a cero, el “gato” de la Parte 4), mientras la brecha
+dentro del bloque par sigue siendo finita, <span class="math inline">\(\approx\lambda\)</span> cerca de <span class="math inline">\(h=0\)</span>.</p>
+<figure id="fig:lmg-validacion">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_marco_lmg_validacion_exacta.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>(a) Horizontal: campo <span class="math inline">\(h/\lambda\)</span>;
+vertical: energía del fundamental por espín, en unidades de <span class="math inline">\(\lambda\)</span>, para <span class="math inline">\(N=4\)</span>, <span class="math inline">\(8\)</span>, <span class="math inline">\(40\)</span> y campo medio. (b) Horizontal: <span class="math inline">\(h/\lambda\)</span>; vertical: brechas de energía
+en unidades de <span class="math inline">\(\lambda\)</span>, con <span class="math inline">\(N=400\)</span>; puntos: Holstein–Primakoff.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Comprobar dos de los cuatro puntos de control de la Parte 4b con el
+cálculo exacto, y fijar a qué brecha corresponde <span class="math inline">\(\Omega\)</span>.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>(a) Las curvas exactas se acercan a la de campo medio desde abajo,
+cada vez más al crecer <span class="math inline">\(N\)</span>. (b) En la
+fase simétrica, la brecha azul (bloque opuesto) cae sobre <span class="math inline">\(\Omega\)</span> y la terracota (mismo bloque)
+sobre <span class="math inline">\(2\Omega\)</span>; en la fase rota la
+azul es nula (degeneración de paridad) y la terracota vale <span class="math inline">\(\approx\lambda\)</span>.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p><code>lmg.build_lmg_hamiltonian</code> con los bloques par e impar
+diagonalizados por separado, 125 y 150 valores de <span class="math inline">\(h\)</span>
+(<code>gen_lmg_marco_figuras.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p>(a) <span class="math inline">\(\varepsilon_0=-h/2\)</span> si <span class="math inline">\(h\ge\lambda\)</span> y <span class="math inline">\(\varepsilon_0=-\lambda/4-h^2/4\lambda\)</span> si
+<span class="math inline">\(h&lt;\lambda\)</span> (Parte 4). (b) <span class="math inline">\(\Omega=\sqrt{(h-\lambda)(h-\gamma\lambda)}\)</span>,
+Ec. (<a href="lmg-campo-medio.html#eq:hp-gap">2.28</a>); un bosón <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\Delta m=1\)</span> <span class="math inline">\(\Rightarrow\)</span> paridad opuesta.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.23.</strong> Diagonalización exacta frente
+a las predicciones analíticas de las Partes 4 y 4b.</figcaption>
+</figure>
+</section>
+<section id="del-estado-fundamental-a-la-matriz-densidad-reducida-la-estructura-de-dicke">
+<h3 class="unnumbered">Del estado fundamental a la matriz densidad
+reducida: la estructura de Dicke</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> El estado fundamental exacto
+es una superposición de estados de Dicke de paridad par, <span class="math display">\[\ket{\psi_0} = \sum_{m\,:\,m+J\text{ par}}
+c_m\,\ket{J,m},\]</span> con los coeficientes <span class="math inline">\(c_m\)</span> dados por las componentes del
+autovector obtenido en la diagonalización. Para calcular la entropía de
+entrelazamiento (variable <span class="math inline">\(S\)</span> del
+Cap. 1) necesitamos la matriz densidad reducida de un bloque de <span class="math inline">\(L\)</span> espines, <span class="math inline">\(\rho_L=\mathrm{Tr}_{N-L}\big(\ket{\psi_0}\bra{\psi_0}\big)\)</span>,
+y aquí aparece una dificultad real: <span class="math inline">\(\ket{\psi_0}\)</span> vive en el subespacio
+simétrico de dimensión <span class="math inline">\(N+1\)</span>, pero
+<span class="math inline">\(\rho_L\)</span> es un objeto que vive en el
+espacio de <span class="math inline">\(L\)</span> partículas
+individuales (dimensión <span class="math inline">\(2^L\)</span>), así
+que la traza parcial exige, en algún momento, “deshacer” la simetría y
+mirar partículas individuales de nuevo.</p>
+<p>El caso más simple, y el que conviene resolver primero por completo,
+es cuando <span class="math inline">\(\ket{\psi_0}\)</span> es un
+<em>único</em> estado de Dicke <span class="math inline">\(\ket{J,m}\)</span> (esto ocurre, por ejemplo,
+exactamente en <span class="math inline">\(\lambda=0\)</span>, donde
+<span class="math inline">\(H_{LMG}=-hJ_z\)</span> es diagonal en la
+propia base de Dicke). Escrito en la base computacional, <span class="math inline">\(\ket{J,m}\)</span> con <span class="math inline">\(n\equiv m+J\)</span> espines “arriba” es la
+superposición <strong>uniforme y democrática</strong> de todas las
+configuraciones de <span class="math inline">\(N\)</span> bits con
+exactamente <span class="math inline">\(n\)</span> unos: <span class="math display">\[\ket{J,m} \;=\;
+\binom{N}{n}^{-1/2}\sum_{\substack{x\in\{0,1\}^N\\ |x|=n}} \ket{x},
+\qquad n=m+J,\]</span> donde <span class="math inline">\(|x|\)</span>
+denota el número de unos en la cadena <span class="math inline">\(x\)</span> (esta es la forma explícita, en
+notación de qubits, del mismo estado de Dicke que ya citamos de <a href="#ref-Latorre2005">Latorre et al.</a> en la Parte 3). Al trazar
+sobre <span class="math inline">\(N-L\)</span> de esas partículas, cada
+configuración posible de <span class="math inline">\(l\)</span> unos
+entre las <span class="math inline">\(L\)</span> partículas que quedan
+aparece con un peso proporcional al número de formas de repartir los
+<span class="math inline">\(n-l\)</span> unos restantes entre las <span class="math inline">\(N-L\)</span> partículas trazadas. Contando
+configuraciones (un argumento puramente combinatorio, sin física
+adicional) se obtiene que <span class="math inline">\(\rho_L\)</span> es
+<strong>diagonal</strong> en la base local de Dicke <span class="math inline">\(\{\ket{l}_L\}_{l=0}^{\min(L,n)}\)</span>, con
+<span id="eq:hypergeom-weight"></span><span class="math display">\[\rho_L = \sum_{l=0}^{\min(L,n)} p_l
+\,\ket{l}_L\bra{l}_L, \qquad
+p_l = \frac{\dbinom{L}{l}\dbinom{N-L}{\,n-l\,}}{\dbinom{N}{n}}.
+\tag{2.44}\]</span></p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Los pesos <span class="math inline">\(p_l\)</span> son exactamente la distribución
+<strong>hipergeométrica</strong>: la misma distribución de probabilidad
+que describe cuántas bolas blancas salen al sacar <span class="math inline">\(L\)</span> bolas sin reemplazo de una urna con
+<span class="math inline">\(n\)</span> blancas y <span class="math inline">\(N-n\)</span> negras. Esta analogía no es una
+coincidencia –es una consecuencia directa de que <span class="math inline">\(\ket{J,m}\)</span> es, en la base computacional,
+una mezcla uniforme sobre todas las posiciones posibles de los <span class="math inline">\(n\)</span> espines “arriba”, exactamente como una
+urna donde no importa cuáles bolas son cuáles, solo cuántas hay de cada
+color.</p>
+<div class="caja criterio">
+<p class="caja-t">Por qué esta fórmula no basta por sí sola</p>
+<p>La ecuación (<a href="#eq:hypergeom-weight">2.44</a>) es exacta
+<em>solo</em> cuando el estado fundamental es un único <span class="math inline">\(\ket{J,m}\)</span>. En general –y esto es lo
+típico cuando <span class="math inline">\(\lambda\neq0\)</span>– el
+estado fundamental es una superposición de varios <span class="math inline">\(\ket{J,m}\)</span> con distinto <span class="math inline">\(m\)</span> (misma paridad), y <span class="math inline">\(\rho_L\)</span> adquiere <strong>términos
+cruzados</strong> entre pares <span class="math inline">\((m,m')\)</span>: un término cruzado solo
+sobrevive a la traza parcial si las <span class="math inline">\(N-L\)</span> partículas trazadas tienen el mismo
+número de espines arriba en ambos casos, lo que impone <span class="math inline">\(n-l=n'-l'\)</span> y produce coeficientes
+<span class="math inline">\(\bra{l}\rho_L\ket{l'}\)</span> con <span class="math inline">\(l'\neq l\)</span>. <a href="#ref-Latorre2005">Latorre et al.</a> (2005) desarrollan la
+maquinaria combinatoria completa para estos términos<sup>12</sup>.
+Esta tesis usa <strong>dos caminos que se comprueban
+mutuamente</strong>: el módulo principal <code>lmg.py</code> reconstruye
+el estado en el espacio completo –a lo sumo <span class="math inline">\(2^8=256\)</span> amplitudes– y traza allí
+(Código <a href="#lst:lmg">2.1</a>); el método combinatorio se
+implementa en <code>gen_lmg_entrelazamiento.py</code> (Parte 5b, Ec. (<a href="#eq:dicke-schmidt">2.51</a>)). Ambos coinciden con una
+discrepancia máxima de <span class="math inline">\(3\times10^{-15}\)</span>.</p>
+</div>
+</section>
+<section id="entropía-de-entrelazamiento-definición-y-segundo-y-tercer-puntos-de-validación">
+<h3 class="unnumbered">Entropía de entrelazamiento: definición y segundo
+y tercer puntos de validación</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Con <span class="math inline">\(\rho_L\)</span> ya definida (ecuación (<a href="#eq:hypergeom-weight">2.44</a>) en el caso simple, o su
+generalización con términos cruzados en el caso general), la entropía de
+entrelazamiento –ya introducida como concepto en la sección
+<em>Entrelazamiento y su cuantificación</em> de este capítulo– se
+calcula de la forma estándar: <span id="eq:vn-entropy"></span><span class="math display">\[S(L) \;=\;
+-\,\mathrm{Tr}\big(\rho_L\log_2\rho_L\big) \;=\; -\sum_l p_l\log_2 p_l
+\quad\text{(caso de un solo Dicke, ecuación~(2.44))}.
+\tag{2.45}\]</span> Aquí conviene aclarar una posible confusión de
+notación: la <span class="math inline">\(S\)</span> de esta parte es la
+entropía de entrelazamiento del <strong>estado fundamental del
+LMG</strong>, la variable dependiente del primer objetivo específico del
+Cap. 1. Es distinta de <span class="math inline">\(S_f\)</span>, la
+entropía <em>final</em> tras el protocolo completo de <em>quantum
+annealing</em> (objetivo específico 3, Cap. 1); ambas se calculan con la
+misma fórmula (<a href="#eq:vn-entropy">2.45</a>), pero evaluada sobre
+estados distintos en etapas distintas del trabajo.</p>
+<p>Con esta definición, la Parte 4 y la literatura ya citada dan tres
+comportamientos concretos que <span class="math inline">\(S(L)\)</span>
+debe reproducir al calcularse exactamente, y que sirven de validación
+adicional (más allá de la energía y el gap de las Partes 3–4). Conviene
+separar con cuidado <em>dos</em> preguntas distintas que es fácil
+confundir: cómo escala <span class="math inline">\(S(L)\)</span> con el
+<strong>tamaño de bloque</strong> <span class="math inline">\(L\)</span>
+a <span class="math inline">\(h\)</span> fijo, y cómo se comporta <span class="math inline">\(S\)</span> como función de <span class="math inline">\(h\)</span> a <span class="math inline">\(L\)</span> fijo (esta última es la que se podrá
+calcular directamente con la diagonalización de esta parte, para <span class="math inline">\(N\le8\)</span>).</p>
+<ol>
+<li><p><strong>Lejos de la transición, en la fase simétrica</strong>
+(<span class="math inline">\(h\gg\lambda\)</span>), <strong>con <span class="math inline">\(N\)</span> par</strong>: el estado fundamental
+exacto se aproxima al estado coherente <span class="math inline">\(\ket{\theta{=}0,\phi}=\ket{J,J}\)</span> de la
+Parte 4, que es un único estado de Dicke (producto, sin correlaciones);
+la ecuación (<a href="#eq:hypergeom-weight">2.44</a>) con <span class="math inline">\(n=N\)</span> da <span class="math inline">\(p_l=1\)</span> solo para <span class="math inline">\(l=L\)</span>, de modo que <span class="math inline">\(S(L)\to0\)</span>. Es decir, <span class="math inline">\(S\)</span> debe anularse en ese límite,
+consistente con que el campo medio (Parte 4) predice cero
+entrelazamiento ahí. <em>Con <span class="math inline">\(N\)</span>
+impar esto no ocurre</em>: <span class="math inline">\(\ket{J,J}\)</span> tiene la paridad opuesta a la
+del estado físico y queda fuera de su bloque, y el fundamental tiende a
+un estado W con <span class="math inline">\(S(1)\to
+h_2(1/N)\neq0\)</span>; la demostración está en la Parte 5b.</p></li>
+<li><p><strong>Escalamiento con <span class="math inline">\(L\)</span>
+en el punto crítico</strong> (<span class="math inline">\(h=h_c=\lambda\)</span>, <span class="math inline">\(N\to\infty\)</span>): <a href="#ref-Latorre2005">Latorre et al.</a> (2005) muestran que, a <span class="math inline">\(h\)</span> fijo en <span class="math inline">\(h_c\)</span>, <span class="math inline">\(S(L)\)</span> <strong>crece logarítmicamente con
+el tamaño de bloque</strong> <span class="math inline">\(L\)</span> al
+aumentarlo, sin saturar –a diferencia de lejos de la transición, donde
+<span class="math inline">\(S(L)\)</span> satura a un valor constante al
+crecer <span class="math inline">\(L\)</span> (longitud de correlación
+finita). Esta es una afirmación sobre la <em>pendiente de <span class="math inline">\(S\)</span> en función de <span class="math inline">\(L\)</span></em>, no directamente sobre la forma de
+<span class="math inline">\(S\)</span> como función de <span class="math inline">\(h\)</span> a <span class="math inline">\(L\)</span> fijo; ambas cosas suelen confundirse y
+aquí se distinguen a propósito.</p></li>
+<li><p><strong>En la fase de ruptura espontánea, lejos de la
+transición</strong> (<span class="math inline">\(h\ll\lambda\)</span>):
+el estado fundamental exacto tiende a una combinación de los dos mínimos
+clásicos degenerados de la Parte 4 (un “estado gato” aproximado de dos
+componentes), cuyo entrelazamiento –para una bipartición fija, como
+<span class="math inline">\(L=N/2\)</span>– es <strong>finito y
+acotado</strong> (exactamente <span class="math inline">\(1\)</span> bit
+en el límite, es decir <span class="math inline">\(\ln2\)</span> si se
+midiera en nats: el entrelazamiento de un estado gato de dos ramas), no
+creciente sin límite.</p></li>
+</ol>
+<figure id="fig:entropy-profile">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_marco_lmg_entropia_h.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: campo transverso <span class="math inline">\(h/\lambda\)</span>. Vertical: entropía de
+entrelazamiento del fundamental para el corte en dos mitades, <span class="math inline">\(S(N/2)\)</span>, en bits; una curva por tamaño
+<span class="math inline">\(N\)</span>.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Ver, con el cálculo exacto y para los tamaños que usa la tesis (<span class="math inline">\(N=4,6,8\)</span>), qué le pasa al entrelazamiento
+al cruzar la transición.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>Con <span class="math inline">\(h\to0\)</span> las tres curvas valen
+1 bit (el “gato” de dos ramas del punto 3). Para <span class="math inline">\(N=8\)</span>: máximo de <span class="math inline">\(1{,}009\)</span> bits en <span class="math inline">\(h=0{,}36\lambda\)</span>, caída más rápida en
+<span class="math inline">\(h\approx0{,}62\lambda\)</span>, <span class="math inline">\(0{,}248\)</span> bits en <span class="math inline">\(h_c\)</span> y <span class="math inline">\(0{,}034\)</span> en <span class="math inline">\(h=2{,}5\lambda\)</span>. <strong>No hay pico en
+<span class="math inline">\(h_c\)</span></strong> para <span class="math inline">\(N\le8\)</span>. En gris, <span class="math inline">\(N=40\)</span>: el máximo (<span class="math inline">\(1{,}174\)</span> bits) ya se desplazó hacia la
+transición, lo que anticipa el efecto de tamaño finito de la
+Parte 5b.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Diagonalización del bloque par y entropía por el método combinatorio
+de la Parte 5b, en 500 valores de <span class="math inline">\(h\)</span>
+(<code>gen_lmg_marco_figuras.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(S(N/2)=-\mathrm{Tr}\big(\rho_{N/2}\log_2\rho_{N/2}\big)\)</span>,
+Ec. (<a href="#eq:vn-entropy">2.45</a>); los autovalores de <span class="math inline">\(\rho_{N/2}\)</span> son los cuadrados de los
+valores singulares de la matriz <span class="math inline">\(M_{lk}\)</span> de la Ec. (<a href="#eq:dicke-schmidt">2.51</a>).</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.24.</strong> Entropía de entrelazamiento
+del estado fundamental para el corte en mitades, en el rango de tamaños
+de la tesis.</figcaption>
+</figure>
+</section>
+<section id="el-código-que-implementa-las-partes-3-y-5">
+<h3 class="unnumbered">El código que implementa las Partes 3 y 5</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Dos funciones de
+<code>lmg.py</code> concentran todo lo anterior:
+<code>build_lmg_hamiltonian</code> escribe la matriz de las Ecs. (<a href="lmg-hamiltoniano.html#eq:Hdiag">2.16</a>)–(<a href="lmg-hamiltoniano.html#eq:Hoffdiag">2.17</a>), y
+<code>entanglement_entropy</code> calcula la Ec. (<a href="#eq:vn-entropy">2.45</a>) para un corte de los <span class="math inline">\(L\)</span> primeros qubits frente al resto. El
+Código <a href="#lst:lmg">2.1</a> las reproduce sin docstrings; los
+comentarios de la derecha se añadieron aquí.</p>
+<pre data-caption="Extracto de \texttt{lmg.py}." data-captionpos="t" id="lst:lmg" label="lst:lmg" style="sobrio"><code>def build_lmg_hamiltonian(N, lam, gamma, h):
+    m = dicke_m_values(N)                        # m = -J, ..., J
+    J = spin_quantum_number(N)                   # J = N/2
+    dim = N + 1
+    H = np.zeros((dim, dim))
+    H[np.arange(dim), np.arange(dim)] = (        # Ec. (Hdiag)
+        -(lam / (2.0 * N)) * (1.0 + gamma) * (J * (J + 1.0) - m ** 2) - h * m
+    )
+    for k in range(dim - 2):                     # Ec. (Hoffdiag): m -&gt; m+2
+        mk = m[k]
+        off = -(lam / (4.0 * N)) * (1.0 - gamma) * np.sqrt(
+            (J - mk) * (J + mk + 1.0) * (J - mk - 1.0) * (J + mk + 2.0)
+        )
+        H[k, k + 2] = off
+        H[k + 2, k] = off                        # hermiticidad
+    return H
+
+def entanglement_entropy(psi, N, L):
+    M = psi.reshape(2 ** L, 2 ** (N - L))        # corte: L qubits | N-L qubits
+    rho_L = M @ M.conj().T                       # traza parcial sobre el resto
+    autovalores = np.linalg.eigvalsh(rho_L)
+    autovalores = autovalores[autovalores &gt; 1e-12]
+    return float(-np.sum(autovalores * np.log2(autovalores)))</code></pre>
+<div id="tab:parte5-correspondencia">
+<div class="tabla"><table>
+<caption><strong>Tabla 2.3.</strong> Correspondencia
+física–símbolo–código de las Partes 3 y 5
+(<code>lmg.py</code>).</caption>
+<tbody>
+<tr class="odd cabeza">
+<td style="text-align: left;"><span class="c-blanco"><strong>Objeto</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Símbolo</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Significado</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Código</strong></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Matriz de <span class="math inline">\(H_{LMG}\)</span></td>
+<td style="text-align: left;">Ecs. (<a href="lmg-hamiltoniano.html#eq:Hdiag">2.16</a>)–(<a href="lmg-hamiltoniano.html#eq:Hoffdiag">2.17</a>)</td>
+<td style="text-align: left;"><span class="math inline">\((N+1)\times(N+1)\)</span>, tridiagonal por
+bloques</td>
+<td style="text-align: left;"><code>build_lmg_hamiltonian</code>, líneas
+6–16</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Energía del fundamental</td>
+<td style="text-align: left;"><span class="math inline">\(E_0(N,\lambda,\gamma,h)\)</span></td>
+<td style="text-align: left;">autovalor mínimo del bloque par</td>
+<td style="text-align: left;"><code>select_physical_ground_state</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Componentes del fundamental</td>
+<td style="text-align: left;"><span class="math inline">\(c_m\)</span></td>
+<td style="text-align: left;">autovector correspondiente a <span class="math inline">\(E_0\)</span></td>
+<td style="text-align: left;"><code>select_physical_ground_state</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Estado en <span class="math inline">\(2^N\)</span> amplitudes</td>
+<td style="text-align: left;"><span class="math inline">\(\ket{\psi_0}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\sum_m
+c_m\ket{J,m}\)</span> en la base computacional</td>
+<td style="text-align: left;"><code>dicke_coeffs_to_full</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Matriz densidad reducida</td>
+<td style="text-align: left;"><span class="math inline">\(\rho_L\)</span></td>
+<td style="text-align: left;">estado de un bloque de <span class="math inline">\(L\)</span> espines</td>
+<td style="text-align: left;"><code>entanglement_entropy</code>, líneas
+20–21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Entropía de entrelazamiento</td>
+<td style="text-align: left;"><span class="math inline">\(S(L)\)</span></td>
+<td style="text-align: left;">Ec. (<a href="#eq:vn-entropy">2.45</a>),
+en bits</td>
+<td style="text-align: left;"><code>entanglement_entropy</code>, líneas
+22–24</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Las líneas 6–8 son la
+diagonal: el término <span class="math inline">\(-hm\)</span> es el
+campo, y el término con <span class="math inline">\(J(J+1)-m^2\)</span>
+es la parte diagonal de <span class="math inline">\(J_x^2+\gamma
+J_y^2\)</span>. Las líneas 9–15 recorren <span class="math inline">\(k=0,\dots,N-2\)</span> y llenan solo las
+posiciones <span class="math inline">\((k,k+2)\)</span>: la matriz no
+tiene ningún elemento <span class="math inline">\((k,k+1)\)</span>, que
+es la paridad de la Parte 2 escrita en índices. La función no separa los
+bloques a mano; como los elementos entre bloques son exactamente cero,
+<code>select_physical_ground_state</code> diagonaliza la matriz entera y
+se queda con el autovector de menor energía que vive en el bloque par.
+Ese atajo es correcto en el rango de la tesis (<span class="math inline">\(N\le8\)</span>, <span class="math inline">\(h\ge0{,}05\lambda\)</span>), pero en la fase rota
+con <span class="math inline">\(N\)</span> grande los dos bloques quedan
+degenerados a precisión de máquina y la selección puede devolver un
+estado excitado; por eso las figuras de esta sección diagonalizan
+directamente el bloque par (<code>gen_lmg_entrelazamiento.gs</code>). En
+<code>entanglement_entropy</code>, la línea 20 es la descomposición de
+Schmidt: el vector de <span class="math inline">\(2^N\)</span>
+amplitudes se reordena como una matriz cuyas filas son los estados del
+grupo <span class="math inline">\(A\)</span> y cuyas columnas son los
+del resto; <span class="math inline">\(MM^\dagger\)</span> es la traza
+parcial.</p>
+<div class="caja hallazgo">
+<p class="caja-t">Recordando el flujo: los tres puntos de control antes de seguir</p>
+<p>Esta parte cierra la derivación del LMG con tres comprobaciones
+concretas, todas hechas ya con el cálculo exacto:</p>
+<ol>
+<li><p><span class="math inline">\(E_0/N \to \varepsilon_0(h)\)</span>
+al crecer <span class="math inline">\(N\)</span>, con corrección <span class="math inline">\(\propto1/N\)</span> (Fig. <a href="#fig:lmg-validacion">2.24</a>a).</p></li>
+<li><p>La brecha hacia el bloque impar reproduce <span class="math inline">\(\Omega(h)\)</span> de la Ec. (<a href="lmg-campo-medio.html#eq:hp-gap">2.28</a>) lejos de <span class="math inline">\(h_c\)</span>, y la del mismo bloque reproduce
+<span class="math inline">\(2\Omega(h)\)</span> (Fig. <a href="#fig:lmg-validacion">2.24</a>b).</p></li>
+<li><p><span class="math inline">\(S(N/2)\)</span> vale <span class="math inline">\(\approx1\)</span> bit en la fase rota, cae a
+través del cruce y tiende a cero en la fase simétrica (<span class="math inline">\(N\)</span> par); para <span class="math inline">\(N\le8\)</span> no tiene pico en <span class="math inline">\(h_c\)</span> (Fig. <a href="#fig:entropy-profile">2.25</a>). Por separado, <span class="math inline">\(S(L)\)</span> en <span class="math inline">\(h=h_c\)</span> crece con <span class="math inline">\(L\)</span> más rápido que lejos de <span class="math inline">\(h_c\)</span> (<a href="#ref-Latorre2005">Latorre
+et al.</a>), lo que la Parte 5b cuantifica.</p></li>
+</ol>
+<p>Ningún resultado posterior –ni la fidelidad de <span class="math inline">\(U_{LMG}\)</span>, ni la probabilidad de éxito del
+<em>annealing</em>, ni la comparación con Monte Carlo– se acepta sin
+estos tres controles. Con la física del LMG cerrada, la Parte 6 elige
+los valores de <span class="math inline">\(N,\lambda,\gamma,h\)</span>
+que se usarán en el resto de la tesis.</p>
+</div>
+</section>
+</section><section data-num="2.4.8" id="parte-5b-entropía-respecto-a-qué-el-problema-de-la-bipartición">
+<h2><span class="num">2.4.8</span>Parte 5b — ¿Entropía respecto a qué? El problema de la
+bipartición</h2>
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-6beb13c74f.svg"/></p>
+</div>
+<p>La Parte 5 definió la entropía de entrelazamiento y la calculó para
+un bloque de <span class="math inline">\(L=N/2\)</span> espines, pero
+dejó sin responder una pregunta previa, y es una pregunta que puede
+invalidar todo lo demás si no se resuelve: <strong>la entropía de
+entrelazamiento no es una propiedad de un estado, sino de un estado
+<em>y</em> de una partición del sistema en dos grupos</strong>. Para
+calcular <span class="math inline">\(S\)</span> hay que decidir primero
+qué partículas van en el grupo <span class="math inline">\(A\)</span> y
+cuáles en su complemento <span class="math inline">\(\bar A\)</span>, y
+distintas decisiones dan, en general, distintos números. Si esa decisión
+es arbitraria, <span class="math inline">\(S\)</span> no es una magnitud
+física sino la respuesta a una pregunta que el investigador eligió, y la
+variable dependiente del primer objetivo específico (Cap. 1) quedaría
+mal definida.</p>
+<p>Esta parte resuelve el problema en seis resultados, cada uno
+demostrado y verificado numéricamente con el guion
+<code>gen_lmg_entrelazamiento.py</code>. La conclusión, adelantada, es
+que para el LMG la ambigüedad es <em>mucho</em> menor de lo que parece
+–la simetría del modelo la reduce a un único entero–, que la elección
+<span class="math inline">\(L=N/2\)</span> de la Parte 5 no es
+arbitraria sino el máximo sobre todas las particiones, y que existen
+además magnitudes que no dependen de ninguna partición y que se pueden
+medir con observables colectivos.</p>
+<section id="el-problema-cuantificado">
+<h3 class="unnumbered">El problema, cuantificado</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Sea <span class="math inline">\(\ket{\psi}\)</span> un estado puro de <span class="math inline">\(N\)</span> qubits y <span class="math inline">\(A\subset\{1,\dots,N\}\)</span> un subconjunto no
+vacío y propio. Se define <span id="eq:SA-definicion"></span><span class="math display">\[S(A\,|\,\psi) \;=\;
+-\,\mathrm{Tr}\big(\rho_A\log_2\rho_A\big), \qquad
+\rho_A=\mathrm{Tr}_{\bar A}\ket{\psi}\bra{\psi},
+\tag{2.46}\]</span> en <strong>bits</strong>. La notación <span class="math inline">\(S(A|\psi)\)</span> hace explícito lo que la
+Ec. (<a href="#eq:vn-entropy">2.45</a>) ocultaba: hay un argumento más
+además del estado.</p>
+<section id="paso-1-una-partición-y-su-complemento-dan-lo-mismo.">
+<h4>Paso 1 — una partición y su complemento dan lo mismo.</h4>
+<p>Por la descomposición de Schmidt, <span class="math inline">\(\ket\psi=\sum_k\sqrt{p_k}\,\ket{a_k}\ket{b_k}\)</span>,
+de modo que <span class="math inline">\(\rho_A=\sum_kp_k\ket{a_k}\bra{a_k}\)</span> y
+<span class="math inline">\(\rho_{\bar
+A}=\sum_kp_k\ket{b_k}\bra{b_k}\)</span> tienen el mismo espectro no
+nulo. Por tanto <span id="eq:SA-complemento"></span><span class="math display">\[S(A\,|\,\psi) \;=\; S(\bar A\,|\,\psi)
+\qquad\text{para todo estado puro.}
+\tag{2.47}\]</span></p>
+</section>
+<section id="paso-2-contar.">
+<h4>Paso 2 — contar.</h4>
+<p>Hay <span class="math inline">\(2^N-2\)</span> subconjuntos no vacíos
+y propios, y la Ec. (<a href="#eq:SA-complemento">2.47</a>) los empareja
+de a dos, así que el número de preguntas distintas que se le pueden
+hacer a un estado <em>genérico</em> es <span id="eq:biparticiones-conteo"></span><span class="math display">\[\#\{\text{biparticiones}\} \;=\; 2^{N-1}-1 .
+\tag{2.48}\]</span> Para <span class="math inline">\(N=8\)</span> –el
+límite superior del Cap. 1– son <span class="math inline">\(127\)</span>
+números, no uno.</p>
+<div class="caja criterio">
+<p class="caja-t">Lo que hay que exigir antes de reportar una entropía</p>
+<p>Un número <span class="math inline">\(S\)</span> solo es un resultado
+físico si viene acompañado de la partición <span class="math inline">\(A|\bar A\)</span> a la que responde y de una razón
+para haberla elegido. Sin esas dos cosas, dos investigadores que
+estudian el mismo estado pueden reportar entropías distintas y tener
+ambos razón.</p>
+</div>
+</section>
+</section>
+<section id="primer-resultado-en-el-lmg-solo-importa-cuántas-partículas-no-cuáles">
+<h3 class="unnumbered">Primer resultado: en el LMG solo importa
+<em>cuántas</em> partículas, no <em>cuáles</em></h3>
+<section id="paso-1-el-estado-físico-es-simétrico.">
+<h4>Paso 1 — el estado físico es simétrico.</h4>
+<p>Sea <span class="math inline">\(P_\pi\)</span> el operador que
+permuta las etiquetas de las partículas según una permutación <span class="math inline">\(\pi\)</span>. Como <span class="math inline">\(J_\alpha=\frac12\sum_i\sigma_i^\alpha\)</span> es
+una suma sobre <em>todas</em> las partículas con el mismo peso,
+reordenar los sumandos no la cambia: <span class="math inline">\(P_\pi
+J_\alpha P_\pi^\dagger=J_\alpha\)</span>. Cualquier función de los <span class="math inline">\(J_\alpha\)</span> hereda esa propiedad, en
+particular <span class="math display">\[\big[P_\pi,\ \Lin{h J_z}\big]=0,
+\qquad \big[P_\pi,\ \Cua{\tfrac{\lambda}{N}J_x^2}\big]=0
+\qquad\Longrightarrow\qquad [P_\pi,H_{LMG}]=0 .\]</span> El estado
+inicial <span class="math inline">\(\ket{J,-J}=\ket{1\cdots1}\)</span>
+es invariante bajo cualquier permutación, y el estado fundamental vive
+en el sector <span class="math inline">\(J=N/2\)</span>, que es
+exactamente el subespacio simétrico <span class="math inline">\(\mathrm{Sym}^N\)</span> (Parte 3). Lo mismo vale
+para todo estado del circuito del Cap. 4: la capa <span class="math inline">\(\hat R_z\)</span> actúa igual sobre cada qubit, y
+la capa <span class="math inline">\(R_{xx}\)</span> es una sola
+exponencial de <span class="math inline">\(J_x^2\)</span> (Ec. (<a href="../computacion/diseno-ulmg.html#eq:capa-rxx-cerrada">4.2</a>)). Todos los estados que esta tesis
+estudia en el LMG cumplen, entonces, <span class="math inline">\(P_\pi\ket\psi=\ket\psi\)</span>.</p>
+</section>
+<section id="paso-2-dos-bloques-del-mismo-tamaño-se-transforman-uno-en-otro.">
+<h4>Paso 2 — dos bloques del mismo tamaño se transforman uno en
+otro.</h4>
+<p>Si <span class="math inline">\(|A|=|A'|\)</span>, existe una
+permutación <span class="math inline">\(\pi\)</span> con <span class="math inline">\(\pi(A)=A'\)</span> y <span class="math inline">\(\pi(\bar A)=\bar A'\)</span>.</p>
+</section>
+<section id="paso-3-la-traza-parcial-respeta-el-reetiquetado.">
+<h4>Paso 3 — la traza parcial respeta el reetiquetado.</h4>
+<p>Como <span class="math inline">\(P_\pi\)</span> solo cambia los
+nombres de las partículas, manda el factor tensorial de <span class="math inline">\(A\)</span> al de <span class="math inline">\(A'\)</span>: existe un unitario <span class="math inline">\(V:\mathcal H_A\to\mathcal H_{A'}\)</span> tal
+que <span class="math display">\[\rho_{A'}=\mathrm{Tr}_{\bar
+A'}\big(P_\pi\ket\psi\bra\psi
+P_\pi^\dagger\big)=V\,\mathrm{Tr}_{\bar
+A}\big(\ket\psi\bra\psi\big)\,V^\dagger=V\rho_AV^\dagger ,\]</span>
+donde en la primera igualdad se usó <span class="math inline">\(P_\pi\ket\psi=\ket\psi\)</span>.</p>
+</section>
+<section id="paso-4-conjugar-por-un-unitario-no-cambia-el-espectro.">
+<h4>Paso 4 — conjugar por un unitario no cambia el espectro.</h4>
+<p><span class="math inline">\(\rho_{A'}\)</span> y <span class="math inline">\(\rho_A\)</span> tienen los mismos autovalores, y
+la entropía solo depende de ellos. Por tanto <span id="eq:perm-inv"></span><span class="math display">\[\boxed{\;P_\pi\ket\psi=\ket\psi\ \ \forall\pi
+\quad\Longrightarrow\quad \Clave{S(A\,|\,\psi)=S(L)\ \text{ con }
+L=|A|}\;}
+\tag{2.49}\]</span></p>
+<div class="caja hallazgo">
+<p class="caja-t">De <span class="math inline">\(2^{N-1}-1\)</span> preguntas a <span class="math inline">\(\lfloor N/2\rfloor\)</span></p>
+<p>Combinando las Ecs. (<a href="#eq:SA-complemento">2.47</a>) y (<a href="#eq:perm-inv">2.49</a>), un estado simétrico tiene solo <span class="math inline">\(\lfloor N/2\rfloor\)</span> entropías distintas,
+<span class="math inline">\(S(1),S(2),\dots,S(\lfloor
+N/2\rfloor)\)</span>. Para <span class="math inline">\(N=8\)</span> esto
+reduce <span class="math inline">\(127\)</span> preguntas a <span class="c-oro"><strong><span class="math inline">\(4\)</span></strong></span>; para <span class="math inline">\(N=3\)</span>, el tamaño de todas las validaciones
+de circuitos de esta tesis, reduce <span class="math inline">\(3\)</span> preguntas a <span class="c-oro"><strong>una sola</strong></span>: con tres
+qubits simétricos toda partición es “uno contra dos”, y el
+entrelazamiento del estado queda descrito completamente por un único
+número.</p>
+<p>Verificado con el estado fundamental de <span class="math inline">\(N=10\)</span> en <span class="math inline">\(h=0{,}3\)</span>, <span class="math inline">\(1\)</span> y <span class="math inline">\(2\)</span>: para cada tamaño <span class="math inline">\(L=1,\dots,5\)</span> se eligieron doce
+subconjuntos al azar, y la dispersión entre sus entropías fue
+exactamente <span class="math inline">\(0\)</span>. Esto justifica,
+además, algo que el Cap. 4 hizo sin explicarlo: usar la matriz reducida
+del qubit <span class="math inline">\(0\)</span> o la del último qubit
+es indistinto.</p>
+</div>
+</section>
+</section>
+<section id="segundo-resultado-la-simetría-comprime-el-entrelazamiento">
+<h3 class="unnumbered">Segundo resultado: la simetría comprime el
+entrelazamiento</h3>
+<section id="paso-1-un-estado-simétrico-es-simétrico-dentro-de-cada-bloque.">
+<h4>Paso 1 — un estado simétrico es simétrico dentro de cada
+bloque.</h4>
+<p>Si <span class="math inline">\(\ket\psi\)</span> es invariante bajo
+<em>todas</em> las permutaciones de las <span class="math inline">\(N\)</span> partículas, lo es en particular bajo
+las que solo reordenan dentro de <span class="math inline">\(A\)</span>,
+o solo dentro de <span class="math inline">\(\bar A\)</span>. Por tanto
+<span class="math display">\[\mathrm{Sym}^N \;\subset\;
+\mathrm{Sym}^L\otimes\mathrm{Sym}^{N-L}, \qquad \dim\mathrm{Sym}^L=L+1
+.\]</span></p>
+</section>
+<section id="paso-2-el-rango-de-schmidt-queda-acotado.">
+<h4>Paso 2 — el rango de Schmidt queda acotado.</h4>
+<p>La descomposición de Schmidt de <span class="math inline">\(\ket\psi\)</span> vive en ese producto, así que
+tiene a lo sumo <span class="math inline">\(\min(L+1,\,N-L+1)\)</span>
+términos, y la entropía de una distribución con <span class="math inline">\(r\)</span> valores no nulos es a lo sumo <span class="math inline">\(\log_2 r\)</span>: <span id="eq:cota-schmidt"></span><span class="math display">\[\boxed{\;\Clave{S(L)\;\le\;\log_2\!\big(\min(L,\,N-L)+1\big)}\;}
+\tag{2.50}\]</span></p>
+</section>
+<section id="paso-3-la-descomposición-explícita.">
+<h4>Paso 3 — la descomposición explícita.</h4>
+<p>La base de Dicke del bloque realiza esa cota. Cada estado de Dicke
+con <span class="math inline">\(n\)</span> excitaciones se escribe como
+(<a href="#ref-Latorre2005">Latorre et al.</a>, 2005, Ec. 4) <span id="eq:dicke-schmidt"></span><span class="math display">\[\ket{D_n^{N}}
+\;=\;
+\sum_{l}\sqrt{\frac{\binom{L}{l}\binom{N-L}{n-l}}{\binom{N}{n}}}\;\ket{D_l^{L}}\otimes\ket{D_{n-l}^{N-L}},
+\tag{2.51}\]</span> que generaliza la Ec. (<a href="#eq:hypergeom-weight">2.44</a>): para un estado <span class="math inline">\(\ket\psi=\sum_nc_n\ket{D_n^N}\)</span> basta
+formar la matriz de tamaño <span class="math inline">\((L+1)\times(N-L+1)\)</span> <span class="math display">\[M_{lk}=c_{l+k}\,\sqrt{\binom{L}{l}\binom{N-L}{k}\Big/\binom{N}{l+k}}
+,\]</span> y los cuadrados de sus valores singulares son el espectro de
+<span class="math inline">\(\rho_L\)</span>. <strong>Éste es el método
+combinatorio que la Parte 5 anunció</strong>; reproduce la traza parcial
+en el espacio completo de <span class="math inline">\(2^N\)</span>
+amplitudes con una discrepancia máxima de <span class="math inline">\(3\times10^{-15}\)</span>, y es el que permite
+llegar a <span class="math inline">\(N=200\)</span> sin construir nunca
+un vector de <span class="math inline">\(2^{200}\)</span> amplitudes. El
+Código <a href="#lst:sdicke">2.2</a> lo implementa.</p>
+<pre data-caption="Estado fundamental físico y entropía por el método combinatorio (\texttt{gen\_lmg\_entrelazamiento.py}, sin docstrings)." data-captionpos="t" id="lst:sdicke" label="lst:sdicke" style="sobrio"><code>def gs(N, h, lam=1.0, gamma=0.0):
+    H = lmg.build_lmg_hamiltonian(N, lam, gamma, h)
+    m = lmg.dicke_m_values(N)
+    par = (np.round(m + N / 2).astype(int) 
+    _, V = np.linalg.eigh(H[np.ix_(par, par)])          # solo el bloque par
+    c = np.zeros(N + 1, complex)
+    c[par] = V[:, 0]                                     # fundamental fisico
+    return c
+
+def S_dicke(c, N, L):
+    l = np.arange(L + 1)[:, None]                        # excitaciones en A
+    k = np.arange(N - L + 1)[None, :]                    # excitaciones en el resto
+    n = l + k
+    M = c[n] * np.exp(0.5 * (lgC(L, l) + lgC(N - L, k) - lgC(N, n)))   # M_lk
+    s = np.linalg.svd(M, compute_uv=False) ** 2          # espectro de rho_L
+    s = s[s &gt; 1e-14]
+    return float(-np.sum(s * np.log2(s)))</code></pre>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Las líneas 2–7
+diagonalizan <em>solo</em> el bloque par, el que contiene a <span class="math inline">\(\ket{J,-J}\)</span> (Parte 5), y devuelven los
+coeficientes <span class="math inline">\(c_n\)</span> con <span class="math inline">\(n=m+J\)</span> excitaciones. Las líneas 11–13
+forman la matriz <span class="math inline">\(M_{lk}\)</span> de la
+ecuación anterior; <code>lgC</code> es el logaritmo del coeficiente
+binomial, que evita desbordes con <span class="math inline">\(N\)</span>
+grande. La línea 14 es la descomposición de Schmidt: los valores
+singulares de <span class="math inline">\(M\)</span> al cuadrado son los
+autovalores de <span class="math inline">\(\rho_L\)</span>, y la línea
+16 es la Ec. (<a href="#eq:SA-definicion">2.46</a>). La matriz tiene
+tamaño <span class="math inline">\((L+1)\times(N-L+1)\)</span>: para
+<span class="math inline">\(N=40\)</span> y <span class="math inline">\(L=20\)</span>, <span class="math inline">\(21\times21\)</span> en lugar de <span class="math inline">\(2^{20}\times2^{20}\)</span>.</p>
+<div class="caja hallazgo">
+<p class="caja-t">Por qué el entrelazamiento del LMG crece solo logarítmicamente</p>
+<p>Un estado genérico de <span class="math inline">\(N\)</span> qubits
+puede tener hasta <span class="math inline">\(L\)</span> bits de
+entrelazamiento en un bloque de <span class="math inline">\(L\)</span>;
+un estado simétrico, a lo sumo <span class="math inline">\(\log_2(L+1)\)</span>. Para <span class="math inline">\(N=40\)</span> y <span class="math inline">\(L=20\)</span> la diferencia es entre <span class="math inline">\(20\)</span> bits y <span class="math inline">\(4{,}39\)</span>. La simetría de permutación <span class="c-oro"><strong>comprime
+exponencialmente</strong></span> el entrelazamiento posible, y ésa es la
+razón estructural de que <a href="#ref-Latorre2005">Latorre et al.</a>
+encuentren un crecimiento logarítmico, <span class="math inline">\(S\sim
+b\log_2[L(N-L)/N]\)</span>, y no lineal. Numéricamente, el rango de
+<span class="math inline">\(\rho_L\)</span> del estado fundamental
+satura la cota: resulta exactamente <span class="math inline">\(L+1\)</span>.</p>
+</div>
+</section>
+</section>
+<section id="tercer-resultado-el-perfil-es-cóncavo-y-por-eso-ln2-no-es-arbitrario">
+<h3 class="unnumbered">Tercer resultado: el perfil es cóncavo, y por eso
+<span class="math inline">\(L=N/2\)</span> no es arbitrario</h3>
+<section id="paso-1-la-herramienta.">
+<h4>Paso 1 — la herramienta.</h4>
+<p>La entropía de von Neumann satisface la <strong>subaditividad
+fuerte</strong> (Lieb y Ruskai, 1973<sup>13</sup>): para tres
+subsistemas disjuntos <span class="math inline">\(A,B,C\)</span>, <span class="math display">\[S(ABC)+S(B)\;\le\;S(AB)+S(BC).\]</span></p>
+</section>
+<section id="paso-2-elegir-los-tres-bloques.">
+<h4>Paso 2 — elegir los tres bloques.</h4>
+<p>Sea <span class="math inline">\(B\)</span> un bloque de <span class="math inline">\(L-1\)</span> partículas y <span class="math inline">\(A\)</span>, <span class="math inline">\(C\)</span>
+dos partículas más, distintas entre sí y fuera de <span class="math inline">\(B\)</span>. Entonces <span class="math inline">\(|AB|=|BC|=L\)</span> y <span class="math inline">\(|ABC|=L+1\)</span>, y por la Ec. (<a href="#eq:perm-inv">2.49</a>) <span class="math inline">\(S(AB)=S(BC)=S(L)\)</span>.</p>
+</section>
+<section id="paso-3-sustituir.">
+<h4>Paso 3 — sustituir.</h4>
+<span class="ancla" id="eq:concavidad"></span>
+<p><span class="math display">\[\boxed{\;\Clave{S(L+1)+S(L-1)\;\le\;2\,S(L)},
+\qquad 1\le L\le N-1 \;}
+\tag{2.52}\]</span> El perfil <span class="math inline">\(L\mapsto
+S(L)\)</span> es <strong>cóncavo</strong>.</p>
+</section>
+<section id="paso-4-tres-consecuencias.">
+<h4>Paso 4 — tres consecuencias.</h4>
+<ol>
+<li><p><em>El máximo está en la mitad.</em> Una función cóncava y
+simétrica, <span class="math inline">\(S(L)=S(N-L)\)</span> por la
+Ec. (<a href="#eq:SA-complemento">2.47</a>), alcanza su máximo en <span class="math inline">\(L=\lfloor N/2\rfloor\)</span>. <span class="c-oro"><strong>La elección <span class="math inline">\(L=N/2\)</span> de la Parte 5 queda
+justificada</strong></span>: no es una bipartición entre muchas, es la
+de mayor entrelazamiento posible.</p></li>
+<li><p><em>El rendimiento por partícula decrece.</em> Con <span class="math inline">\(S(0)=0\)</span>, la concavidad implica que <span class="math inline">\(S(L)/L\)</span> no crece con <span class="math inline">\(L\)</span>; en particular <span class="math display">\[S(L)\;\le\;L\,S(1).\]</span> Si un solo qubit no
+está entrelazado con el resto, <span class="math inline">\(S(1)=0\)</span>, ningún bloque lo está. Esto
+demuestra, por ejemplo, que un estado coherente de espín –para el que
+<span class="math inline">\(S(1)=0\)</span>, como se verá abajo– tiene
+<span class="math inline">\(S(L)=0\)</span> para todo <span class="math inline">\(L\)</span>.</p></li>
+<li><p><em>Los incrementos no son constantes.</em> El incremento <span class="math inline">\(\delta(L)\equiv S(L)-S(L-1)\)</span> es no
+creciente, empieza en <span class="math inline">\(\delta(1)=S(1)\)</span> y, como <span class="math inline">\(\sum_{L=1}^{N}\delta(L)=S(N)-S(0)=0\)</span> para
+un estado puro, se vuelve negativo pasada la mitad.</p></li>
+</ol>
+<p>Verificado sobre <span class="math inline">\(60\)</span> valores de
+<span class="math inline">\(h\)</span> con <span class="math inline">\(N=40\)</span>: la mayor segunda diferencia <span class="math inline">\(S(L+1)+S(L-1)-2S(L)\)</span> fue <span class="math inline">\(-4{,}3\times10^{-10}\)</span>.</p>
+<figure id="fig:perfil-SL">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_entrelazamiento_perfil_SL.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: tamaño <span class="math inline">\(L\)</span> del bloque,
+es decir, cuántos de los <span class="math inline">\(N=40\)</span>
+espines forman el grupo <span class="math inline">\(A\)</span>.
+Vertical: entropía de entrelazamiento <span class="math inline">\(S(L)\)</span> en bits. Un tono por campo <span class="math inline">\(h/\lambda\)</span>; trazo discontinuo: la cota de
+Schmidt.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Ver en una sola figura las tres propiedades demostradas: simetría,
+concavidad y cota logarítmica.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>Todos los perfiles son simétricos respecto de <span class="math inline">\(L=20\)</span> y cóncavos. <span class="math inline">\(h=0{,}2\)</span>: meseta de <span class="math inline">\(1{,}001\)</span> bits desde <span class="math inline">\(L=2\)</span> (un gato tipo GHZ). <span class="math inline">\(h=0{,}6\)</span>: máximo de <span class="math inline">\(1{,}041\)</span> bits. <span class="math inline">\(h=0{,}9\)</span>, <span class="math inline">\(1{,}0\)</span> y <span class="math inline">\(1{,}1\)</span>: arcos con máximo <span class="math inline">\(0{,}790\)</span>, <span class="math inline">\(0{,}482\)</span> y <span class="math inline">\(0{,}328\)</span> bits. <span class="math inline">\(h=3\)</span>: <span class="math inline">\(0{,}025\)</span> bits. Ninguno se acerca a la
+cota, que en <span class="math inline">\(L=20\)</span> vale <span class="math inline">\(4{,}39\)</span> bits.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Método combinatorio (<code>S_dicke</code>) para los 41 valores de
+<span class="math inline">\(L\)</span> y siete campos
+(<code>gen_lmg_entrelazamiento.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(S(L)=S(N-L)\)</span>, Ec. (<a href="#eq:SA-complemento">2.47</a>); <span class="math inline">\(S(L+1)+S(L-1)\le2S(L)\)</span>, Ec. (<a href="#eq:concavidad">2.52</a>); <span class="math inline">\(S(L)\le\log_2(\min(L,N-L)+1)\)</span>, Ec. (<a href="#eq:cota-schmidt">2.50</a>) (recuadro).</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.25.</strong> Perfil completo <span class="math inline">\(S(L)\)</span> del estado fundamental para <span class="math inline">\(N=40\)</span>, <span class="math inline">\(\lambda=1\)</span>, <span class="math inline">\(\gamma=0\)</span> y siete valores de <span class="math inline">\(h\)</span>. Se ven a la vez los tres resultados:
+el perfil es simétrico en <span class="math inline">\(L\leftrightarrow
+N-L\)</span> (Ec. (<a href="#eq:SA-complemento">2.47</a>)), cóncavo con
+máximo en <span class="math inline">\(L=N/2\)</span> (Ec. (<a href="#eq:concavidad">2.52</a>)), y siempre por debajo de la cota
+logarítmica (Ec. (<a href="#eq:cota-schmidt">2.50</a>), trazo
+discontinuo). En <span class="math inline">\(h=0{,}2\)</span> el perfil
+es prácticamente plano en <span class="math inline">\(1\)</span> bit: el
+estado es un gato tipo GHZ. Por simetría de permutación, esta curva de
+<span class="math inline">\(41\)</span> puntos contiene la información
+de las <span class="math inline">\(2^{39}-1\)</span> biparticiones
+posibles.</figcaption>
+</figure>
+</section>
+</section>
+<section id="cuarto-resultado-cuánto-entrelazamiento-aporta-cada-partícula-la-pregunta-mal-planteada-y-la-bien-planteada">
+<h3 class="unnumbered">Cuarto resultado: ¿cuánto entrelazamiento aporta
+cada partícula? La pregunta mal planteada y la bien planteada</h3>
+<p>La pregunta natural es si, calculando <span class="math inline">\(S(1)\)</span>, luego <span class="math inline">\(S(2)\)</span>, y así sucesivamente, se obtiene
+cuánto aporta cada partícula. La respuesta es que no, por tres razones
+que conviene separar.</p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> <strong>Primera — en un
+estado simétrico no hay partículas distinguibles que comparar.</strong>
+Por la Ec. (<a href="#eq:perm-inv">2.49</a>), <span class="math inline">\(S(\{i\})=S(1)\)</span> para toda <span class="math inline">\(i\)</span>: la pregunta “cuánto aporta la
+partícula <span class="math inline">\(i\)</span>” tiene la misma
+respuesta para todas.</p>
+<section id="segunda-la-entropía-no-es-aditiva.">
+<h4>Segunda — la entropía no es aditiva.</h4>
+<p><span class="math inline">\(S(L)\)</span> no es <span class="math inline">\(L\,S(1)\)</span>, ni ninguna suma de
+contribuciones individuales: la consecuencia (b) solo da la desigualdad
+<span class="math inline">\(S(L)\le LS(1)\)</span>, y la (c) muestra que
+el “aporte” de la <span class="math inline">\(L\)</span>-ésima
+partícula, <span class="math inline">\(\delta(L)\)</span>, depende de
+cuántas haya ya en el bloque.</p>
+</section>
+<section id="tercera-el-perfil-puede-no-ver-cuántas-partículas-están-entrelazadas.">
+<h4>Tercera — el perfil puede no ver cuántas partículas están
+entrelazadas.</h4>
+<p>Dos ejemplos lo muestran con toda claridad, y ambos son estados
+simétricos.</p>
+<ul>
+<li><p><strong>Estado GHZ</strong>, <span class="math inline">\(\ket{GHZ}=\frac{1}{\sqrt2}(\ket{0\cdots0}+\ket{1\cdots1})\)</span>.
+Para cualquier bloque, <span class="math inline">\(\rho_L=\frac12\big(\ket{0^L}\bra{0^L}+\ket{1^L}\bra{1^L}\big)\)</span>,
+así que <span class="math inline">\(S_{GHZ}(L)=1\)</span> bit para todo
+<span class="math inline">\(1\le L\le N-1\)</span>. Los incrementos son
+<span class="math inline">\(\delta(1)=1\)</span> y <span class="math inline">\(\delta(L)=0\)</span> después: agregar partículas
+no “aporta” nada, y sin embargo las <span class="math inline">\(N\)</span> están entrelazadas entre sí.</p></li>
+<li><p><strong>Estado W</strong>, <span class="math inline">\(\ket{W}=\frac{1}{\sqrt
+N}\sum_i\ket{0\cdots1_i\cdots0}\)</span>. Separando si la única
+excitación cae dentro o fuera del bloque, <span class="math inline">\(\rho_L=\frac{N-L}{N}\ket{0^L}\bra{0^L}+\frac
+LN\ket{W_L}\bra{W_L}\)</span>, con los dos estados ortogonales, luego
+<span class="math display">\[S_W(L)=h_2\!\Big(\frac LN\Big), \qquad
+h_2(p)=-p\log_2p-(1-p)\log_2(1-p).\]</span></p></li>
+</ul>
+<p>Ambas fórmulas se verificaron para <span class="math inline">\(N=12\)</span> con coincidencia exacta.</p>
+<figure id="fig:huellas">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_entrelazamiento_huellas.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: tamaño <span class="math inline">\(L\)</span> del bloque;
+vertical: <span class="math inline">\(S(L)\)</span> en bits; tres
+estados simétricos de <span class="math inline">\(N=12\)</span>
+qubits.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Mostrar que el perfil distingue <em>estructuras</em> de
+entrelazamiento aunque el número de partículas entrelazadas sea el
+mismo.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>GHZ: meseta exacta de 1 bit para todo <span class="math inline">\(1\le L\le11\)</span>. W: un arco que empieza en
+<span class="math inline">\(h_2(1/12)=0{,}414\)</span> y llega a 1 bit
+en <span class="math inline">\(L=6\)</span>. LMG en <span class="math inline">\(h=\lambda\)</span>: la misma forma de arco que W,
+pero mucho más bajo (<span class="math inline">\(0{,}122\)</span> bits
+en <span class="math inline">\(L=1\)</span> y <span class="math inline">\(0{,}300\)</span> en <span class="math inline">\(L=6\)</span>).</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Método combinatorio con los coeficientes de Dicke de GHZ (<span class="math inline">\(c_0=c_N=1/\sqrt2\)</span>), W (<span class="math inline">\(c_1=1\)</span>) y del fundamental
+(<code>gen_lmg_entrelazamiento.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(S_{GHZ}(L)=1\)</span> y <span class="math inline">\(S_W(L)=h_2(L/N)\)</span> (recuadro), derivadas en
+el texto.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.26.</strong> El perfil <span class="math inline">\(S(L)\)</span> como huella de la
+<em>estructura</em> del entrelazamiento, para tres estados simétricos de
+<span class="math inline">\(N=12\)</span> qubits. GHZ y W tienen ambos
+<span class="math inline">\(N\)</span> partículas genuinamente
+entrelazadas, y sin embargo sus perfiles son completamente distintos; el
+estado fundamental del LMG en <span class="math inline">\(h=\lambda\)</span> tiene un perfil de la forma de
+W pero mucho más bajo.</figcaption>
+</figure>
+<div class="caja hallazgo">
+<p class="caja-t">La pregunta bien planteada es otra</p>
+<p>“Cuánto aporta cada partícula” no tiene respuesta porque el
+entrelazamiento no se reparte entre partículas: es una propiedad de las
+correlaciones del conjunto. Lo que el perfil <span class="math inline">\(S(L)\)</span> sí da es la <em>forma</em> de esas
+correlaciones –plana para GHZ, un arco para W–. Y lo que esa pregunta
+intentaba capturar tiene un nombre preciso y una respuesta medible: la
+<span class="c-oro"><strong>profundidad de
+entrelazamiento</strong></span>, el número mínimo de partículas que
+están entrelazadas <em>juntas</em>. Se construye en el sexto
+resultado.</p>
+</div>
+</section>
+</section>
+<section id="quinto-resultado-la-entropía-de-un-qubit-se-mide-con-la-magnetización">
+<h3 class="unnumbered">Quinto resultado: la entropía de un qubit se mide
+con la magnetización</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Aquí se responde la
+objeción de fondo –que la entropía “no es una cantidad verificable”–.
+Para un estado simétrico, las entropías de bloques pequeños quedan
+fijadas por observables <em>colectivos</em>, los mismos que un
+experimento de iones atrapados mide directamente.</p>
+<section id="paso-1-la-matriz-de-un-qubit.">
+<h4>Paso 1 — la matriz de un qubit.</h4>
+<p>Toda matriz densidad de un qubit se escribe <span class="math inline">\(\rho_1=\frac12\big(\mathbb I+\vec
+r\cdot\vec\sigma\big)\)</span> con <span class="math inline">\(r_\alpha=\langle\sigma^\alpha\rangle\)</span>, y
+sus autovalores son <span class="math inline">\(\frac12(1\pm|\vec
+r|)\)</span>.</p>
+</section>
+<section id="paso-2-promediar-sobre-partículas-iguales.">
+<h4>Paso 2 — promediar sobre partículas iguales.</h4>
+<p>Por simetría <span class="math inline">\(\langle\sigma_1^\alpha\rangle=\langle\sigma_i^\alpha\rangle\)</span>
+para toda <span class="math inline">\(i\)</span>, así que <span class="math display">\[r_\alpha=\frac1N\sum_i\langle\sigma_i^\alpha\rangle=\frac{2}{N}\langle
+J_\alpha\rangle .\]</span></p>
+<p>En general, entonces, para cualquier estado simétrico <span id="eq:S1-general"></span><span class="math display">\[S(1)=h_2\!\Big(\frac12+\frac{|\langle\vec
+J\rangle|}{N}\Big).
+\tag{2.53}\]</span></p>
+</section>
+<section id="paso-3-la-paridad-anula-dos-componentes.">
+<h4>Paso 3 — la paridad anula dos componentes.</h4>
+<p>La rotación de paridad <span class="math inline">\(\Pi=e^{i\pi(J_z+N/2)}\)</span> cumple <span class="math inline">\(\Pi J_x\Pi^\dagger=-J_x\)</span> y <span class="math inline">\(\Pi J_y\Pi^\dagger=-J_y\)</span>. Como el estado
+es autoestado de <span class="math inline">\(\Pi\)</span> (Parte 3),
+<span class="math inline">\(\langle J_x\rangle=\langle\Pi^\dagger
+J_x\Pi\rangle=-\langle J_x\rangle\)</span>, luego <span class="math inline">\(\langle J_x\rangle=\langle J_y\rangle=0\)</span>.
+Solo sobrevive la componente a lo largo del <span class="c-egeo">campo</span>.</p>
+</section>
+<section id="paso-4-resultado.">
+<h4>Paso 4 — resultado.</h4>
+<p>Con <span class="math inline">\(|\vec r|=2|\langle
+J_z\rangle|/N\)</span>, <span id="eq:S1-magnet"></span><span class="math display">\[\boxed{\;\Clave{S(1)=h_2\!\Big(\frac12+\frac{|\langle
+\Lin{J_z}\rangle|}{N}\Big)}\;}
+\tag{2.54}\]</span> La entropía de un qubit del estado fundamental del
+LMG es una función de la magnetización total, y de nada más. Un estado
+coherente de espín, que es simétrico aunque en general no sea autoestado
+de la paridad, tiene <span class="math inline">\(|\langle\vec
+J\rangle|=N/2\)</span>; por la Ec. (<a href="#eq:S1-general">2.53</a>),
+<span class="math inline">\(S(1)=h_2(1)=0\)</span> y, por la
+consecuencia (b), <span class="math inline">\(S(L)=0\)</span> para todo
+<span class="math inline">\(L\)</span>. Es la demostración, desde este
+marco, de que el campo medio es ciego al entrelazamiento. Verificado
+para <span class="math inline">\(N=6\)</span>, <span class="math inline">\(10\)</span> y <span class="math inline">\(40\)</span> en cinco valores de <span class="math inline">\(h\)</span>: discrepancia máxima <span class="math inline">\(6\times10^{-15}\)</span>. Como las capas del
+circuito del Cap. 4 también preservan la paridad, la Ec. (<a href="#eq:S1-magnet">2.54</a>) vale para cada etapa del circuito, y
+explica por qué allí <span class="math inline">\(\rho_0\)</span> resultó
+siempre diagonal.</p>
+</section>
+<section id="paso-5-la-matriz-de-dos-qubits-se-mide-con-segundos-momentos.">
+<h4>Paso 5 — la matriz de dos qubits se mide con segundos momentos.</h4>
+<p>Separando en <span class="math inline">\(4J_\alpha
+J_\beta=\sum_{i,j}\sigma_i^\alpha\sigma_j^\beta\)</span> los términos
+con <span class="math inline">\(i=j\)</span> –que dan <span class="math inline">\(N\delta_{\alpha\beta}\)</span> una vez
+simetrizados– de los términos con <span class="math inline">\(i\neq
+j\)</span> –todos iguales por simetría, y hay <span class="math inline">\(N(N-1)\)</span>–, se obtiene <span id="eq:rho2-momentos"></span><span class="math display">\[\langle\sigma_1^\alpha\sigma_2^\beta\rangle \;=\;
+\frac{2\,\langle\{J_\alpha,J_\beta\}\rangle-N\,\delta_{\alpha\beta}}{N(N-1)}
+,
+\tag{2.55}\]</span> y con esos nueve números más los tres de la Ec. (<a href="#eq:S1-magnet">2.54</a>) se reconstruye <span class="math inline">\(\rho_2=\frac14\sum_{\mu\nu}\langle\sigma^\mu\sigma^\nu\rangle\,\sigma^\mu\otimes\sigma^\nu\)</span>
+completa. Verificado para <span class="math inline">\(N=8\)</span>: la
+matriz reconstruida coincide con la traza parcial con discrepancia <span class="math inline">\(1{,}6\times10^{-15}\)</span>. El mismo argumento
+muestra que <span class="math inline">\(\rho_L\)</span> queda fijada por
+los momentos colectivos hasta orden <span class="math inline">\(L\)</span>: bloques pequeños son medibles en la
+práctica; bloques grandes lo son en principio, pero exigen correlaciones
+de orden cada vez mayor.</p>
+</section>
+</section>
+<section id="sexto-resultado-una-medida-sin-bipartición-información-de-fisher-y-profundidad">
+<h3 class="unnumbered">Sexto resultado: una medida sin bipartición —
+información de Fisher y profundidad</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Todo lo anterior sigue
+dependiendo de un tamaño de bloque. Existe una cantidad que no depende
+de ninguna partición, que se mide con un solo observable colectivo y que
+responde exactamente a la pregunta de cuántas partículas están
+entrelazadas juntas.</p>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Para un estado puro y una
+dirección <span class="math inline">\(\hat n\)</span>, la
+<strong>información cuántica de Fisher</strong> respecto del generador
+<span class="math inline">\(J_{\hat n}=\hat n\cdot\vec J\)</span> es
+<span class="math inline">\(F_Q=4\,\mathrm{Var}(J_{\hat n})\)</span>.
+Maximizando sobre direcciones, <span class="math inline">\(F_Q=4\lambda_{\max}(\Gamma)\)</span>, con <span class="math inline">\(\Gamma_{\alpha\beta}=\frac12\langle\{J_\alpha,J_\beta\}\rangle-\langle
+J_\alpha\rangle\langle J_\beta\rangle\)</span> la matriz de covarianza
+del espín colectivo. <a href="#ref-Ma2009">Ma y Wang</a> (2009) la usan
+precisamente en este modelo, a partir del resultado de Pezzé y Smerzi<sup>14</sup> de que todo estado separable cumple
+<span class="math inline">\(F_Q\le N\)</span>.</p>
+<section id="teorema-profundidad-de-entrelazamiento.">
+<h4>Teorema (profundidad de entrelazamiento).</h4>
+<p>Si un estado es <span class="math inline">\(k\)</span>-<em>producible</em> –un producto de
+bloques de a lo sumo <span class="math inline">\(k\)</span> partículas–
+entonces <span class="math inline">\(F_Q\le kN\)</span>. Este resultado
+fue establecido de forma independiente por Hyllus <em>et al.</em> y por
+Tóth<sup>15</sup>; se demuestra aquí de forma
+autocontenida.</p>
+<p><em>Paso 1.</em> Para un producto puro <span class="math inline">\(\ket\psi=\bigotimes_b\ket{\phi_b}\)</span>, las
+covarianzas entre bloques distintos se anulan, así que <span class="math inline">\(\mathrm{Var}(J_{\hat
+n})=\sum_b\mathrm{Var}_b\big(J^{(b)}_{\hat n}\big)\)</span>.</p>
+<p><em>Paso 2.</em> El espectro de <span class="math inline">\(J^{(b)}_{\hat n}\)</span> en un bloque de <span class="math inline">\(n_b\)</span> partículas está en <span class="math inline">\([-n_b/2,\,n_b/2]\)</span>, y la varianza de una
+variable acotada en un intervalo de ancho <span class="math inline">\(n_b\)</span> es a lo sumo <span class="math inline">\((n_b/2)^2\)</span>.</p>
+<p><em>Paso 3.</em> Sumando: <span class="math inline">\(F_Q=4\sum_b\mathrm{Var}_b\le\sum_bn_b^2\le
+k\sum_bn_b=kN\)</span>, usando <span class="math inline">\(n_b\le
+k\)</span>.</p>
+<p><em>Paso 4.</em> La información de Fisher es convexa en el estado, de
+modo que la cota se conserva para mezclas de estados <span class="math inline">\(k\)</span>-producibles. <span id="eq:fisher-prof"></span><span class="math display">\[\boxed{\;\Clave{F_Q&gt;kN \;\Longrightarrow\;
+\text{al menos } k+1 \text{ partículas entrelazadas juntas}}, \qquad
+\text{profundidad}\;\ge\;\Big\lceil \frac{F_Q}{N}\Big\rceil \;}
+\tag{2.56}\]</span> Verificado con <span class="math inline">\(300\)</span> estados <span class="math inline">\(k\)</span>-producibles aleatorios por cada <span class="math inline">\(k=1,\dots,4\)</span> y <span class="math inline">\(N=8\)</span>: el mayor cociente <span class="math inline">\(F_Q/(kN)\)</span> fue <span class="math inline">\(0{,}974\)</span>, nunca mayor que <span class="math inline">\(1\)</span>.</p>
+<div class="caja hallazgo">
+<p class="caja-t">Un testigo, no una medida exacta</p>
+<p>La Ec. (<a href="#eq:fisher-prof">2.56</a>) es una condición
+suficiente: certifica profundidad, pero puede quedarse corta. El estado
+GHZ tiene <span class="math inline">\(F_Q=N^2\)</span> y alcanza el
+límite de Heisenberg, certificando las <span class="math inline">\(N\)</span> partículas. El estado W, en cambio,
+tiene exactamente <span class="math inline">\(F_Q=3N-2\)</span>
+–verificado para <span class="math inline">\(N=3,4,6,12,40\)</span>–, lo
+que solo certifica profundidad <span class="math inline">\(3\)</span>
+aunque sus <span class="math inline">\(N\)</span> partículas estén
+entrelazadas. Conviene decirlo así en los resultados: <span class="math inline">\(\lceil F_Q/N\rceil\)</span> es una <em>cota
+inferior</em> de la profundidad, no su valor.</p>
+</div>
+</section>
+<section id="el-caso-del-lmg.">
+<h4>El caso del LMG.</h4>
+<p>Para el estado fundamental la matriz de covarianza es diagonal: los
+elementos <span class="math inline">\(\Gamma_{xz}\)</span> y <span class="math inline">\(\Gamma_{yz}\)</span> se anulan por paridad –<span class="math inline">\(\{J_x,J_z\}\)</span> y <span class="math inline">\(\{J_y,J_z\}\)</span> cambian <span class="math inline">\(m\)</span> en una unidad y conectan sectores
+distintos–, y <span class="math inline">\(\Gamma_{xy}\)</span> se anula
+porque el estado tiene coeficientes reales y <span class="math inline">\(\{J_x,J_y\}=(J_+^2-J_-^2)/2i\)</span> es
+antisimétrico en esa base. Queda <span class="math inline">\(F_Q=4\max\big(\langle \Cua{J_x^2}\rangle,\langle
+J_y^2\rangle,\mathrm{Var}(\Lin{J_z})\big)\)</span>.</p>
+<figure id="fig:tres-preguntas">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_entrelazamiento_tres_preguntas.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: campo <span class="math inline">\(h/\lambda\)</span>.
+Arriba: entropías en bits, de medio sistema <span class="math inline">\(S(N/2)\)</span> (azul) y de un qubit <span class="math inline">\(S(1)\)</span> (terracota). Abajo, en escala
+logarítmica: <span class="math inline">\(F_Q/N\)</span>. El tipo de
+trazo indica <span class="math inline">\(N=8\)</span>, <span class="math inline">\(40\)</span> o <span class="math inline">\(200\)</span>.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Comparar tres respuestas distintas a “¿cuánto entrelazamiento hay?”
+sobre el mismo estado.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p><span class="math inline">\(S(1)\)</span> decrece sin máximos. <span class="math inline">\(S(N/2)\)</span> tiene un máximo que crece con
+<span class="math inline">\(N\)</span> (<span class="math inline">\(1{,}009\)</span>; <span class="math inline">\(1{,}174\)</span>; <span class="math inline">\(1{,}452\)</span> bits) y migra hacia <span class="math inline">\(h_c\)</span>. <span class="math inline">\(F_Q/N\)</span> vale <span class="math inline">\(\approx N\)</span> en la fase rota (todas las
+partículas entrelazadas juntas), cae al cruzar <span class="math inline">\(h_c\)</span> y no baja de 1.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Diagonalización del bloque par, <code>S_dicke</code> y
+<code>fisher_max</code> en 125 valores de <span class="math inline">\(h\)</span>
+(<code>gen_lmg_entrelazamiento.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(S(1)=h_2\big(\frac12+|\langle
+J_z\rangle|/N\big)\)</span>, Ec. (<a href="#eq:S1-magnet">2.54</a>);
+<span class="math inline">\(F_Q&gt;kN\Rightarrow\)</span> profundidad
+<span class="math inline">\(\ge k+1\)</span>, Ec. (<a href="#eq:fisher-prof">2.56</a>) (recuadros).</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.27.</strong> Tres preguntas distintas sobre
+el mismo estado fundamental, en función de <span class="math inline">\(h/\lambda\)</span> y para <span class="math inline">\(N=8\)</span>, <span class="math inline">\(40\)</span> y <span class="math inline">\(200\)</span>. Arriba: la entropía de medio sistema
+<span class="math inline">\(S(N/2)\)</span> (azul) y la de un solo qubit
+<span class="math inline">\(S(1)\)</span> (terracota). Abajo, en escala
+logarítmica: <span class="math inline">\(F_Q/N\)</span>, cuyo techo da
+la profundidad mínima de entrelazamiento, Ec. (<a href="#eq:fisher-prof">2.56</a>). Las tres curvas responden preguntas
+distintas y se comportan de forma cualitativamente distinta cerca de
+<span class="math inline">\(h_c\)</span>.</figcaption>
+</figure>
+</section>
+</section>
+<section id="lo-que-las-tres-preguntas-dicen-del-punto-crítico">
+<h3 class="unnumbered">Lo que las tres preguntas dicen del punto
+crítico</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La Figura <a href="#fig:tres-preguntas">2.28</a> deja ver que “el entrelazamiento en
+la transición” no tiene una sola respuesta.</p>
+<ul>
+<li><p><span class="math inline">\(S(1)\)</span> <strong>decrece
+monótonamente</strong> al aumentar <span class="math inline">\(h\)</span> y no tiene ningún máximo: por la
+Ec. (<a href="#eq:S1-magnet">2.54</a>), solo sigue a la
+magnetización.</p></li>
+<li><p><span class="math inline">\(S(N/2)\)</span> <strong>desarrolla un
+máximo que crece con <span class="math inline">\(N\)</span> y se
+desplaza hacia <span class="math inline">\(h_c\)</span></strong>:</p>
+<div class="centro">
+<div class="tabla"><table>
+<tbody>
+<tr class="odd cabeza">
+<td style="text-align: left;"><span class="c-blanco"><span class="math inline">\(N\)</span></span></td>
+<td style="text-align: center;"><span class="c-blanco"><span class="math inline">\(8\)</span></span></td>
+<td style="text-align: center;"><span class="c-blanco"><span class="math inline">\(20\)</span></span></td>
+<td style="text-align: center;"><span class="c-blanco"><span class="math inline">\(40\)</span></span></td>
+<td style="text-align: center;"><span class="c-blanco"><span class="math inline">\(100\)</span></span></td>
+<td style="text-align: center;"><span class="c-blanco"><span class="math inline">\(200\)</span></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">máximo de <span class="math inline">\(S(N/2)\)</span> [bits]</td>
+<td style="text-align: center;"><span class="math inline">\(1{,}009\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}082\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}174\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}327\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}452\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">en <span class="math inline">\(h/\lambda=\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}36\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}65\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}78\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}88\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}92\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Esto precisa lo que reporta el Cap. 5: la ausencia de pico en <span class="math inline">\(h_c\)</span> para <span class="math inline">\(N=8\)</span> es real, pero es un <em>efecto de
+tamaño finito</em>. Para <span class="math inline">\(N=8\)</span> el
+máximo apenas supera <span class="math inline">\(1\)</span> bit y está
+lejos de <span class="math inline">\(h_c\)</span>; a medida que <span class="math inline">\(N\)</span> crece, el pico se hace visible y migra
+hacia la transición. El pico es genuino y no un artefacto de muestreo:
+con paso <span class="math inline">\(0{,}005\)</span> tiene un único
+máximo suave, y el bloque par es una matriz tridiagonal de espectro
+simple. En el propio punto crítico, <span class="math inline">\(S(N/2)\)</span> crece con el tamaño –<span class="math inline">\(0{,}373\)</span>, <span class="math inline">\(0{,}482\)</span>, <span class="math inline">\(0{,}603\)</span>, <span class="math inline">\(0{,}733\)</span> y <span class="math inline">\(0{,}871\)</span> bits para <span class="math inline">\(N=20,40,80,160,320\)</span>–, con un incremento
+por duplicación de <span class="math inline">\(N\)</span> que aumenta de
+<span class="math inline">\(0{,}110\)</span> a <span class="math inline">\(0{,}138\)</span>: un crecimiento logarítmico cuyo
+prefactor efectivo todavía está lejos del valor asintótico <span class="math inline">\(b=1/3\)</span> que <a href="#ref-Latorre2005">Latorre et al.</a> anticipan en el límite
+termodinámico.</p></li>
+<li><p><span class="math inline">\(F_Q/N\)</span> es del orden de <span class="math inline">\(N\)</span> en la fase rota –para <span class="math inline">\(h=0{,}02\)</span> vale <span class="math inline">\(7{,}996\)</span>, <span class="math inline">\(39{,}98\)</span> y <span class="math inline">\(199{,}9\)</span> con <span class="math inline">\(N=8\)</span>, <span class="math inline">\(40\)</span> y <span class="math inline">\(200\)</span>: <span class="c-oro"><strong>todas las partículas entrelazadas
+juntas</strong></span>, el límite de Heisenberg que reportan <a href="#ref-Ma2009">Ma y Wang</a>–, cae bruscamente al cruzar <span class="math inline">\(h_c\)</span> y permanece por encima de <span class="math inline">\(1\)</span> en la fase simétrica, certificando
+profundidad al menos <span class="math inline">\(2\)</span> hasta <span class="math inline">\(h=2{,}5\)</span>.</p></li>
+</ul>
+<div class="caja hallazgo">
+<p class="caja-t">Una sutileza de paridad: con <span class="math inline">\(N\)</span>
+impar el estado físico nunca es un producto</p>
+<p>La paridad de <span class="math inline">\(\ket{J,m}\)</span> es <span class="math inline">\((-1)^{m+J}\)</span>. El estado inicial <span class="math inline">\(\ket{J,-J}\)</span> tiene paridad par, pero el
+totalmente polarizado <span class="math inline">\(\ket{J,+J}\)</span>
+tiene paridad <span class="math inline">\((-1)^N\)</span>. <strong>Para
+<span class="math inline">\(N\)</span> impar ese estado queda fuera del
+bloque físico</strong>, y el fundamental de ese bloque no tiende a un
+producto cuando <span class="math inline">\(h\to\infty\)</span>, sino a
+<span class="math inline">\(\ket{J,J-1}\)</span>, un estado W. Por la
+fórmula de W, <span class="math display">\[S(1)\xrightarrow[h\to\infty]{}h_2\!\Big(\frac1N\Big)\neq0
+\qquad (N \text{ impar}).\]</span> Verificado: con <span class="math inline">\(h=100\)</span>, <span class="math inline">\(S(1)\)</span> vale <span class="math inline">\(0{,}91830\)</span>, <span class="math inline">\(0{,}72193\)</span> y <span class="math inline">\(0{,}59167\)</span> para <span class="math inline">\(N=3,5,7\)</span>, idéntico a <span class="math inline">\(h_2(1/N)\)</span>; para <span class="math inline">\(N=4,6,8\)</span> vale <span class="math inline">\(2\times10^{-5}\)</span>. La afirmación de la Parte
+5 de que <span class="math inline">\(S\to0\)</span> en la fase simétrica
+es, por tanto, correcta <span class="c-oro"><strong>solo para
+<span class="math inline">\(N\)</span> par</strong></span>. Esto no
+afecta a la dinámica del circuito –que nunca sale del bloque de <span class="math inline">\(\ket{J,-J}\)</span>–, pero sí a cualquier
+afirmación sobre el entrelazamiento del estado fundamental con <span class="math inline">\(N=3\)</span>, el tamaño de las validaciones de
+circuitos.</p>
+</div>
+</section>
+<section id="advertencia-el-circuito-de-annealing-no-tiene-esta-simetría">
+<h3 class="unnumbered">Advertencia: el circuito de <em>annealing</em> no
+tiene esta simetría</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Todo lo anterior se
+apoya en la simetría de permutación, y el anillo de Ising del Cap. 4
+<em>no</em> la tiene: <span class="math inline">\(H_{\text{Ising}}\)</span> acopla solo vecinos, así
+que su simetría es la del grupo diedral <span class="math inline">\(D_N\)</span> –rotar y reflejar el anillo–, mucho
+más pequeño. Allí la geometría del bloque sí importa. Para <span class="math inline">\(N=6\)</span>, contando las órbitas de
+biparticiones bajo <span class="math inline">\(D_6\)</span> y la
+identificación <span class="math inline">\(A\sim\bar A\)</span>, quedan
+<span class="c-oro"><strong><span class="math inline">\(7\)</span></strong></span> preguntas distintas en
+lugar de <span class="math inline">\(31\)</span> –no <span class="math inline">\(3\)</span> como en un estado simétrico–, y los
+números lo confirman: con los estados finales del protocolo, los bloques
+de <span class="math inline">\(L=2\)</span> y de <span class="math inline">\(L=3\)</span> dan cada uno tres entropías distintas
+según su forma. Para el bloque contiguo <span class="math inline">\(\{0,1,2\}\)</span> y el alternado <span class="math inline">\(\{0,2,4\}\)</span>,</p>
+<div class="caja hallazgo">
+<p class="caja-t">El cambio de paradigma</p>
+<p>El entrelazamiento de un estado de muchas partículas <span class="c-oro"><strong>no es un número sino una familia de
+respuestas</strong></span>, una por cada pregunta que se le hace. La
+objeción que motivó esta parte es correcta: una entropía reportada sin
+su bipartición no es una magnitud. Pero para el LMG la situación es
+mucho mejor de lo que parecía, por tres razones demostradas aquí: la
+simetría de permutación reduce las <span class="math inline">\(2^{N-1}-1\)</span> preguntas a <span class="math inline">\(\lfloor N/2\rfloor\)</span>; la concavidad
+convierte la elección <span class="math inline">\(L=N/2\)</span> en un
+máximo y no en una convención; y las dos cantidades más útiles, <span class="math inline">\(S(1)\)</span> y <span class="math inline">\(F_Q\)</span>, no dependen de ninguna partición y
+se miden con observables colectivos. Lo que la tesis debe hacer –y a
+partir de aquí hace– es declarar, para cada número que reporta, a qué
+pregunta responde.</p>
+</div>
+<div aria-hidden="true" class="ornamento"></div>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Latorre2005" role="listitem">
+Latorre, José I., Román Orús, Enrique Rico, y Julien Vidal. 2005.
+<span>«Entanglement entropy in the Lipkin-Meshkov-Glick model»</span>.
+<em>Physical Review A</em> 71: 064101. <a href="https://doi.org/10.1103/PhysRevA.71.064101">https://doi.org/10.1103/PhysRevA.71.064101</a>.
+</div><div class="csl-entry" id="ref-Ma2009" role="listitem">
+Ma, Jian, y Xiaoguang Wang. 2009. <span>«Fisher information and spin
+squeezing in the Lipkin-Meshkov-Glick model»</span>. <em>Physical Review
+A</em> 80: 012318. <a href="https://doi.org/10.1103/PhysRevA.80.012318">https://doi.org/10.1103/PhysRevA.80.012318</a>.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="lmg-termodinamica.html"><small>Anterior</small><span>Modelo LMG: física estadística</span></a><a class="sig" href="lmg-parametros.html"><small>Siguiente</small><span>Modelo LMG: elección de parámetros</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#parte-5-solución-exacta-y-extracción-de-observables-físicos"><b>2.4.7</b>Parte 5 — Solución exacta y extracción de observables físicos</a></li><li class="t3"><a href="#de-las-fórmulas-cerradas-a-una-matriz-numérica">De las fórmulas cerradas a una matriz
+numérica</a></li><li class="t3"><a href="#qué-bloque-de-paridad-contiene-el-estado-fundamental-físico">Qué bloque de paridad contiene el estado
+fundamental físico</a></li><li class="t3"><a href="#energía-del-estado-fundamental-primer-punto-de-validación">Energía del estado fundamental: primer punto de
+validación</a></li><li class="t3"><a href="#brechas-de-energía-segundo-punto-de-validación-y-una-precisión-necesaria">Brechas de energía: segundo punto de validación,
+y una precisión necesaria</a></li><li class="t3"><a href="#del-estado-fundamental-a-la-matriz-densidad-reducida-la-estructura-de-dicke">Del estado fundamental a la matriz densidad
+reducida: la estructura de Dicke</a></li><li class="t3"><a href="#entropía-de-entrelazamiento-definición-y-segundo-y-tercer-puntos-de-validación">Entropía de entrelazamiento: definición y segundo
+y tercer puntos de validación</a></li><li class="t3"><a href="#el-código-que-implementa-las-partes-3-y-5">El código que implementa las Partes 3 y 5</a></li><li class="t2"><a href="#parte-5b-entropía-respecto-a-qué-el-problema-de-la-bipartición"><b>2.4.8</b>Parte 5b — ¿Entropía respecto a qué? El problema de la
+bipartición</a></li><li class="t3"><a href="#el-problema-cuantificado">El problema, cuantificado</a></li><li class="t3"><a href="#primer-resultado-en-el-lmg-solo-importa-cuántas-partículas-no-cuáles">Primer resultado: en el LMG solo importa cuántas partículas, no cuáles</a></li><li class="t3"><a href="#segundo-resultado-la-simetría-comprime-el-entrelazamiento">Segundo resultado: la simetría comprime el
+entrelazamiento</a></li><li class="t3"><a href="#tercer-resultado-el-perfil-es-cóncavo-y-por-eso-ln2-no-es-arbitrario">Tercer resultado: el perfil es cóncavo, y por eso \(L=N/2\) no es arbitrario</a></li><li class="t3"><a href="#cuarto-resultado-cuánto-entrelazamiento-aporta-cada-partícula-la-pregunta-mal-planteada-y-la-bien-planteada">Cuarto resultado: ¿cuánto entrelazamiento aporta
+cada partícula? La pregunta mal planteada y la bien planteada</a></li><li class="t3"><a href="#quinto-resultado-la-entropía-de-un-qubit-se-mide-con-la-magnetización">Quinto resultado: la entropía de un qubit se mide
+con la magnetización</a></li><li class="t3"><a href="#sexto-resultado-una-medida-sin-bipartición-información-de-fisher-y-profundidad">Sexto resultado: una medida sin bipartición —
+información de Fisher y profundidad</a></li><li class="t3"><a href="#lo-que-las-tres-preguntas-dicen-del-punto-crítico">Lo que las tres preguntas dicen del punto
+crítico</a></li><li class="t3"><a href="#advertencia-el-circuito-de-annealing-no-tiene-esta-simetría">Advertencia: el circuito de annealing no
+tiene esta simetría</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

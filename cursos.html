@@ -1591,7 +1591,36 @@
     .mc-pronto.gris .mc-info p { color:rgba(150,147,152,.9); }
     .mc-lectura { position:absolute; z-index:2; right:clamp(20px,4vw,64px); bottom:clamp(20px,5vh,48px); text-align:right; color:var(--tinta); background:linear-gradient(90deg, rgba(244,238,227,0), rgba(244,238,227,.88) 28%); padding:12px 16px 12px 60px; }
     .mc-ec { display:none; font:italic 500 26px 'Cormorant Garamond',serif; }
-    .mc[data-activo="0"] .mc-ec[data-ec="0"], .mc[data-activo="1"] .mc-ec[data-ec="1"], .mc[data-activo="2"] .mc-ec[data-ec="2"], .mc[data-activo="3"] .mc-ec[data-ec="3"] { display:block; }
+    .mc[data-activo="0"] .mc-ec[data-ec="0"], .mc[data-activo="1"] .mc-ec[data-ec="1"], .mc[data-activo="2"] .mc-ec[data-ec="2"], .mc[data-activo="3"] .mc-ec[data-ec="3"], .mc[data-activo="4"] .mc-ec[data-ec="4"] { display:block; }
+    /* Computación cuántica: subsección de Mecánica cuántica. Va última en el DOM (índice 4) y se ordena justo debajo */
+    .mc-lista { display:flex; flex-direction:column; }
+    .mc-lista > .mc-item:nth-child(3) { order:1; } .mc-lista > .mc-sub { order:2; } .mc-lista > .mc-item:nth-child(4) { order:3; } .mc-lista > .mc-item:nth-child(5) { order:4; }
+    .mc-sub .mc-a { padding:3px 0 9px 26px; }
+    .mc-sub .mc-a::before { left:-4px; }
+    .mc-sub .mc-t { font-size:clamp(20px,1.65vw,23.5px); }
+    .mc-sub .mc-a > .mc-t::before { content:''; position:absolute; left:8px; top:-4px; width:11px; height:calc(50% + 4px); border-left:1px solid rgba(var(--mtx),.22); border-bottom:1px solid rgba(var(--mtx),.22); border-bottom-left-radius:3px; }
+    .mc-sub .mc-rombo { left:28px; }
+    .mc-item.mc-sub.on .mc-a::after { left:36px; }
+    .mc-sub .mc-info { padding-left:32px; }
+    /* V · circuito cuántico U_LMG */
+    .mc svg .qc-rejilla { stroke:#6B6156; stroke-width:.35; opacity:.35; stroke-dasharray:1.5 2; }
+    .mc svg .qc-eje { stroke:var(--tinta); stroke-width:.7; }
+    .mc svg .qc-barra { fill:rgba(122,46,34,.55); stroke:var(--tinta); stroke-width:.6; stroke-linejoin:round; }
+    .mc svg .qc-barra-fuerte { fill:#7A2E22; }
+    .mc svg .qc-ket { font:400 7px 'Space Mono',monospace; fill:#3A332C; text-anchor:middle; dominant-baseline:hanging; }
+    .mc svg .qc-pct { font:700 6.5px 'Space Mono',monospace; fill:#7A2E22; text-anchor:middle; }
+    .mc svg .qc-hist-t { font:italic 400 11px Newsreader,serif; fill:#3A332C; text-anchor:middle; }
+    .mc svg .qc-q { font:italic 500 15px 'Cormorant Garamond',serif; fill:#3A332C; text-anchor:end; dominant-baseline:middle; }
+    .mc svg .qc-t { font:600 13px 'Cormorant Garamond',serif; fill:#1E1A16; text-anchor:middle; dominant-baseline:middle; }
+    .mc svg .qc-t-claro { fill:#F7F1E4; }
+    .mc svg .qc-sub { font-size:8px; }
+    .mc svg .qc-arco { fill:none; stroke:var(--tinta); stroke-width:.8; }
+    .mc svg .qc-aguja { stroke:#7A2E22; stroke-width:1.1; stroke-linecap:round; }
+    .mc svg .qc-pulso { stroke:#F2C25A; stroke-width:3; stroke-linecap:round; filter:drop-shadow(0 0 3px rgba(242,194,90,.95)); transition:opacity .3s ease; }
+    .mc svg .qc-puerta { transition:opacity .4s ease; }
+    .mc svg .qc-puerta.qc-viva .tp { fill:#F2C25A; }
+    .mc svg .qc-puerta.qc-viva .qc-t-claro { fill:#1E1A16; }
+
     .mc-l1, .mc-l2 { display:block; font:400 10.5px 'Space Mono',monospace; letter-spacing:.1em; color:var(--rojo); margin-top:6px; font-variant-numeric:tabular-nums; }
     .mc-l2 { color:#6B6156; }
     /* dibujo isométrico: tinta fina, tres tonos por cara, un acento */
@@ -2004,6 +2033,7 @@
       <figure class="mc-escena" data-i="1"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"></svg></figure>
       <figure class="mc-escena" data-i="2"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"></svg></figure>
       <figure class="mc-escena" data-i="3"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"></svg></figure>
+      <figure class="mc-escena" data-i="4"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"></svg></figure>
     </div>
     <div class="mc-velo" aria-hidden="true"></div>
     <nav class="mc-menu" aria-label="Elige un curso">
@@ -2013,9 +2043,9 @@
           <a class="mc-a" href="relatividad.html"><span class="mc-t">Teoría General de la <em>Relatividad</em><span class="mc-flecha" aria-hidden="true"><svg viewBox="0 0 14 24"><path class="mc-fl-eco" d="M3 3l8 9-8 9" pathLength="1"/><path class="mc-fl" d="M3 3l8 9-8 9" pathLength="1"/></svg></span></span><i class="mc-rombo" aria-hidden="true"></i></a>
           <div class="mc-info"><div><p>Prácticas calificadas, exámenes y una exposición sobre modificación gravitacional unificada.</p></div></div>
         </li>
-        <li class="mc-item mc-pronto">
+        <li class="mc-item">
           <a class="mc-a" href="mecanica-cuantica.html"><span class="mc-t">Mecánica <em>Cuántica</em><span class="mc-flecha" aria-hidden="true"><svg viewBox="0 0 14 24"><path class="mc-fl-eco" d="M3 3l8 9-8 9" pathLength="1"/><path class="mc-fl" d="M3 3l8 9-8 9" pathLength="1"/></svg></span></span><i class="mc-rombo" aria-hidden="true"></i></a>
-          <div class="mc-info"><div><p>Próximamente</p></div></div>
+          <div class="mc-info"><div><p>Espacio de Hilbert, esfera de Bloch, entrelazamiento y el modelo LMG.</p></div></div>
         </li>
         <li class="mc-item">
           <a class="mc-a" href="problemas.html"><span class="mc-t">Problemas de <em>física</em><span class="mc-flecha" aria-hidden="true"><svg viewBox="0 0 14 24"><path class="mc-fl-eco" d="M3 3l8 9-8 9" pathLength="1"/><path class="mc-fl" d="M3 3l8 9-8 9" pathLength="1"/></svg></span></span><i class="mc-rombo" aria-hidden="true"></i></a>
@@ -2025,6 +2055,10 @@
           <a class="mc-a" href="fisica-teorica.html"><span class="mc-t">Física <em>Teórica</em><span class="mc-flecha" aria-hidden="true"><svg viewBox="0 0 14 24"><path class="mc-fl-eco" d="M3 3l8 9-8 9" pathLength="1"/><path class="mc-fl" d="M3 3l8 9-8 9" pathLength="1"/></svg></span></span><i class="mc-rombo" aria-hidden="true"></i></a>
           <div class="mc-info"><div><p>Radiación de cuerpo negro, física de partículas y ecuaciones diferenciales.</p></div></div>
         </li>
+        <li class="mc-item mc-sub">
+          <a class="mc-a" href="computacion-cuantica.html"><span class="mc-t">Computación <em>cuántica</em><span class="mc-flecha" aria-hidden="true"><svg viewBox="0 0 14 24"><path class="mc-fl-eco" d="M3 3l8 9-8 9" pathLength="1"/><path class="mc-fl" d="M3 3l8 9-8 9" pathLength="1"/></svg></span></span><i class="mc-rombo" aria-hidden="true"></i></a>
+          <div class="mc-info"><div><p>Algoritmos, el circuito U<sub>LMG</sub> y quantum annealing frente a Monte Carlo.</p></div></div>
+        </li>
       </ol>
     </nav>
     <div class="mc-lectura" aria-live="off">
@@ -2032,6 +2066,7 @@
       <span class="mc-ec" data-ec="1">F<sub>z</sub> = μ<sub>z</sub> ∂B<sub>z</sub>/∂z</span>
       <span class="mc-ec" data-ec="2"><b>L</b> = <b>r</b> × <b>p</b></span>
       <span class="mc-ec" data-ec="3">ν<sub>τ</sub> + N → τ<sup>−</sup> + X</span>
+      <span class="mc-ec" data-ec="4">U<sub>LMG</sub>(T) ≈ [R<sub>xx</sub> R<sub>z</sub>]<sup>n</sup></span>
       <span class="mc-l1" data-lect="1"></span>
       <span class="mc-l2" data-lect="2"></span>
     </div>

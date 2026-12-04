@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Entrelazamiento y su cuantificación — Mecánica cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Entrelazamiento y su cuantificación — El operador densidad, la traza parcial y la entropía de entrelazamiento."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Mecánica cuántica">
+      <a class="ts-curso-t" href="../mecanica-cuantica.html">Mecánica cuántica</a>
+      <ol><li><a href="fundamentos.html"><b>2.1</b><span>Fundamentos de mecánica cuántica</span></a></li><li><a href="ising.html"><b>2.2</b><span>Modelo de Ising clásico y cuántico</span></a></li><li aria-current="page"><a href="entrelazamiento.html"><b>2.3</b><span>Entrelazamiento y su cuantificación</span></a></li><li><a href="lmg-hamiltoniano.html"><b>2.4.1–3</b><span>Modelo LMG: origen, Hamiltoniano y estados de Dicke</span></a></li><li><a href="lmg-campo-medio.html"><b>2.4.4–5</b><span>Modelo LMG: campo medio y puntos críticos</span></a></li><li><a href="lmg-termodinamica.html"><b>2.4.6</b><span>Modelo LMG: física estadística</span></a></li><li><a href="lmg-solucion-exacta.html"><b>2.4.7–8</b><span>Modelo LMG: solución exacta y bipartición</span></a></li><li><a href="lmg-parametros.html"><b>2.4.9</b><span>Modelo LMG: elección de parámetros</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Mecánica cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../mecanica-cuantica.html">Mecánica cuántica</a><i>·</i><span>2.3</span></p>
+        <h1>Entrelazamiento y su cuantificación</h1>
+        <p class="ts-lema">El operador densidad, la traza parcial y la entropía de entrelazamiento.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="2.3" id="entrelazamiento-y-su-cuantificación">
+
+<section data-num="2.3.1" id="operador-densidad">
+<h2><span class="num">2.3.1</span>Operador densidad</h2>
+<p>El operador densidad es una herramienta que nos permite expresar el
+estado de uno o más estados. Vamos a distinguir entre 2 tipos de
+estados:<br/>
+<strong>Estados puros</strong>: Un estado puro es un estado cuántico que
+está completamente definido por un vector de estado <span class="math inline">\(|\psi\rangle\)</span>. Se describe como una
+superposición coherente de estados base. <span class="math display">\[|\psi\rangle=\alpha\basce+\beta\basun\]</span>
+Los coeficientes <span class="math inline">\(\alpha\)</span> y <span class="math inline">\(\beta\)</span> representan amplitudes de
+probabilidad y <span class="math inline">\(|\alpha|^2+|\beta|^2=1\)</span>, <span class="math inline">\(|\alpha|^2\)</span> y <span class="math inline">\(|\beta|^2\)</span> <strong>también son llamados
+poblaciones</strong> y están en la diagonal de nuestra matriz densidad.
+El operador densidad para un estado puro es: <span class="math display">\[\rho=|\psi\rangle\langle\psi|=\begin{pmatrix}
+    |\alpha|^2&amp;\alpha\beta^*\\
+    \alpha^*\beta&amp;|\beta|^2
+\end{pmatrix}\]</span><br/>
+<strong>Estados Mixtos</strong>: Es una combinación estadística de dos o
+más estados puros. Representa incertidumbre clásica sobre el estado
+cuántico del sistema. Matemáticamente, se describe como: <span class="math display">\[\rho=\sum_{i=1}p_i|\psi_i\rangle\langle\psi_i|\]</span>
+Tenemos 2 capas, la probabilidad clásica que se representa por <span class="math inline">\(p_i\)</span> (<span class="math inline">\(p_i\geq0\)</span> y <span class="math inline">\(\sum_ip_i=1\)</span>) y la superposición que
+pertenece al estado puro (<span class="math inline">\(|\psi_i\rangle\)</span> puede representar también
+estados base), usar esta representación nos facilita los cálculos. Un
+estado mixto requiere al menos dos estados puros con probabilidades
+clásicas asociadas. Si solo tienes un estado puro, no hay incertidumbre
+clásica, y el sistema está completamente descrito por ese estado.<br/>
+Para reconocer si un estado es mixto o puro, verificamos la traza de la
+matriz densidad: <span class="math display">\[\text{Tr}(\rho^2) =
+\begin{cases}
+1 &amp; \text{Para un estado puro} \\
+&lt; 1 &amp; \text{para un estado mixto}
+\end{cases}\]</span><br/>
+Una de las propiedades más usadas de la matriz densidad, esta
+relacionado con el valor esperado de un operador: <span class="math display">\[\langle\hat{A}\rangle=Tr(\hat{A}\rho)\]</span></p>
+
+<p><img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_opdensidad-6_9eb.png"/></p>
+<p class="leyenda">
+<strong>Figura 2.9.</strong> Resumen gráfico del operador
+densidad.
+</p>
+<p><span id="fig-enter-label2"></span></p>
+
+<p><br/>
+<br/>
+Imagina un qubit que puede estar en <span class="math inline">\(\basce\)</span> con probabilidad <span class="math inline">\(p\)</span> o en <span class="math inline">\(\basun\)</span> con probabilidad <span class="math inline">\(1-p\)</span> pero no en una superposición. Esto es
+un estado mixto y su operador densidad es: <span class="math display">\[\rho=p\basce+(1-p)\basun=
+\begin{bmatrix}
+    p&amp;0\\
+    0&amp;1-p
+\end{bmatrix}\]</span> Tenemos a un solo <span class="math inline">\(qubit\)</span> en una mezcla estadística, nos
+percatamos que a diferencia de una superposición los coeficientes de
+probabilidad suman <span class="math inline">\(1\)</span> y no los
+cuadrados de estos.</p>
+<p>Verifiquemos con este mismo estado el criterio de pureza dado arriba,
+con un valor concreto, <span class="math inline">\(p=0.8\)</span>: <span class="math display">\[\rho=\begin{bmatrix}
+0.8&amp;0\\0&amp;0.2\end{bmatrix},\qquad
+\rho^2=\begin{bmatrix} 0.64&amp;0\\0&amp;0.04\end{bmatrix},\qquad
+\text{Tr}(\rho^2)=0.68&lt;1,\]</span> confirmando numéricamente que es
+un estado mixto. El caso <span class="math inline">\(p=0.5\)</span> es
+el límite opuesto al estado puro: ninguna combinación de <span class="math inline">\(\basce\)</span> y <span class="math inline">\(\basun\)</span> da menos información que esta, por
+lo que <span class="math inline">\(\rho=\frac12\basce+\frac12\basun=\mathbf
+I/2\)</span> se llama el <strong>estado maximalmente mixto</strong> de
+un qubit –ignorancia clásica total, tan probable <span class="math inline">\(\basce\)</span> como <span class="math inline">\(\basun\)</span>–, con <span class="math inline">\(\text{Tr}(\rho^2)=0.5\)</span>, el valor más bajo
+que <span class="math inline">\(\text{Tr}(\rho^2)\)</span> puede
+alcanzar (como se verá más abajo con la fórmula general <span class="math inline">\(\text{Tr}(\rho^2)=(1+|\vec r|^2)/2\)</span>, este
+mínimo corresponde a <span class="math inline">\(\vec
+r=(0,0,0)\)</span>: el centro exacto de la esfera de Bloch, el único
+punto no alcanzable por ningún estado puro).</p>
+</section>
+<section id="operador-densidad-en-términos-de-pauli">
+<h2 class="unnumbered">Operador densidad en términos de Pauli</h2>
+<p>Cualquier operador de densidad <span class="math inline">\(\rho\)</span> para un sistema de 2 niveles puede
+expresarse como una combinación lineal de los operadores de Pauli y la
+identidad: <span class="math display">\[\rho=\frac{1}{2}(I+\vec{r}\cdot\vec{\sigma})=
+\frac{1}{2}\begin{pmatrix}
+    1+r_z&amp;r_x-ir_y\\
+    r_x+ir_y&amp;1-r_z
+\end{pmatrix}\]</span> <span class="math inline">\(\vec{r}\)</span>:
+Representa el vector de Bloch y <span class="math inline">\(\vec{\sigma}\)</span>: es el vector de operadores
+de Pauli. Por ejemplo, el estado <span class="math inline">\(\lvert +
+\rangle\)</span> se define como: <span class="math display">\[\lvert +
+\rangle = \frac{1}{\sqrt{2}} \bigl(\lvert 0 \rangle + \lvert 1
+\rangle\bigr).\]</span></p>
+<p>Este estado corresponde al vector de Bloch <span class="math inline">\(\vec{r} = (1, 0, 0)\)</span>.</p>
+<p>El operador densidad asociado es: <span class="math display">\[\rho =
+\frac{1}{2} \bigl(I + \sigma_x\bigr)
+     = \frac{1}{2}
+       \begin{pmatrix}
+         1 &amp; 1 \\
+         1 &amp; 1
+       \end{pmatrix}.\]</span> Ahora evaluamos el cuadrado de la matriz
+para saber si es un estado puro o mixto. <span class="math display">\[\begin{aligned}
+\rho^2&amp;=\frac{1}{4}(\mathbf{I}+2\vec{r}\cdot\vec{\sigma}+(\vec{r}\cdot\vec{\sigma})^2)\\
+&amp;=\frac{1}{4}(\mathbf{I}+2\vec{r}\cdot\vec{\sigma}+|\vec{r}|^2\mathbf{I})\\
+Tr(\rho^2)&amp;=\frac{1}{4}\left(Tr(
+\textbf{I})+Tr(2\vec{r}\cdot\vec{\sigma})+|\vec{r}|^2Tr(\mathbf{I})\right)
+\end{aligned}\]</span> <span class="math display">\[Tr(\rho^2)=\frac{1}{4}\left(2+|\vec{r}|^2\cdot2\right)=\frac{1+|\vec{r}|^2}{2}\]</span>
+Entonces <span class="math inline">\(|\vec{r}|=1\)</span> se trata de un
+estado puro, y si <span class="math inline">\(|\vec{r}|&lt;1\)</span> es
+un estado mixto.</p>
+<p>Usando la propiedad del valor esperado de un operador, tenemos para
+cualquier dirección <span class="math inline">\(i\)</span>. <span class="math display">\[\langle\hat{\sigma_i}\rangle=Tr(\rho\hat{\sigma_i})\]</span></p>
+<p>Expandiendo <span class="math inline">\(\rho\)</span>, <span class="math display">\[\langle\hat{\sigma_i}\rangle=\frac{1}{2}Tr\Big((\mathbf{I}+\vec{r}\cdot\vec{\sigma})\hat{\sigma_i}\Big)\]</span>
+<span class="math display">\[\langle\hat{\sigma_i}\rangle=\frac{1}{2}Tr\Big(\mathbf{I}\hat{\sigma_i}+(\vec{r}\cdot\vec{\sigma})\hat{\sigma_i}\Big)=\frac{1}{2}Tr\Big(\mathbf{I}\hat{\sigma_i}\Big)+\frac{1}{2}Tr\Big((\vec{r}\cdot\vec{\sigma})\hat{\sigma_i}\Big)\]</span>
+Recordemos que la traza de las matrices de Pauli son <span class="math inline">\(0\)</span>. <span class="math display">\[Tr(\mathbf{I}\sigma_i)=Tr(\sigma_i)=0\]</span></p>
+<p>Ahora para el segundo término, <span class="math inline">\(\vec{r}\cdot\vec{\sigma}=r_x\hat{\sigma_x}+r_y\hat{\sigma_y}+r_z\hat{\sigma_z}\)</span>
+y multiplicado por <span class="math inline">\(\hat{\sigma_i}\)</span>
+nos queda: <span class="math display">\[(\vec{r}\cdot\vec{\sigma})\hat{\sigma_i}=r_x\hat{\sigma_x}\hat{\sigma_i}+r_y\hat{\sigma_y}\hat{\sigma_i}+r_z\hat{\sigma_z}\hat{\sigma_i}\]</span>
+<span class="math display">\[Tr\Big((\vec{r}\cdot\vec{\sigma})\hat{\sigma_i}\Big)=r_xTr(\hat{\sigma_x}\hat{\sigma_i})+r_yTr(\hat{\sigma_y}\hat{\sigma_i})+r_zTr(\hat{\sigma_z}\hat{\sigma_i})\]</span>
+Una de las propiedades de las matrices de Pauli es: <span class="math inline">\(Tr(\hat\sigma_i\hat\sigma_j)=2\delta_{ij}\)</span>.
+<span class="math display">\[Tr\Big((\vec{r}\cdot\vec{\sigma})\hat{\sigma_i}\Big)=2r_i\]</span></p>
+<p>Reemplazando en <span class="math inline">\(\langle\hat{\sigma_i}\rangle\)</span>: <span class="math display">\[\langle\hat{\sigma_i}\rangle=Tr(\rho\hat{\sigma_i})=\frac{1}{2}Tr\Big(\mathbf{I}\hat{\sigma_i}\Big)+\frac{1}{2}Tr\Big((\vec{r}\cdot\vec{\sigma})\hat{\sigma_i}\Big)=0+\frac{1}{2}\cdot
+2r_i=r_i\]</span> Las componentes del vector de Bloch <span class="math inline">\((r_x,r_y,r_z)\)</span> representan los valores
+esperados de los operadores de Pauli <span class="math inline">\((\sigma_x,\sigma_y,\sigma_z)\)</span> en un estado
+cuántico. Esto refuerza la idea de que cuando aplicamos un puerta
+(operador de Pauli) que mide cualquiera de los ejes, movemos a dicho eje
+nuestro vector estado (representado por el radio de la esfera de Bloch).
+Una aplicación de esto está en la <strong>tomografía cuántica</strong>,
+reconstruir el operador de densidad <span class="math inline">\(\rho\)</span> de un estado desconocido requiere
+medir <span class="math inline">\(\langle\sigma_x\rangle,\langle\sigma_y\rangle\)</span>,
+y<span class="math inline">\(\langle\sigma_z\rangle\)</span>. Por
+ejemplo si tenemos: <span class="math display">\[\begin{aligned}
+\langle\sigma_x\rangle&amp;=0.1\\
+\langle\sigma_y\rangle&amp;=0.7\\
+\langle\sigma_z\rangle&amp;=0.2\\
+\end{aligned}\]</span><br/>
+<span class="math display">\[\rho=\frac{1}{2}\Big(\mathbf{I}+0.1\sigma_x+0.7\sigma_y+0.2\sigma_z\Big)\]</span></p>
+</section>
+<section id="usando-el-vector-de-bloch">
+<h2 class="unnumbered">Usando el vector de Bloch</h2>
+<p>Para el estado cuántico <span class="math inline">\(|\psi\rangle =
+\alpha\basce+\beta\basun\)</span>, tenemos el operador densidad: <span class="math display">\[\rho=|\psi\rangle\langle\psi|=\begin{pmatrix}
+    |\alpha|^2&amp;\alpha\beta^*\\
+    \alpha^*\beta&amp;|\beta|^2
+\end{pmatrix}\]</span> Primero hallamos el componente <span class="math inline">\(r_x=Tr\Big(\rho\hat{\sigma_x}\Big)\)</span>: <span class="math display">\[\rho\hat{\sigma_x}=\begin{pmatrix}
+    |\alpha|^2&amp;\alpha\beta^*\\
+    \alpha^*\beta&amp;|\beta|^2
+    \end{pmatrix}
+\begin{pmatrix}
+    0&amp;1\\
+    1&amp;0
+\end{pmatrix}=\begin{pmatrix}
+    \alpha\beta^*&amp;|\alpha|^2\\
+    |\beta^2|&amp;\alpha^*\beta
+\end{pmatrix}\]</span> <span class="math display">\[r_x=Tr\Big(\rho\hat{\sigma_x}\Big)=
+\alpha\beta^*+\alpha^*\beta=2Re(\alpha\beta^*)\]</span> Ahora hallamos
+<span class="math inline">\(r_y=Tr\Big(\rho\hat{\sigma_y}\Big)\)</span>:
+<span class="math display">\[\rho\hat{\sigma_y}=\begin{pmatrix}
+    |\alpha|^2&amp;\alpha\beta^*\\
+    \alpha^*\beta&amp;|\beta|^2
+    \end{pmatrix}
+\begin{pmatrix}
+    0&amp;-i\\
+    i&amp;0
+\end{pmatrix}=\begin{pmatrix}
+    i\alpha\beta^*&amp;-i|\alpha|^2\\
+    i|\beta^2|&amp;-i\alpha^*\beta
+\end{pmatrix}\]</span> <span class="math display">\[r_y=Tr\Big(\rho\hat{\sigma_y}\Big)=
+i\alpha\beta^*-i\alpha^*\beta=2Im(\alpha\beta^*)\]</span> Y por último
+<span class="math inline">\(r_z=Tr\Big(\rho\hat{\sigma_z}\Big)\)</span>:
+<span class="math display">\[\rho\hat{\sigma_z}=\begin{pmatrix}
+    |\alpha|^2&amp;\alpha\beta^*\\
+    \alpha^*\beta&amp;|\beta|^2
+    \end{pmatrix}
+\begin{pmatrix}
+    1&amp;0\\
+    0&amp;-1
+\end{pmatrix}=\begin{pmatrix}
+    |\alpha|^2&amp;-\alpha\beta^*\\
+    -\alpha^*\beta&amp;-|\beta|^2
+\end{pmatrix}\]</span> <span class="math display">\[r_z=Tr\Big(\rho\hat{\sigma_z}\Big)=
+|\alpha|^2-|\beta|^2\]</span> Entonces, las componentes del vector Bloch
+están dada por:</p>
+<div class="caja simple">
+<p>  <span class="math display">\[\begin{aligned}
+    r_x&amp;= 2Re(\alpha\beta^*)\\
+    r_y&amp;= 2Im(\alpha\beta^*)\\
+    r_z&amp;=|\alpha|^2-|\beta|^2
+\end{aligned}\]</span></p>
+</div>
+<p>Como ejemplo, tenemos el vector <span class="math inline">\(\vec{r}=\Big(\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}},\frac{1}{\sqrt{3}}\Big)\)</span>
+y buscamos los coeficientes de probabilidad para la base <span class="math inline">\(\{\basmas,\basmen\}\)</span> (dada por el operador
+<span class="math inline">\(\sigma_x\)</span>). <span class="math display">\[|\vec{r}|=\sqrt{\left(\frac{1}{\sqrt{3}}\right)^2+\left(\frac{1}{\sqrt{3}}\right)^2+\left(\frac{1}{\sqrt{3}}\right)^2}=1\]</span>
+Que el radio sea <span class="math inline">\(1\)</span> nos asegura que
+el estado es puro. Nuestro esta en base <span class="math inline">\(\{\basmas,\basmen\}\)</span>, <span class="math display">\[|\psi\rangle=a\basmas+b\basmen,\]</span> y puede
+ser expresado en términos de <span class="math inline">\(\{\basce,\basun\}\)</span> como: <span class="math display">\[|\psi\rangle=a\frac{1}{\sqrt{2}}(\basce+\basun)+b\frac{1}{\sqrt{2}}(\basce-\basun)=\frac{a+b}{\sqrt{2}}\basce+\frac{a-b}{\sqrt{2}}\basun\]</span>
+Renombramos <span class="math inline">\(\alpha=\frac{a+b}{\sqrt{2}}\)</span> y a <span class="math inline">\(\beta=\frac{a-b}{\sqrt{2}}\)</span>, luego usando
+las relaciones obtenidas: <span class="math display">\[r_x=\frac{1}{\sqrt{3}}=2Re(\alpha\beta^*)=2Re(\frac{a+b}{\sqrt{2}}\cdot\frac{a^*-b^*}{\sqrt{2}})=|a|^2-|b|^2\]</span>
+<span class="math display">\[r_y=\frac{1}{\sqrt{3}}=2Im(\alpha\beta^*)=\frac{Im((a+b)(a^*-b^*))}{2}=-Im(ab^*)\]</span>
+<span class="math display">\[r_z=\frac{1}{\sqrt{3}}=|\alpha|^2-|\beta|^2=\frac{|a+b|^2-|a-b|^2}{2}=
+2Re(ab^*)\]</span><br/>
+Y por normalización sabemos que: <span class="math inline">\(|\alpha|^2+|\beta|^2=1\)</span> Sumando y restando
+<span class="math inline">\(r_x\)</span> y la ecuación de la
+normalización, tenemos: <span class="math display">\[|\alpha|^2=\frac{1}{2}\Big(1+\frac{1}{\sqrt{3}}\Big),\quad
+|\beta|^2=\frac{1}{2}\Big(1-\frac{1}{\sqrt{3}}\Big)\]</span> De
+relaciones de <span class="math inline">\(r_y\)</span> y <span class="math inline">\(r_z\)</span>, sabemos: <span class="math display">\[Re(\alpha\beta^*)=\frac{1}{2\sqrt{3}},\quad
+Im(\alpha\beta^*)=\frac{1}{2\sqrt{3}}\]</span> Esto implica que: <span class="math display">\[\alpha\beta^*=Re(\alpha\beta^*)+iIm(\alpha\beta^*)=\frac{1}{2\sqrt{3}}+i\frac{1}{2\sqrt{3}}\]</span>
+Y si pasamos a coordenadas polares, hallando el primero el modulo: <span class="math display">\[|\alpha\beta^*|=\sqrt{\left(\frac{1}{2\sqrt{3}}\right)^2+\left(\frac{1}{2\sqrt{3}}\right)^2}=\frac{1}{\sqrt{6}}\]</span>
+Y después la fase: <span class="math display">\[\phi=\arctan\left(\frac{Im(\alpha\beta^*)}{Re(\alpha\beta^*)}\right)=\arctan(1)=\frac{\pi}{4}\]</span>
+Suponiendo que <span class="math inline">\(\alpha=|\alpha|\)</span>, es
+real, y que <span class="math inline">\(\beta=e^{i\phi}\)</span>
+tenemos: <span class="math display">\[\alpha\beta^*=|\alpha|\cdot|\beta|e^{-i\phi}=\frac{1}{\sqrt{6}}e^{i\frac{\pi}{4}}\]</span>
+Lo que significa que fase relativa entre <span class="math inline">\(\alpha\)</span> y <span class="math inline">\(\beta\)</span> es <span class="math inline">\(\phi=\frac{\pi}{4}\)</span> Con esto ya tenemos
+los coeficiente de probabilidad en la base <span class="math inline">\(\{\basmas,\basmen\}\)</span>:</p>
+<div class="caja simple">
+<p><span class="math display">\[|\psi\rangle=\sqrt{\frac{1}{2}\left(1+\frac{1}{\sqrt{3}}\right)}\basmas+\sqrt{\frac{1}{2}\left(1+\frac{1}{\sqrt{3}}\right)}\cdot
+e^{-i\frac{\pi}{4}}\basmen\]</span></p>
+</div>
+<p>Si quisiéramos saber solo las probabilidades de en la base, el cáculo
+se hace más fácil y solo depende de entender que nuestro <span class="math inline">\(r_i\)</span> es igual a la resta de las
+probabilidades de las bases <span class="math inline">\(|x_i\rangle\)</span>, es decir, para la base <span class="math inline">\(\{\basce,\basun\}\ r_x=p(+)-p(-)\)</span> y ya
+vimos que <span class="math inline">\(r_z=p(0)-p(1)\)</span>.<br/>
+Dado <span class="math inline">\(r_x = \frac{1}{\sqrt{3}}\)</span>,
+tenemos:<br/>
+<span class="math display">\[\begin{cases}
+P(+) - P(-) = \frac{1}{\sqrt{3}}, \\
+P(+) + P(-) = 1.
+\end{cases}\]</span></p>
+<p>Sumando ambas ecuaciones:</p>
+<p><span class="math display">\[2P(+) = 1 + \frac{1}{\sqrt{3}} \implies
+P(+) = \frac{1}{2}\left(1 + \frac{1}{\sqrt{3}}\right).\]</span></p>
+<p>Restando ambas ecuaciones:</p>
+<p><span class="math display">\[2P(-) = 1 - \frac{1}{\sqrt{3}} \implies
+P(-) = \frac{1}{2}\left(1 - \frac{1}{\sqrt{3}}\right).\]</span></p>
+<p>Las probabilidades en la base <span class="math inline">\(\{\lvert +
+\rangle, \lvert - \rangle\}\)</span> son:</p>
+<div class="caja simple">
+<p><span class="math display">\[P(+) = \frac{1}{2}\left(1 +
+\frac{1}{\sqrt{3}}\right) \approx 0.788, \quad
+P(-) = \frac{1}{2}\left(1 - \frac{1}{\sqrt{3}}\right) \approx
+0.212.\]</span></p>
+</div>
+</section>
+<section id="traza-parcial-y-el-operador-densidad-reducido">
+<h2 class="unnumbered">Traza parcial y el operador densidad
+reducido</h2>
+<p>Todos los ejemplos anteriores describen un <em>único</em> qubit. La
+verdadera utilidad del operador densidad aparece en sistemas compuestos,
+donde permite describir el estado de <em>una parte</em> de un sistema
+más grande incluso cuando esa parte, por sí sola, ya no tiene un vector
+de estado propio. La herramienta que lo permite es la <strong>traza
+parcial</strong>: dado un sistema compuesto <span class="math inline">\(AB\)</span> con operador densidad <span class="math inline">\(\rho_{AB}\)</span>, el estado reducido del
+subsistema <span class="math inline">\(A\)</span> se define como <span class="math display">\[\rho_A=\text{Tr}_B(\rho_{AB})=\sum_{k}(\mathbf
+I_A\otimes\langle k|_B)\,\rho_{AB}\,(\mathbf
+I_A\otimes|k\rangle_B),\]</span> donde <span class="math inline">\(\{|k\rangle_B\}\)</span> es cualquier base
+ortonormal de <span class="math inline">\(B\)</span> (el resultado no
+depende de cuál se elija). Esta es exactamente la construcción <span class="math inline">\(\rho_A=\text{Tr}_B(|\psi_{LMG}\rangle\langle\psi_{LMG}|)\)</span>
+que se usará más adelante en este trabajo para definir la entropía de
+entrelazamiento del modelo LMG, y conviene verla en un ejemplo mínimo
+antes de llegar allá.</p>
+<p>Tomemos el estado de Bell <span class="math inline">\(|\Phi^+\rangle=\frac{1}{\sqrt2}(\basce\basce+\basun\basun)\)</span>,
+que se presentará formalmente en la siguiente subsección. Su operador
+densidad global, en la base <span class="math inline">\(\{\basce\basce,\basce\basun,\basun\basce,\basun\basun\}\)</span>,
+es <span class="math display">\[\rho_{AB}=|\Phi^+\rangle\langle\Phi^+|=\frac12\begin{pmatrix}1&amp;0&amp;0&amp;1\\0&amp;0&amp;0&amp;0\\0&amp;0&amp;0&amp;0\\1&amp;0&amp;0&amp;1\end{pmatrix}.\]</span>
+Aplicando la definición con <span class="math inline">\(k=\basce_B,\basun_B\)</span>: el término <span class="math inline">\(k=\basce_B\)</span> selecciona, de <span class="math inline">\(\rho_{AB}\)</span>, las filas y columnas donde el
+qubit <span class="math inline">\(B\)</span> vale <span class="math inline">\(0\)</span> (posiciones <span class="math inline">\(1\)</span> y <span class="math inline">\(3\)</span>), <span class="math display">\[(\mathbf
+I_A\otimes\langle 0|_B)\,\rho_{AB}\,(\mathbf
+I_A\otimes|0\rangle_B)=\frac12\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix},\]</span>
+y el término <span class="math inline">\(k=\basun_B\)</span> selecciona
+las posiciones donde <span class="math inline">\(B\)</span> vale <span class="math inline">\(1\)</span> (posiciones <span class="math inline">\(2\)</span> y <span class="math inline">\(4\)</span>), <span class="math display">\[(\mathbf
+I_A\otimes\langle 1|_B)\,\rho_{AB}\,(\mathbf
+I_A\otimes|1\rangle_B)=\frac12\begin{pmatrix}0&amp;0\\0&amp;1\end{pmatrix}.\]</span>
+Sumando ambos términos, <span class="math display">\[\rho_A=\frac12\begin{pmatrix}1&amp;0\\0&amp;0\end{pmatrix}+\frac12\begin{pmatrix}0&amp;0\\0&amp;1\end{pmatrix}=\frac12\begin{pmatrix}1&amp;0\\0&amp;1\end{pmatrix}=\frac{\mathbf
+I}{2}.\]</span> El resultado es exactamente el estado maximalmente mixto
+del ejemplo anterior, con <span class="math inline">\(\text{Tr}(\rho_A^2)=\frac12&lt;1\)</span>
+–<strong>a pesar de que el estado global <span class="math inline">\(|\Phi^+\rangle\)</span> es puro</strong>, <span class="math inline">\(\text{Tr}(\rho_{AB}^2)=1\)</span>–. Esta
+discrepancia, pureza global pero mezcla local máxima, no es un accidente
+de este ejemplo: es precisamente la firma que el operador densidad deja
+de un estado entrelazado, y es la razón por la que la entropía de von
+Neumann del subsistema reducido, <span class="math inline">\(S=-\text{Tr}(\rho_A\ln\rho_A)\)</span>, sirve como
+medida cuantitativa de entrelazamiento (aquí, máxima para un qubit:
+<span class="math inline">\(S=\ln2\)</span>). Un estado separable, en
+cambio, deja cada subsistema en un estado puro propio: para <span class="math inline">\(|\psi\rangle=|\psi_A\rangle\otimes|\psi_B\rangle\)</span>,
+<span class="math display">\[\rho_A=\text{Tr}_B\big(|\psi_A\rangle\langle\psi_A|\otimes|\psi_B\rangle\langle\psi_B|\big)=|\psi_A\rangle\langle\psi_A|\cdot\text{Tr}\big(|\psi_B\rangle\langle\psi_B|\big)=|\psi_A\rangle\langle\psi_A|,\]</span>
+puro, con <span class="math inline">\(S=0\)</span>. Entre estos dos
+extremos –<span class="math inline">\(S=0\)</span> para un producto
+tensorial, <span class="math inline">\(S=\ln2\)</span> para un estado de
+Bell– se mueve toda la noción de entrelazamiento que se precisa a
+continuación.</p>
+</section>
+<section data-num="2.3.2" id="entrelazamiento">
+<h2><span class="num">2.3.2</span>Entrelazamiento</h2>
+<p>Uno de los aspectos más inusuales y fascinantes de la mecánica
+cuántica es el hecho de que las partículas o sistemas puedan <span class="math inline">\(entangled\)</span> (enredarse o enmarañarse). Que
+un sistema esté entrelazado con otro significa que las mediciones que
+hagamos a una de las propiedades tienen un efecto en las mismas
+propiedades del segundo sistema. Las propiedades pueden correlacionarse
+incluso cuando los 2 sistemas están separados espacialmente, de ahí la
+frase “<strong>Acción espeluznante a distancia</strong>”.<br/>
+La historia en este apartado es muy densa y supone el nacimiento de la
+mecánica cuántica en general. A Einstein no le agradaba la idea de que
+“la luna no estuviera en el cielo cuando no la ve”, no estaba convencido
+de la naturaleza probabilística de la materia. Así que, con sus colegas,
+planteó la paradoja EPR, que fue un buen argumento planteado a favor de
+la localidad y el realismo en los sistemas entrelazados que iba en
+contra de la cuántica y tildó a mecánica cuántica como una teoría
+incompleta; no obstante, fue John S. Bell quien propuso una serie de
+<strong>desigualdades</strong> que demostraban que la teoría clásica era
+incapaz de describir los estados cuánticos, se conoce esta demostración
+como el Teorema de Bell.<br/>
+Un sistema cuántico compuesto por 2 subsistemas, se considera no
+entrelazado (o separable) si su estado global puede describirse como un
+producto tensorial de los subsistemas que lo componen. <span class="math display">\[|\psi\rangle=|\psi_A\rangle\otimes|\psi_B\rangle=\alpha|00\rangle+\beta|01\rangle+\gamma|10\rangle+\zeta|11\rangle\]</span>
+Si un sistema se puede expresar así, eso significa que las mediciones de
+uno no afectan al otro, y es más, podríamos medir solo uno de los
+sistemas usando los proyectores que ya definimos antes <span class="math inline">\(|1\rangle\langle1|\otimes\mathbf{I}\)</span> (y
+con esto dejamos el superposición al segundo estado, como lo vimos
+anteriormente). Pero existen configuraciones que no se pueden
+descomponer en un producto tensorial, en cuyos casos una medida afecta
+directamente al segundo estado. Por ejemplo el estado: <span class="math display">\[|\Phi^+\rangle=\frac{1}{\sqrt{2}}(|00\rangle+|11\rangle)\]</span>
+En este estado restringe que los <span class="math inline">\(qubits\)</span> tengan diferentes medidas, ya que
+solo describe estados iguales para cada partícula, es decir, si mido el
+primer <span class="math inline">\(qubit\)</span> y obtengo un estado
+<span class="math inline">\(|0\rangle\)</span> eso significa que el
+segundo es también <span class="math inline">\(|0\rangle\)</span>, no
+existe otra posibilidad.</p>
+</section>
+<section id="estados-de-bell">
+<h2 class="unnumbered">Estados de Bell</h2>
+<p>Si dejamos que 2 sistemas cuánticos interactúen, incluso después de
+separarse, ya no pueden describirse como entidades independientes, sino
+como un todo inseparable. Descrito por Schrödinger en 1935 como una
+"interconexión inseparable" entre sistemas. Entre sus manifestaciones
+más puras están los estados de Bell: cuatro configuraciones de dos
+qubits con entrelazamiento máximo, donde las mediciones de una partícula
+determinan instantáneamente el estado de la otra. Estos estados violan
+las desigualdades de Bell, demostrando que las correlaciones cuánticas
+no pueden explicarse mediante teorías locales de variables
+ocultas.<br/>
+Sabemos que los operadores de Pauli tienen autovectores que forman bases
+en el espacio de Hilbert de un qubit. Por ejemplo, el operador <span class="math inline">\(\sigma_z\)</span> tiene como autovectores <span class="math inline">\(|0\rangle\)</span> y <span class="math inline">\(|1\rangle\)</span>, lo que define la base
+computacional <span class="math inline">\(\{|0\rangle,|1\rangle\}\)</span>. Para un sistema
+de 2 qubits, el espacio de estados se obtiene mediante el producto
+tensorial de los espacios individuales, dando lugar a una base de
+dimensión 4: <span class="math display">\[\{|00\rangle,\, |01\rangle,\,
+|10\rangle,\, |11\rangle\}\]</span><br/>
+El operador <span class="math inline">\(\sigma_z\otimes\sigma_z\)</span>
+actúa en este espacio y tiene autovalor <span class="math inline">\(+1\)</span> para los estados <span class="math inline">\(|00\rangle\)</span> y <span class="math inline">\(|11\rangle\)</span>, y autovalor <span class="math inline">\(-1\)</span> para <span class="math inline">\(|01\rangle\)</span> y <span class="math inline">\(|10\rangle\)</span>. Debido a la degeneración en
+cada subespacio, podemos elegir diferentes bases en cada subespacio
+propio. La base de Bell es solo una de las muchas bases posibles para un
+sistema de dos qubits. Otras bases comunes incluyen: Base computacional
+<span class="math inline">\(\{|00\rangle,|01\rangle,|10\rangle,|11\rangle\}\)</span>
+o la Base Hadamard <span class="math inline">\(\{|++\rangle,|-+\rangle,|+-\rangle,|--\rangle\}\)</span>.
+La base de Bell es particularmente útil porque sus estados son
+máximamente entrelazados, lo que los hace ideales para estudiar y
+aprovechar las propiedades no clásicas del entrelazamiento cuántico. Por
+ejemplo, en lugar de usar <span class="math inline">\({|00\rangle,
+|11\rangle}\)</span> para el autovalor +1, podemos usar combinaciones
+lineales de estos, como los estados de Bell <span class="math inline">\(|\Phi^+\rangle\)</span> y <span class="math inline">\(|\Phi^-\rangle\)</span>. Cualquier estado podría
+representarse bajo la combinación lineal de los estados de la base de
+Bell: <span class="math display">\[\begin{aligned}
+|\Phi^+\rangle &amp;= \frac{1}{\sqrt{2}}(|00\rangle + |11\rangle), \\
+|\Phi^-\rangle &amp;= \frac{1}{\sqrt{2}}(|00\rangle - |11\rangle), \\
+|\Psi^+\rangle &amp;= \frac{1}{\sqrt{2}}(|01\rangle + |10\rangle), \\
+|\Psi^-\rangle &amp;= \frac{1}{\sqrt{2}}(|01\rangle - |10\rangle).
+\end{aligned}\]</span><br/>
+La elección del eje de medición es arbitraria, por lo que también se
+podría haber realizado la expansión en la base correspondiente a <span class="math inline">\(\sigma_x\)</span> o <span class="math inline">\(\sigma_y\)</span>. Cuando expresamos un estado
+general en la base de Bell, estamos escribiéndolo como una combinación
+lineal de estados entrelazados; sin embargo, esta combinación lineal no
+siempre resulta en un estado entrelazado, depende de las amplitudes y
+fases de la superposición.</p>
+<section id="fabricando-phirangle-dos-compuertas-tres-etapas">
+<h3 class="unnumbered">Fabricando <span class="math inline">\(|\Phi^+\rangle\)</span>: dos compuertas, tres
+etapas</h3>
+<p>Las cuatro expresiones anteriores definen los estados de Bell, pero
+no dicen <em>cómo se consiguen</em>. Conviene cerrar esa brecha de
+inmediato, porque el procedimiento es sorprendentemente corto –dos
+compuertas– y porque es exactamente el mismo esquema que esta tesis
+repetirá, a mayor escala, cuando <span class="math inline">\(U_{LMG}\)</span> entrelace <span class="math inline">\(N\)</span> iones a la vez: una operación que crea
+superposición en un subsistema, seguida de una operación que la
+<em>condiciona</em> sobre el otro. Ambas compuertas ya fueron
+presentadas en la sección <em>Software</em> de este trabajo: la de
+Hadamard, <span class="math inline">\(H\ket0=\frac{1}{\sqrt2}(\ket0+\ket1)\)</span>, y
+la <span class="math inline">\(\text{CNOT}\)</span>, que invierte el
+segundo qubit solo si el primero vale <span class="math inline">\(\ket1\)</span>: <span class="math display">\[\text{CNOT}\ket{00}=\ket{00},\qquad
+\text{CNOT}\ket{01}=\ket{01},\qquad
+\text{CNOT}\ket{10}=\ket{11},\qquad
+\text{CNOT}\ket{11}=\ket{10}.\]</span></p>
+<div class="centro">
+<div class="caja simple">
+<p class="caja-t">colArea!75!black</p>
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-f2afa33ef8.svg"/></p>
+<div class="tabular">
+<p><span>lll</span> <span style="color:#1F5FA8"><strong>Etapa
+1.</strong></span> Estado inicial &amp; <span style="color:#1F5FA8"><strong>Etapa 2.</strong></span> Superposición en
+el control &amp; <span style="color:#1F5FA8"><strong>Etapa
+3.</strong></span> La condición entrelaza<br/>
+<span class="math display">\[\ket{\psi_0}=\ket{00}\]</span> &amp; <span class="math display">\[\begin{aligned}
+(H\otimes\mathbf I)\ket{00}&amp;=(H\ket0)\otimes(\mathbf I\ket0)\\
+&amp;=\tfrac{1}{\sqrt2}\left(\ket0+\ket1\right)\otimes\ket0\\
+&amp;=\tfrac{1}{\sqrt2}\left(\ket{00}+\ket{10}\right)
+\end{aligned}\]</span> &amp; <span class="math display">\[\begin{aligned}
+\text{CNOT}&amp;\left(\tfrac{\ket{00}+\ket{10}}{\sqrt2}\right)\\
+&amp;=\tfrac{\text{CNOT}\ket{00}+\text{CNOT}\ket{10}}{\sqrt2}\\
+&amp;=\tfrac{1}{\sqrt2}\left(\ket{00}+\ket{11}\right)=\ket{\Phi^+}
+\end{aligned}\]</span><br/>
+Producto tensorial. Cada qubit tiene su propio estado, <span class="math inline">\(S=0\)</span>. &amp; Sigue siendo un producto: el
+paréntesis se separa limpiamente en <span class="math inline">\(q_1\)</span> y <span class="math inline">\(q_2\)</span>, <span class="math inline">\(S=0\)</span>. &amp; Ya <em>no</em> admite
+factorización: es el estado de Bell, <span class="math inline">\(S=\ln2\)</span>.<br/>
+</p>
+</div>
+</div>
+<p class="leyenda">
+<strong>Figura 2.10.</strong> Preparación de <span class="math inline">\(|\Phi^+\rangle\)</span> compuerta por compuerta.
+El entrelazamiento no lo introduce la Hadamard –que solo crea
+superposición <em>local</em> en <span class="math inline">\(q_1\)</span>– sino la <span class="math inline">\(\text{CNOT}\)</span>, que ata el valor de <span class="math inline">\(q_2\)</span> al de <span class="math inline">\(q_1\)</span>. Este es, en miniatura, el mismo
+reparto de papeles que tendrá el circuito de <span class="math inline">\(U_{LMG}\)</span> del Cap. 4: las rotaciones <span class="math inline">\(\hat R_z\)</span> son locales y no entrelazan; el
+pulso colectivo <span class="math inline">\(R_{xx}\)</span> es el que sí
+lo hace (Ec. (<a href="../computacion/circuito-lmg.html#eq:ms-factorization">2.61</a>)).
+</p>
+<p><span id="fig:circuito-bell"></span></p>
+</div>
+<p>Un detalle de la Etapa 2 merece énfasis, porque es el error más
+frecuente al construir este circuito por primera vez: la compuerta de
+Hadamard debe aplicarse sobre el qubit <strong>de control</strong>, no
+sobre el objetivo. Si se invirtieran los papeles –Hadamard sobre <span class="math inline">\(q_2\)</span> y control en <span class="math inline">\(q_1\)</span>–, el control permanecería en <span class="math inline">\(\ket0\)</span>, la <span class="math inline">\(\text{CNOT}\)</span> nunca se activaría y el
+resultado sería <span class="math display">\[\text{CNOT}\left(\ket{0}\otimes\tfrac{\ket0+\ket1}{\sqrt2}\right)=\tfrac{1}{\sqrt2}\left(\ket{00}+\ket{01}\right)=\ket{0}\otimes\tfrac{\ket0+\ket1}{\sqrt2},\]</span>
+un estado perfectamente factorizable, con <span class="math inline">\(\text{Tr}(\rho_A^2)=1\)</span> y <span class="math inline">\(S=0\)</span>: superposición sin entrelazamiento.
+Las dos compuertas son las mismas y el orden también; lo único que
+cambia es sobre qué cable actúa cada una, y con eso basta para que el
+entrelazamiento aparezca o no.</p>
+</section>
+<section id="qué-se-observa-al-medir-el-histograma-y-lo-que-no-demuestra">
+<h3 class="unnumbered">Qué se observa al medir: el histograma y lo que
+<em>no</em> demuestra</h3>
+<p>Medir los dos qubits en la base computacional, repitiendo la
+preparación completa <span class="math inline">\(10\,000\)</span> veces,
+produce el resultado característico de <span class="math inline">\(\ket{\Phi^+}\)</span>: aproximadamente la mitad de
+los disparos arrojan <span class="math inline">\(\ket{00}\)</span> y la
+otra mitad <span class="math inline">\(\ket{11}\)</span>, mientras que
+<span class="math inline">\(\ket{01}\)</span> y <span class="math inline">\(\ket{10}\)</span> <strong>nunca</strong> ocurren.
+Los conteos de la Figura <a href="#fig:histograma-bell">2.11</a>
+provienen de una ejecución real del simulador local
+(<code>qiskit-aer</code>, semilla fija <span class="math inline">\(1234\)</span>) mediante el guion
+<code>gen_bell_demo.py</code> de este proyecto, no de una estimación
+teórica.</p>
+<div class="centro">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-b2aa4c1a22.svg"/></p>
+<p class="leyenda">
+<strong>Figura 2.11.</strong> Resultado de medir <span class="math inline">\(|\Phi^+\rangle\)</span> en la base computacional
+con <span class="math inline">\(10\,000\)</span> disparos (simulador
+local, semilla <span class="math inline">\(1234\)</span>): <span class="math inline">\(5002\)</span> conteos de <span class="math inline">\(\ket{00}\)</span> y <span class="math inline">\(4998\)</span> de <span class="math inline">\(\ket{11}\)</span>, con cero conteos para <span class="math inline">\(\ket{01}\)</span> y <span class="math inline">\(\ket{10}\)</span>. La desviación respecto de <span class="math inline">\(5000/5000\)</span> es ruido estadístico de
+muestreo, del orden de <span class="math inline">\(\sqrt{N_{\text{disparos}}}\approx100\)</span>, y
+no un sesgo del circuito.
+</p>
+<p><span id="fig:histograma-bell"></span></p>
+</div>
+<p>Este histograma se suele presentar como “la prueba” del
+entrelazamiento, y conviene decir con claridad que no lo es. Una fuente
+puramente clásica que en cada disparo lanzara una moneda y preparara
+<span class="math inline">\(\ket{00}\)</span> o <span class="math inline">\(\ket{11}\)</span> según el resultado –sin
+superposición alguna– produciría exactamente el mismo histograma. Esa
+fuente corresponde a la <em>mezcla estadística</em> <span class="math display">\[\rho_{\text{mezcla}}=\tfrac12\ket{00}\bra{00}+\tfrac12\ket{11}\bra{11},\]</span>
+que no es un estado entrelazado sino un estado separable clásicamente
+correlacionado: cada disparo tiene, de hecho, un valor definido para
+ambos qubits, solo que el experimentador lo ignora. La diferencia entre
+<span class="math inline">\(\ket{\Phi^+}\)</span> y <span class="math inline">\(\rho_{\text{mezcla}}\)</span> es invisible en la
+base computacional y se vuelve evidente en cuanto se cambia de base de
+medición, aplicando <span class="math inline">\(H\)</span> a ambos
+qubits antes de medir –es decir, midiendo en la base <span class="math inline">\(\{\ket+,\ket-\}\)</span> de <span class="math inline">\(\sigma_x\)</span> en lugar de la de <span class="math inline">\(\sigma_z\)</span>–.</p>
+<div class="centro">
+<div class="caja roja">
+<p class="caja-t">El histograma no distingue entrelazamiento de correlación clásica:
+hay que cambiar de base</p>
+<p>Repitiendo la misma medición de <span class="math inline">\(10\,000\)</span> disparos, pero rotando ambos
+qubits a la base <span class="math inline">\(\{\ket+,\ket-\}\)</span>,
+el simulador local entrega (misma semilla <span class="math inline">\(1234\)</span>, guion
+<code>gen_bell_demo.py</code>):</p>
+<div class="tabular">
+<p><span>lcccc</span> <strong>Base de medición</strong> &amp; <span class="math inline">\(\ket{00}\)</span> &amp; <span class="math inline">\(\ket{01}\)</span> &amp; <span class="math inline">\(\ket{10}\)</span> &amp; <span class="math inline">\(\ket{11}\)</span><br/>
+<br/>
+<span class="math inline">\(\{\ket0,\ket1\}\)</span> (computacional)
+&amp; <span class="math inline">\(5002\)</span> &amp; <span class="math inline">\(0\)</span> &amp; <span class="math inline">\(0\)</span> &amp; <span class="math inline">\(4998\)</span><br/>
+<span class="math inline">\(\{\ket+,\ket-\}\)</span> (diagonal) &amp;
+<span class="math inline">\(5002\)</span> &amp; <span class="math inline">\(0\)</span> &amp; <span class="math inline">\(0\)</span> &amp; <span class="math inline">\(4998\)</span><br/>
+<br/>
+<span class="math inline">\(\{\ket0,\ket1\}\)</span> (computacional)
+&amp; <span class="math inline">\(5002\)</span> &amp; <span class="math inline">\(0\)</span> &amp; <span class="math inline">\(0\)</span> &amp; <span class="math inline">\(4998\)</span><br/>
+<span class="math inline">\(\{\ket+,\ket-\}\)</span> (diagonal) &amp;
+<span class="math inline">\(2533\)</span> &amp; <span class="math inline">\(2483\)</span> &amp; <span class="math inline">\(2469\)</span> &amp; <span class="math inline">\(2515\)</span><br/>
+</p>
+</div>
+<p>En la base computacional ambos estados son
+<strong>indistinguibles</strong> –los conteos coinciden dígito a dígito
+porque se usó la misma semilla–. En la base diagonal, en cambio, <span class="math inline">\(\ket{\Phi^+}\)</span> conserva la correlación
+perfecta (solo <span class="math inline">\(\ket{++}\)</span> y <span class="math inline">\(\ket{--}\)</span>, nunca <span class="math inline">\(\ket{+-}\)</span> ni <span class="math inline">\(\ket{-+}\)</span>), mientras que la mezcla clásica
+la pierde por completo y reparte los cuatro resultados al <span class="math inline">\(25\%\)</span>. Esa es la firma operacional del
+entrelazamiento: la correlación sobrevive al cambio de base. Ninguna
+asignación previa de valores definidos a cada qubit puede reproducirla
+simultáneamente en <em>todas</em> las bases, y por eso un solo
+histograma nunca alcanza como evidencia.</p>
+</div>
+</div>
+</section>
+<section id="de-dónde-nace-el-concepto-la-analogía-con-la-polarización-de-la-luz">
+<h3 class="unnumbered">De dónde nace el concepto: la analogía con la
+polarización de la luz</h3>
+<p>El álgebra anterior es correcta pero no explica <em>por qué</em> el
+entrelazamiento resultó tan perturbador para los fundadores de la
+teoría. Para eso conviene cambiar de sistema físico y pensar en algo que
+se puede tener en la mano: la polarización de la luz. Esta analogía no
+es decorativa –es el sistema en el que el entrelazamiento se midió por
+primera vez y donde el concepto, literalmente, nació como hecho
+experimental y no solo como posibilidad matemática–.</p>
+<section id="un-fotón-es-un-qubit.">
+<h4>Un fotón es un qubit.</h4>
+<p>La polarización de un fotón es un sistema de exactamente dos niveles
+<span class="citation" data-cites="Feynman2022">(<a href="#ref-Feynman2022" role="doc-biblioref">Feynman y Leighton
+2022</a>)</span>: tomando como base la polarización horizontal <span class="math inline">\(\ket{\leftrightarrow}\)</span> y la vertical <span class="math inline">\(\ket{\updownarrow}\)</span>, cualquier
+polarización pura se escribe <span class="math inline">\(\alpha\ket{\leftrightarrow}+\beta\ket{\updownarrow}\)</span>
+con <span class="math inline">\(|\alpha|^2+|\beta|^2=1\)</span>. La
+identificación con el qubit es inmediata y <em>exacta</em>, no
+aproximada: <span class="math display">\[\ket{\leftrightarrow}\;\longleftrightarrow\;\ket0,
+\qquad
+\ket{\updownarrow}\;\longleftrightarrow\;\ket1,
+\qquad
+\ket{\nearrow}=\tfrac{\ket{\leftrightarrow}+\ket{\updownarrow}}{\sqrt2}\;\longleftrightarrow\;\ket+,
+\qquad
+\ket{\nwarrow}=\tfrac{\ket{\leftrightarrow}-\ket{\updownarrow}}{\sqrt2}\;\longleftrightarrow\;\ket-.\]</span>
+La polarización diagonal a <span class="math inline">\(45^\circ\)</span>
+<em>es</em> el estado <span class="math inline">\(\ket+\)</span> que
+produce la Hadamard. De hecho, la compuerta <span class="math inline">\(H\)</span> tiene una realización óptica directa:
+una lámina de media onda con su eje rápido a <span class="math inline">\(22.5^\circ\)</span> refleja el ángulo de
+polarización <span class="math inline">\(\theta\)</span> en <span class="math inline">\(2(22.5^\circ)-\theta\)</span>, de modo que envía
+<span class="math inline">\(0^\circ\mapsto45^\circ\)</span> y <span class="math inline">\(90^\circ\mapsto-45^\circ\)</span>, es decir, <span class="math inline">\(\ket0\mapsto\ket+\)</span> y <span class="math inline">\(\ket1\mapsto\ket-\)</span>.</p>
+<p>Más aún, un polarizador orientado a un ángulo <span class="math inline">\(\theta\)</span> proyecta sobre el estado <span class="math inline">\(\ket{\theta}=\cos\theta\ket{\leftrightarrow}+\sin\theta\ket{\updownarrow}\)</span>,
+y la probabilidad de que un fotón horizontal lo atraviese es <span class="math display">\[P(\theta)=\left|\braket{\theta|\leftrightarrow}\right|^2=\cos^2\theta,\]</span>
+que es <strong>literalmente la ley de Malus</strong> de la óptica
+clásica, <span class="math inline">\(I=I_0\cos^2\theta\)</span>, con la
+intensidad reemplazada por una probabilidad. Esta coincidencia no es
+casual ni pedagógica: para <em>un</em> qubit, el vector de Jones de la
+óptica clásica y el vector de estado cuántico son el mismo objeto
+matemático, y la esfera de Poincaré de los estados de polarización es la
+misma esfera de Bloch presentada en la sección <em>Software</em>. Un
+solo qubit, por tanto, no tiene nada de misterioso: una onda clásica lo
+reproduce punto por punto.</p>
+</section>
+<section id="dos-fotones-donde-la-analogía-clásica-se-rompe.">
+<h4>Dos fotones: donde la analogía clásica se rompe.</h4>
+<p>El desacuerdo aparece con el segundo fotón. En óptica clásica, dos
+haces tienen cada uno su propia polarización: el estado conjunto es
+<em>siempre</em> un producto, porque cada haz carga su propio vector de
+Jones. La pregunta decisiva es si el estado de Bell admite esa
+descripción. Supongamos que sí, es decir, que existen amplitudes tales
+que <span class="math display">\[\tfrac{1}{\sqrt2}\left(\ket{\leftrightarrow\leftrightarrow}+\ket{\updownarrow\updownarrow}\right)
+\;\overset{?}{=}\;
+\left(\alpha_1\ket{\leftrightarrow}+\beta_1\ket{\updownarrow}\right)\otimes\left(\alpha_2\ket{\leftrightarrow}+\beta_2\ket{\updownarrow}\right).\]</span>
+Desarrollando el producto e igualando coeficiente a coeficiente se
+obtienen cuatro condiciones: <span class="math inline">\(\alpha_1\alpha_2=\tfrac{1}{\sqrt2}\)</span>, <span class="math inline">\(\beta_1\beta_2=\tfrac{1}{\sqrt2}\)</span>, y
+además <span class="math inline">\(\alpha_1\beta_2=0\)</span> y <span class="math inline">\(\beta_1\alpha_2=0\)</span>. Las dos últimas exigen
+que se anule alguno de los cuatro factores, pero cualquier factor nulo
+hace cero a uno de los dos primeros productos, que deben valer <span class="math inline">\(1/\sqrt2\neq0\)</span>. La contradicción es
+inevitable: <strong>no existe ningún par de polarizaciones individuales
+que describa el estado de Bell</strong>. No se trata de que sean
+difíciles de calcular o de que falte información; el objeto
+“polarización de este fotón” simplemente no está definido.</p>
+<p>Esto encaja exactamente con el cálculo de traza parcial de la
+subsección anterior: <span class="math inline">\(\rho_A=\mathbf
+I/2\)</span>. Cada fotón del par, tomado por separado, está
+<em>completamente despolarizado</em>, y atraviesa un polarizador
+orientado a cualquier ángulo justo la mitad de las veces. No hay
+orientación privilegiada porque no hay polarización que orientar. Y sin
+embargo, en cuanto se miden <em>ambos</em> fotones con polarizadores a
+ángulos <span class="math inline">\(\theta_a\)</span> y <span class="math inline">\(\theta_b\)</span>, la probabilidad conjunta de que
+los dos pasen resulta <span id="eq:correlacion-bell"></span><span class="math display">\[P(\theta_a,\theta_b)=\left|\left(\bra{\theta_a}\otimes\bra{\theta_b}\right)\ket{\Phi^+}\right|^2=\tfrac12\cos^2(\theta_a-\theta_b),
+\tag{2.12}\]</span> que solo depende de la <em>diferencia</em> de
+ángulos. Con <span class="math inline">\(\theta_a=\theta_b\)</span>, la
+ecuación (<a href="#eq:correlacion-bell">2.12</a>) da <span class="math inline">\(1/2\)</span>: el primer fotón pasa la mitad de las
+veces –consistente con <span class="math inline">\(\rho_A=\mathbf
+I/2\)</span>– pero, cuando pasa, el segundo pasa
+<strong>siempre</strong>, sea cual sea el ángulo común elegido. Dos
+objetos sin propiedad individual definida que, no obstante, coinciden
+con certeza en cualquier propiedad que se les pregunte, siempre que se
+les pregunte lo mismo.</p>
+</section>
+<section id="ahí-nace-el-entrelazamiento.">
+<h4>Ahí nace el entrelazamiento.</h4>
+<p>La reacción natural –y la de Einstein, Podolsky y Rosen– es suponer
+que la coincidencia estaba arreglada de antemano: que cada fotón salió
+de la fuente con una instrucción oculta, una polarización real <span class="math inline">\(\lambda\)</span> que la teoría cuántica
+simplemente no registra. Esa hipótesis explica sin dificultad el caso
+<span class="math inline">\(\theta_a=\theta_b\)</span>, y es exactamente
+la mezcla clásica <span class="math inline">\(\rho_{\text{mezcla}}\)</span> del recuadro
+anterior: dos guantes enviados en cajas separadas están perfectamente
+correlacionados, y nadie considera eso misterioso.</p>
+<p>La aportación de John S. Bell fue convertir esa discusión filosófica
+en una desigualdad verificable. Si cada fotón lleva instrucciones
+predeterminadas y ninguno influye sobre el otro, las correlaciones
+medidas a distintos ángulos deben satisfacer una cota numérica; el
+estado <span class="math inline">\(\ket{\Phi^+}\)</span>, a través de la
+ecuación (<a href="#eq:correlacion-bell">2.12</a>), la viola para
+ángulos adecuadamente elegidos. El experimento con pares de fotones
+polarizados –Freedman y Clauser en 1972, Aspect y colaboradores en 1982,
+y las fuentes de conversión paramétrica descendente posteriores, trabajo
+reconocido con el Premio Nobel de Física de 2022– decidió la cuestión a
+favor de la mecánica cuántica <span style="color:#b3261e">[CITAR
+FUENTE]</span>. El entrelazamiento dejó entonces de ser una peculiaridad
+del formalismo para convertirse en un hecho de laboratorio: es la firma,
+ya vista en el recuadro anterior, de una correlación que sobrevive al
+cambio de base y que ninguna instrucción previa puede imitar.</p>
+</section>
+<section id="por-qué-esto-importa-en-esta-tesis.">
+<h4>Por qué esto importa en esta tesis.</h4>
+<p>La conexión con el resto del trabajo es directa y conviene dejarla
+explícita antes de continuar. El par de fotones es el caso mínimo, <span class="math inline">\(N=2\)</span>, de aquello que el modelo LMG produce
+para <span class="math inline">\(N\)</span> qubits: un estado colectivo
+que deja a cada subsistema en una mezcla –<span class="math inline">\(\rho_L\)</span> con <span class="math inline">\(\text{Tr}(\rho_L^2)&lt;1\)</span>– aunque el
+estado global sea puro. La cantidad que mide ese efecto es la misma en
+ambos casos, la entropía de von Neumann del subsistema reducido, y
+alcanza su valor máximo de un bit, <span class="math inline">\(S=\ln2\)</span>, precisamente en el estado de
+Bell; la Parte 5 de este capítulo la calculará para el estado
+fundamental del LMG y el Cap. 4 la seguirá a lo largo del protocolo de
+<em>quantum annealing</em>. Cambia el número de partículas y cambia el
+mecanismo físico que genera el entrelazamiento –un cristal no lineal
+para los fotones, el pulso colectivo Mølmer–S<span>ø</span>rensen <span class="math inline">\(R_{xx}\)</span> para los iones atrapados, Ec. (<a href="../computacion/circuito-lmg.html#eq:ms-factorization">2.61</a>)–, pero la estructura conceptual, y
+la medida que la cuantifica, son idénticas.</p>
+</section>
+</section>
+<section id="demostración-simbólica-de-los-fundamentos">
+<h3 class="unnumbered">Demostración simbólica de los fundamentos</h3>
+<p>Todo lo anterior –el álgebra de Pauli, las rotaciones de Feynman, la
+esfera de Bloch, las identidades de conjugación de la Hadamard y la
+construcción del estado de Bell– se apoya en identidades matriciales que
+conviene no dar por buenas de memoria. El cuaderno de Wolfram
+Mathematica <code>Wolfram/01_Fundamentos.nb</code> que acompaña a este
+trabajo las demuestra todas de forma simbólica, sin fijar valores
+numéricos: cada celda evalúa una identidad y devuelve <code>True</code>,
+o bien la forma cerrada del operador. Las identidades demostradas allí,
+en el orden en que aparecen en este capítulo, son:</p>
+<div class="centro">
+<div class="tabla"><table>
+<tbody>
+<tr class="odd cabeza">
+<td style="text-align: left;"><span class="c-blanco"><strong>Identidad</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Enunciado</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Sección</strong></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Álgebra de Pauli</td>
+<td style="text-align: left;"><span class="math inline">\(\sigma_\alpha^2=\mathbb I\)</span>,
+anticonmutación, <span class="math inline">\([\sigma_x,\sigma_y]=2i\sigma_z\)</span></td>
+<td style="text-align: left;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prescripción de Feynman</td>
+<td style="text-align: left;"><span class="math inline">\(R_{\hat
+n}(\theta)=\cos\tfrac\theta2\,\mathbb I-i\sin\tfrac\theta2\,\hat
+n\!\cdot\!\vec\sigma\)</span></td>
+<td style="text-align: left;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Conjugación de Hadamard</td>
+<td style="text-align: left;"><span class="math inline">\(H^2=\mathbb
+I\)</span>, <span class="math inline">\(H\sigma_xH=\sigma_z\)</span>,
+<span class="math inline">\(H\sigma_zH=\sigma_x\)</span></td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(R_{zz}\)</span> desde <span class="math inline">\(R_{xx}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((H\!\otimes\!
+H)R_{xx}(-\phi)(H\!\otimes\!
+H)=e^{i\phi\sigma^z\sigma^z/2}\)</span></td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Vector de Bloch</td>
+<td style="text-align: left;"><span class="math inline">\(\langle\vec\sigma\rangle=(\sin\theta\cos\phi,\sin\theta\sin\phi,\cos\theta)\)</span></td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Estado de Bell</td>
+<td style="text-align: left;"><span class="math inline">\(\text{CNOT}(H\!\otimes\!\mathbb
+I)\ket{00}=\ket{\Phi^+}\)</span>, y <span class="math inline">\(\rho_A=\mathbb I/2\)</span>, <span class="math inline">\(S=1\)</span> bit</td>
+<td style="text-align: left;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Contraejemplo</td>
+<td style="text-align: left;">Hadamard sobre el objetivo <span class="math inline">\(\Rightarrow\)</span> pureza <span class="math inline">\(1\)</span>, <span class="math inline">\(S=0\)</span></td>
+<td style="text-align: left;">6</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="caja hallazgo">
+<p class="caja-t">Por qué una demostración simbólica y no una comprobación numérica</p>
+<p>La diferencia no es de rigor sino de <em>alcance</em>. Comprobar
+<span class="math inline">\(H\sigma_xH=\sigma_z\)</span> evaluando ambos
+lados con números verifica una instancia; demostrarlo simbólicamente lo
+establece para todo el dominio de los parámetros de una vez. Esto
+importa especialmente en las identidades que llevan un ángulo libre –la
+prescripción de Feynman y la conjugación que produce <span class="math inline">\(R_{zz}\)</span>–, porque son las que el Cap. 4
+usará con ángulos que cambian en cada paso del <em>schedule</em>:
+verificarlas para un <span class="math inline">\(\phi\)</span> concreto
+no autorizaría a usarlas para todos los demás.</p>
+</div>
+</section>
+</section>
+<section id="demostración-de-autovectores">
+<h2 class="unnumbered">Demostración de Autovectores</h2>
+<p>Propiedades de <span class="math inline">\(\sigma_z\)</span>: <span class="math display">\[\sigma_z |0\rangle = +|0\rangle, \quad \sigma_z
+|1\rangle = -|1\rangle.\]</span></p>
+<p>Acción del operador <span class="math inline">\(\sigma_z\otimes\sigma_z\)</span> sobre el estado
+<span class="math inline">\(|\Phi^+\rangle\)</span>: <span class="math display">\[\begin{aligned}
+\sigma_z\otimes\sigma_z \, |\Phi^+\rangle
+&amp;= \sigma_z\otimes\sigma_z \, \frac{1}{\sqrt{2}}(|00\rangle +
+|11\rangle) \\
+&amp;= \frac{1}{\sqrt{2}} \Bigl(
+\sigma_z|0\rangle\otimes\sigma_z|0\rangle +
+\sigma_z|1\rangle\otimes\sigma_z|1\rangle \Bigr) \\
+&amp;= \frac{1}{\sqrt{2}} \Bigl( |0\rangle\otimes|0\rangle +
+(-|1\rangle)\otimes(-|1\rangle) \Bigr) \\
+&amp;= \frac{1}{\sqrt{2}} \Bigl( |00\rangle + |11\rangle \Bigr) \\
+&amp;= |\Phi^+\rangle.
+\end{aligned}\]</span></p>
+<p>Con estas demostraciones se evidencia que los estados de Bell son
+autovectores de <span class="math inline">\(\sigma_z\otimes\sigma_z\)</span>, aunque la base
+natural del operador en la representación computacional es la compuesta
+por los estados <span class="math inline">\(|00\rangle\)</span>, <span class="math inline">\(|01\rangle\)</span>, <span class="math inline">\(|10\rangle\)</span> y <span class="math inline">\(|11\rangle\)</span>. La degeneración en los
+autovalores permite elegir la base de Bell como una opción válida.</p>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Feynman2022" role="listitem">
+Feynman, y Leighton. 2022. <em>Lecciones de física de Feynman. III.
+Mecánica cuántica</em>. Madrid: Alianza Editorial.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="ising.html"><small>Anterior</small><span>Modelo de Ising clásico y cuántico</span></a><a class="sig" href="lmg-hamiltoniano.html"><small>Siguiente</small><span>Modelo LMG: origen, Hamiltoniano y estados de Dicke</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#operador-densidad"><b>2.3.1</b>Operador densidad</a></li><li class="t2"><a href="#operador-densidad-en-términos-de-pauli">Operador densidad en términos de Pauli</a></li><li class="t2"><a href="#usando-el-vector-de-bloch">Usando el vector de Bloch</a></li><li class="t2"><a href="#traza-parcial-y-el-operador-densidad-reducido">Traza parcial y el operador densidad
+reducido</a></li><li class="t2"><a href="#entrelazamiento"><b>2.3.2</b>Entrelazamiento</a></li><li class="t2"><a href="#estados-de-bell">Estados de Bell</a></li><li class="t3"><a href="#fabricando-phirangle-dos-compuertas-tres-etapas">Fabricando \(|\Phi^+\rangle\) : dos compuertas, tres
+etapas</a></li><li class="t3"><a href="#qué-se-observa-al-medir-el-histograma-y-lo-que-no-demuestra">Qué se observa al medir: el histograma y lo que no demuestra</a></li><li class="t3"><a href="#de-dónde-nace-el-concepto-la-analogía-con-la-polarización-de-la-luz">De dónde nace el concepto: la analogía con la
+polarización de la luz</a></li><li class="t3"><a href="#demostración-simbólica-de-los-fundamentos">Demostración simbólica de los fundamentos</a></li><li class="t2"><a href="#demostración-de-autovectores">Demostración de Autovectores</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

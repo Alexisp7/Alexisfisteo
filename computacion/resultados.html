@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resultados y validación — Computación cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Resultados y validación — Ansatz LMG, protocolo de annealing, Monte Carlo y la comparación cuántico-clásica."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Computación cuántica">
+      <a class="ts-curso-t" href="../computacion-cuantica.html">Computación cuántica</a>
+      <ol><li><a href="planteamiento.html"><b>1</b><span>Planteamiento del problema</span></a></li><li><a href="circuito-lmg.html"><b>2.4.10</b><span>Circuito cuántico generado por el Hamiltoniano LMG</span></a></li><li><a href="algoritmos.html"><b>2.5</b><span>Software y algoritmos cuánticos</span></a></li><li><a href="annealing.html"><b>2.6</b><span>Quantum annealing y Monte Carlo</span></a></li><li><a href="metodologia.html"><b>3</b><span>Metodología</span></a></li><li><a href="laboratorio.html"><b>3.10</b><span>Laboratorio de juguete</span></a></li><li><a href="diseno-ulmg.html"><b>4.1</b><span>Solución del modelo LMG y construcción de U_LMG</span></a></li><li><a href="diseno-rabi.html"><b>4.2</b><span>Del Hamiltoniano al pulso de Rabi</span></a></li><li><a href="diseno-hilo.html"><b>4.3</b><span>El hilo del estado</span></a></li><li><a href="diseno-annealing.html"><b>4.4</b><span>Trotterización del protocolo de annealing</span></a></li><li><a href="diseno-montecarlo.html"><b>4.5</b><span>Suzuki–Trotter, Monte Carlo y métricas</span></a></li><li aria-current="page"><a href="resultados.html"><b>5</b><span>Resultados y validación</span></a></li><li><a href="codigo.html"><b>A</b><span>Documentación del código fuente</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Computación cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../computacion-cuantica.html">Computación cuántica</a><i>·</i><span>5</span></p>
+        <h1>Resultados y validación</h1>
+        <p class="ts-lema">Ansatz LMG, protocolo de annealing, Monte Carlo y la comparación cuántico-clásica.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="5.1" id="implementación-técnica">
+<h2><span class="num">5.1</span>Implementación Técnica</h2>
+<p>El proyecto está organizado en tres archivos dentro de
+<code>Claude/</code>, en <strong>Python 3.11</strong> con
+<strong>NumPy</strong> como única dependencia (sin Numba, Cython, GPU,
+<code>multiprocessing</code> ni Qiskit todavía; la skill
+<code>ising-montecarlo</code> exige validar la versión básica antes de
+optimizar, y Qiskit solo se necesitará para el circuito de
+<em>annealing</em> real, sección posterior).</p>
+<section id="ising_mc.py-ising-clásico">
+<h3 class="unnumbered"><code>ising_mc.py</code>: Ising clásico</h3>
+<ul>
+<li><p><code>initialize_lattice</code>, <code>total_energy</code>,
+<code>magnetization</code>: construcción y observables básicos de una
+configuración de espines en una red <span class="math inline">\(L\times
+L\)</span> con condiciones periódicas.</p></li>
+<li><p><code>metropolis_sweep</code>: un sweep de Metropolis de un solo
+espín, calculando <span class="math inline">\(\Delta E\)</span>
+localmente a partir de los <span class="math inline">\(4\)</span>
+vecinos periódicos de cada sitio.</p></li>
+<li><p><code>run_simulation</code>: termalización y medición
+<strong>separadas</strong>, devolviendo <span class="math inline">\(E/N\)</span>, <span class="math inline">\(M/N\)</span>, <span class="math inline">\(|M|/N\)</span>, <span class="math inline">\(C_v/N\)</span>, <span class="math inline">\(\chi/N\)</span>, <em>acceptance rate</em> y un
+error estándar (todavía ingenuo) de <span class="math inline">\(E/N\)</span>.</p></li>
+<li><p><code>temperature_sweep</code>: repite
+<code>run_simulation</code> para una lista de temperaturas, con semillas
+derivadas de una semilla base.</p></li>
+</ul>
+</section>
+<section id="lmg.py-lmg-exacto-marco-teórico-partes-26">
+<h3 class="unnumbered"><code>lmg.py</code>: LMG exacto (Marco Teórico,
+Partes 2–6)</h3>
+<ul>
+<li><p><code>build_lmg_hamiltonian</code>: matriz <span class="math inline">\((N{+}1)\times(N{+}1)\)</span> de <span class="math inline">\(H_{LMG}\)</span> en la base de Dicke,
+implementando directamente las ecuaciones de la Parte 3 (diagonal y
+fuera de diagonal). No se separan manualmente los dos bloques de paridad
+–se diagonaliza la matriz completa con <code>numpy.linalg.eigh</code>–,
+ya que para <span class="math inline">\(N\le8\)</span> ambos enfoques
+cuestan lo mismo computacionalmente (skill: no optimizar antes de
+validar).</p></li>
+<li><p><code>select_physical_ground_state</code>: filtra, entre los
+<span class="math inline">\(N{+}1\)</span> autovectores, el de menor
+energía que vive enteramente en el bloque de paridad par (Parte 5), que
+es el único físicamente accesible desde <span class="math inline">\(\ket{J,-J}\)</span>.</p></li>
+<li><p><code>dicke_state_full</code>, <code>ground_state_full</code>:
+expanden el estado fundamental a las <span class="math inline">\(2^N\)</span> amplitudes completas (Parte 5),
+necesario para calcular entrelazamiento de cualquier bipartición sin
+implementar los términos cruzados combinatorios de <a href="#ref-Latorre2005">Latorre et al.</a>.</p></li>
+<li><p><code>entanglement_entropy</code>: entropía de von Neumann de un
+bloque de <span class="math inline">\(L\)</span> qubits vía
+descomposición de Schmidt (<em>reshape</em> + autovalores de la matriz
+densidad reducida).</p></li>
+<li><p><code>mean_field_energy_per_spin</code>: las dos ramas de <span class="math inline">\(\varepsilon_0(h)\)</span> de la Parte 4, para
+comparación directa.</p></li>
+<li><p><code>exact_time_evolved_state_full</code>: evolución temporal
+exacta de <span class="math inline">\(H_{LMG}\)</span> (sin Trotter),
+usada como referencia para medir la fidelidad del circuito
+real.</p></li>
+</ul>
+</section>
+<section id="quantum_circuit.py-y-annealing.py-circuitos-reales-qiskit">
+<h3 class="unnumbered"><code>quantum_circuit.py</code> y
+<code>annealing.py</code>: circuitos reales (Qiskit)</h3>
+<ul>
+<li><p><code>quantum_circuit.py</code>: construye <span class="math inline">\(U_{LMG}(T)\)</span> Trotterizado (capas <span class="math inline">\(\hat R_z\)</span> y <span class="math inline">\(R_{xx}\)</span>, Cap. 1) con
+<code>RZGate</code>/<code>RXXGate</code>, cuyas convenciones de signo se
+verificaron numéricamente antes de usarlas.</p></li>
+<li><p><code>annealing.py</code>: construye el circuito completo de
+<em>annealing</em> (capas <span class="math inline">\(\hat R_x\)</span>
+y <span class="math inline">\(R_{zz}\)</span>, Cap. 4), con <span class="math inline">\(R_{zz}\)</span> obtenida vía conjugación de
+Hadamard sobre <span class="math inline">\(R_{xx}\)</span> (ecuación
+<em>rzz-desde-rxx</em>), restringida a pares primeros-vecinos de una
+cadena periódica.</p></li>
+<li><p><code>suzuki_trotter_mc.py</code>: Monte Carlo clásico sobre el
+mapeo de Suzuki–Trotter (Cap. 4), red <span class="math inline">\(L\times P\)</span> anisótropa con <span class="math inline">\(K_\parallel\)</span>, <span class="math inline">\(K^\ast\)</span>, reutilizando el Metropolis de
+<code>ising_mc.py</code>.</p></li>
+</ul>
+<p>Todo el código anterior ya está implementado y sus resultados se
+reportan en las secciones siguientes. Lo que sigue pendiente es una
+comparación a presupuesto computacional equivalente (Cap. 5) y el
+análisis de correlación <span class="math inline">\(\Delta E\)</span>
+vs. <span class="math inline">\(S_f\)</span>.</p>
+</section>
+</section><section data-num="5.2" id="resultados-del-ansatz-lmg-entrelazamiento-y-fidelidad">
+<h2><span class="num">5.2</span>Resultados del ansatz LMG (entrelazamiento y fidelidad)</h2>
+<p>Todos los números de esta sección provienen de ejecutar
+<code>Claude/lmg.py</code> tal como está escrito; ninguno fue calculado
+a mano ni estimado. Parámetros: <span class="math inline">\(\lambda=1\)</span>, <span class="math inline">\(\gamma=0\)</span> (Parte 6), <span class="math inline">\(N\in\{4,6,8\}\)</span>.</p>
+<section id="primer-punto-de-control-e_0ntovarepsilon_0h-al-crecer-n">
+<h3 class="unnumbered">Primer punto de control: <span class="math inline">\(E_0/N\to\varepsilon_0(h)\)</span> al crecer <span class="math inline">\(N\)</span></h3>
+<div id="tab:lmg-validacion-energia">
+<div class="tabla"><table>
+<caption><strong>Tabla 5.1.</strong> <span class="math inline">\(|E_0/N-\varepsilon_0(h)|\)</span> (diferencia
+absoluta entre la energía exacta por espín y la de campo medio, Parte
+4), para cada <span class="math inline">\(N\)</span> y <span class="math inline">\(h\)</span>. La diferencia decrece de forma
+monótona con <span class="math inline">\(N\)</span> en las cuatro
+columnas, exactamente el comportamiento exigido en la Parte 5/6
+–consistente con <span class="math inline">\(E_0/N\to\varepsilon_0(h)\)</span> en el límite
+<span class="math inline">\(N\to\infty\)</span>, aunque <span class="math inline">\(N\le8\)</span> no permite verificar la tasa de
+convergencia, solo la tendencia.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><span class="math inline">\(N\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(h=0.50\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(h=1.00\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(h=1.50\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(h=2.00\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(4\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0384\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0777\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0718\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0692\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(6\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0205\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0546\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0491\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0469\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(8\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0126\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0424\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0374\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0355\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section id="entropía-de-entrelazamiento-la-meseta-y-la-ausencia-de-pico">
+<h3 class="unnumbered">Entropía de entrelazamiento: la meseta y la
+ausencia de pico</h3>
+<p>Se calculó <span class="math inline">\(S(L{=}N/2)\)</span> en un
+barrido fino de <span class="math inline">\(h\in[0.05,2.50]\)</span>
+(paso <span class="math inline">\(0.05\)</span>) para <span class="math inline">\(N=8\)</span>. El resultado –graficado
+esquemáticamente en la Figura de la Parte 5 del Marco Teórico, ya
+corregida con este mismo resultado– muestra:</p>
+<ul>
+<li><p>Una <strong>meseta</strong> en <span class="math inline">\(S\approx1.00\)</span> (en bits) para <span class="math inline">\(h\lesssim0.4\)</span>: el estado fundamental se
+comporta como un estado tipo “gato” de dos ramas, con entrelazamiento
+acotado cerca de <span class="math inline">\(\ln_2 2=1\)</span>, tal
+como anticipó la Parte 5.</p></li>
+<li><p>A partir de <span class="math inline">\(h\approx0.45\)</span>,
+<span class="math inline">\(S\)</span> <strong>decae de forma monótona y
+suave</strong>, sin ningún máximo local, incluyendo al cruzar <span class="math inline">\(h_c=\lambda=1\)</span> (donde <span class="math inline">\(S=0.2482\)</span>) y continuando su descenso hasta
+<span class="math inline">\(S=0.0335\)</span> en <span class="math inline">\(h=2.50\)</span>.</p></li>
+</ul>
+<p>Este resultado –que no muestra un pico en <span class="math inline">\(h_c\)</span>– llevó a corregir, en la Parte 5 del
+Marco Teórico, un esquema anterior que sí dibujaba uno: la predicción de
+<a href="#ref-Latorre2005">Latorre et al.</a> sobre una singularidad es
+una afirmación sobre el <strong>escalamiento con <span class="math inline">\(L\)</span></strong> a <span class="math inline">\(N\to\infty\)</span>, no sobre la forma de <span class="math inline">\(S(h)\)</span> a <span class="math inline">\(L=N/2\)</span> fijo y <span class="math inline">\(N=8\)</span>. La ausencia de un pico resoluble es,
+además, consistente con el argumento de tamaño finito ya usado dos veces
+en este trabajo (Ising clásico, Cap. 1 Parte 6): a <span class="math inline">\(N\)</span> pequeño, cualquier singularidad del
+límite termodinámico se suaviza.</p>
+</section>
+<section id="fidelidad-de-u_lmg-el-circuito-real-en-qiskit">
+<h3 class="unnumbered">Fidelidad de <span class="math inline">\(U_{LMG}\)</span>: el circuito real, en Qiskit</h3>
+<p><code>Claude/quantum_circuit.py</code> ya implementa el circuito
+Trotterizado de <span class="math inline">\(U_{LMG}(T)\)</span>
+caracterizado en el Cap. 1 (capas <span class="math inline">\(\hat
+R_z\)</span> y <span class="math inline">\(R_{xx}\)</span>, ecuaciones
+<em>trotter-step</em>, <em>rz-layer</em> y <em>ms-factorization</em>),
+usando las compuertas nativas <code>RZGate</code> y <code>RXXGate</code>
+de Qiskit. Se comparó, para <span class="math inline">\(\lambda=1\)</span>, <span class="math inline">\(\gamma=0\)</span>, <span class="math inline">\(h=1\)</span> (vecindad de <span class="math inline">\(h_c\)</span>, Parte 6) y <span class="math inline">\(T=1\)</span>, la fidelidad <span class="math inline">\(|\langle\psi_{\text{circuito}}|\psi_{\text{exacto}}\rangle|^2\)</span>
+entre el estado que entrega el circuito con <span class="math inline">\(n_{\text{pasos}}\)</span> finito y la evolución
+exacta <span class="math inline">\(e^{-iH_{LMG}T}\ket{J,-J}\)</span>
+(<code>lmg.exact_time_evolved_state_full</code>), para <span class="math inline">\(N=3,4,5\)</span>:</p>
+<div id="tab:fidelidad-ulmg">
+<div class="tabla"><table>
+<caption><strong>Tabla 5.2.</strong> Fidelidad del circuito Trotterizado
+de <span class="math inline">\(U_{LMG}\)</span> frente a la evolución
+exacta. Ya con <span class="math inline">\(n_{\text{pasos}}=2\)</span>
+se supera el umbral <span class="math inline">\(0.95\)</span> del
+Cap. 1; la fidelidad crece monótonamente hacia <span class="math inline">\(1\)</span> con <span class="math inline">\(n_{\text{pasos}}\)</span>, exactamente como exige
+el análisis de error de Trotter del Cap. 1.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><span class="math inline">\(n_{\text{pasos}}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(N=3\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(N=4\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(N=5\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9397\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9334\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9295\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9873\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9861\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9853\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(4\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9970\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9967\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9965\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(8\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9992\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9992\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9991\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(16\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9998\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9998\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9998\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="caja roja">
+<p class="caja-t">Un bug real, encontrado por esta misma verificación</p>
+<p>La primera versión de esta comparación dio fidelidades que
+<strong>empeoraban</strong> al aumentar <span class="math inline">\(n_{\text{pasos}}\)</span> (convergiendo a <span class="math inline">\(\approx0.84\)</span>, no a <span class="math inline">\(1\)</span>) –la señal inequívoca de un error de
+implementación, no de Trotter. La causa: <code>dicke_state_full</code>
+asociaba el número de “unos” de una cadena de bits a <span class="math inline">\(m\)</span> con el signo invertido respecto de la
+convención de Qiskit (<span class="math inline">\(Z\ket0=+\ket0\)</span>), lo que invertía
+efectivamente el signo del término de campo <span class="math inline">\(-hJ_z\)</span> en la evolución temporal. Este
+error <strong>no afectaba</strong> ni la energía del estado fundamental
+(el espectro de <span class="math inline">\(H_{LMG}\)</span> es
+simétrico bajo <span class="math inline">\(h\to-h\)</span>) ni la
+entropía de entrelazamiento (invariante ante una inversión global de
+bits, que es una operación local); por eso pasó todas las verificaciones
+anteriores de esta sección sin ser detectado, y solo se manifestó al
+comparar fases de evolución temporal contra un circuito real. Se
+corrigió en <code>lmg.dicke_coeffs_to_full</code> (y en la preparación
+del estado inicial de <code>quantum_circuit.py</code>, que ahora prepara
+<span class="math inline">\(\ket{1\cdots1}=\ket{J,-J}\)</span>
+explícitamente en vez de asumir <span class="math inline">\(\ket{0\cdots0}\)</span>), y se verificó
+independientemente contra una exponenciación directa de la matriz
+completa <span class="math inline">\(2^N\times2^N\)</span> antes de
+aceptar la Tabla <a href="#tab:fidelidad-ulmg">5.2</a>. Los resultados
+de energía y entropía de esta sección, calculados <em>antes</em> de la
+corrección, se re-ejecutaron después del arreglo y no cambiaron ni un
+dígito –consistente con el argumento anterior.</p>
+</div>
+</section>
+<section id="entropía-sección-por-sección-qué-capa-entrelaza-y-cuál-no">
+<h3 class="unnumbered">Entropía sección por sección: qué capa entrelaza
+y cuál no</h3>
+<p>Se ejecutó <code>quantum_circuit.lmg_entropy_trajectory</code>
+(Cap. 4) con <span class="math inline">\(\lambda=1\)</span>, <span class="math inline">\(\gamma=0\)</span>, <span class="math inline">\(h=1\)</span>, <span class="math inline">\(T=1\)</span> y <span class="math inline">\(n_{\text{steps}}=8\)</span> –la misma esquina de
+parámetros de la Tabla <a href="#tab:fidelidad-ulmg">5.2</a>, donde
+<span class="math inline">\(n_{\text{steps}}=8\)</span> ya da fidelidad
+<span class="math inline">\(&gt;0.999\)</span>–, para <span class="math inline">\(N=4\)</span> y <span class="math inline">\(N=6\)</span>, registrando <span class="math inline">\(S(L{=}N/2)\)</span> después de <em>cada</em> capa
+individual, no solo al final de cada paso de Trotter:</p>
+<div class="centro">
+<p><img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_entropy_trajectory.png"/></p>
+<p class="leyenda">
+<strong>Figura 5.1.</strong> Entropía de entrelazamiento <span class="math inline">\(S(L{=}N/2)\)</span> después de cada capa del
+circuito Trotterizado de <span class="math inline">\(U_{LMG}(T{=}1)\)</span> (<span class="math inline">\(\lambda=1\)</span>, <span class="math inline">\(\gamma=0\)</span>, <span class="math inline">\(h=1\)</span>, <span class="math inline">\(n_{\text{steps}}=8\)</span>), para <span class="math inline">\(N=4\)</span> y <span class="math inline">\(N=6\)</span>. Los cuadrados blancos (tras cada
+capa <span class="math inline">\(\hat R_z\)</span>) quedan exactamente
+sobre el punto anterior –<span class="math inline">\(S\)</span> no
+cambia–; los círculos llenos (tras cada capa <span class="math inline">\(R_{xx}\)</span>) son los únicos que suben. Las
+curvas de <span class="math inline">\(N=4\)</span> y <span class="math inline">\(N=6\)</span> casi coinciden en esta escala de
+tiempo corta (<span class="math inline">\(T=1\)</span>).
+</p>
+<p><span id="fig:lmg-entropy-trajectory"></span></p>
+</div>
+<p>Dos observaciones, ninguna asumida antes de correr el código:</p>
+<ul>
+<li><p><strong>La predicción de la sección anterior se cumple
+exactamente</strong>: en las <span class="math inline">\(16\)</span>
+transiciones registradas (2 por cada uno de los <span class="math inline">\(8\)</span> pasos, para cada <span class="math inline">\(N\)</span>), <span class="math inline">\(S\)</span> permanece bit a bit idéntica tras cada
+capa <span class="math inline">\(\hat R_z\)</span> (p. ej., <span class="math inline">\(S=0.1046\)</span> inmediatamente antes <em>y</em>
+después de la capa <span class="math inline">\(\hat R_z\)</span> del
+paso 5, <span class="math inline">\(N=4\)</span>) y solo cambia tras la
+capa <span class="math inline">\(R_{xx}\)</span> siguiente. Esto no es
+una coincidencia numérica: es la consecuencia directa, ya anticipada en
+el Cap. 4, de que <span class="math inline">\(\hat R_z\)</span> es local
+y <span class="math inline">\(R_{xx}\)</span> no lo es.</p></li>
+<li><p><span class="math inline">\(S\)</span> <strong>crece
+monótonamente</strong> a lo largo del circuito, de <span class="math inline">\(0\)</span> (estado producto inicial <span class="math inline">\(\ket{1\cdots1}\)</span>) a <span class="math inline">\(S\approx0{,}223\)</span> (<span class="math inline">\(N=4\)</span>) y <span class="math inline">\(S\approx0{,}214\)</span> (<span class="math inline">\(N=6\)</span>) tras los <span class="math inline">\(8\)</span> pasos –mucho menor que la meseta <span class="math inline">\(S\approx1\)</span> de la Parte 5 del Marco
+Teórico, porque esa meseta describe el <strong>estado
+fundamental</strong> de <span class="math inline">\(H_{LMG}\)</span>
+(una propiedad estática, obtenida por diagonalización), mientras que
+esta trayectoria describe el estado que resulta de
+<strong>evolucionar</strong> <span class="math inline">\(\ket{J,-J}\)</span> bajo <span class="math inline">\(U_{LMG}(T{=}1)\)</span> durante un tiempo corto
+–una cantidad dinámica y distinta, que no hay razón para esperar que
+coincida con la del estado fundamental–. El crecimiento tampoco muestra
+signos de saturación en este rango tan corto; la siguiente subsección
+extiende el barrido a tiempos mucho mayores para ver qué pasa
+después.</p></li>
+</ul>
+</section>
+<section id="y-si-se-deja-evolucionar-más-tiempo-la-entropía-no-se-satura-oscila">
+<h3 class="unnumbered">¿Y si se deja evolucionar más tiempo? La entropía
+no se satura: oscila</h3>
+<p>La pregunta anterior –¿cuánto entrelazamiento produciría un <span class="math inline">\(T\)</span> mayor?– tiene una respuesta concreta, y
+vale la pena calcularla con la evolución <strong>exacta</strong>
+(<code>lmg.exact_time_evolved_state_full</code>, sin Trotter, para
+aislar la física del resultado de cualquier error de discretización) en
+vez de extrapolar a ojo la Figura <a href="#fig:lmg-entropy-trajectory">5.1</a>. La Figura siguiente barre
+<span class="math inline">\(T\in[0,20]\)</span> –veinte veces el
+horizonte ya mostrado– para <span class="math inline">\(N=4\)</span> y
+<span class="math inline">\(N=6\)</span>, en <span class="math inline">\(h=h_c=1\)</span>, y agrega como referencia la
+entropía <em>exacta del estado fundamental</em> al mismo <span class="math inline">\(h\)</span> (<code>lmg.ground_state_full</code>),
+calculada independientemente por diagonalización:</p>
+<div class="centro">
+<p><img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_entropy_vs_time.png"/></p>
+<p class="leyenda">
+<strong>Figura 5.2.</strong> Entropía de entrelazamiento <span class="math inline">\(S(L{=}N/2)\)</span> bajo evolución unitaria exacta
+<span class="math inline">\(e^{-iH_{LMG}T}\ket{J,-J}\)</span>, para
+<span class="math inline">\(T\in[0,20]\)</span> (veinte veces el
+horizonte de la Figura <a href="#fig:lmg-entropy-trajectory">5.1</a>), a
+<span class="math inline">\(\lambda=1\)</span>, <span class="math inline">\(\gamma=0\)</span>, <span class="math inline">\(h=h_c=1\)</span>. Las líneas discontinuas marcan
+la entropía del estado fundamental exacto al mismo <span class="math inline">\(h\)</span>, calculada por diagonalización
+independiente. Lejos de crecer sin límite o de saturarse en la línea
+discontinua, <span class="math inline">\(S(T)\)</span> <strong>oscila
+indefinidamente</strong> entre <span class="math inline">\(0\)</span> y
+un máximo bien definido, sin asentarse en ningún valor fijo.
+</p>
+<p><span id="fig:lmg-entropy-vs-time"></span></p>
+</div>
+<p>La respuesta, con datos en mano, es que <span class="math inline">\(S(T)\)</span> <strong>no se satura</strong>:
+oscila de forma prácticamente periódica entre <span class="math inline">\(0\)</span> y un máximo de <span class="math inline">\(S\approx0{,}24\)</span> (<span class="math inline">\(N=4\)</span>) o <span class="math inline">\(S\approx0{,}22\)</span> (<span class="math inline">\(N=6\)</span>), promediando <span class="math inline">\(\bar S\approx0{,}13\)</span> y <span class="math inline">\(\bar S\approx0{,}12\)</span> respectivamente para
+<span class="math inline">\(T&gt;5\)</span> (con una desviación típica
+<span class="math inline">\(\approx0{,}07\)</span>–<span class="math inline">\(0{,}08\)</span>: la oscilación, no un valor fijo,
+<em>es</em> el comportamiento a tiempos largos). El máximo alcanzado se
+acerca a la entropía del estado fundamental (<span class="math inline">\(0{,}172\)</span> para <span class="math inline">\(N=4\)</span>, <span class="math inline">\(0{,}215\)</span> para <span class="math inline">\(N=6\)</span>) –y ocasionalmente la supera por un
+instante– pero el sistema nunca <strong>permanece</strong> ahí: un
+instante después, <span class="math inline">\(S\)</span> ya está cayendo
+de vuelta hacia cero.</p>
+<p>Este resultado no es un defecto del código ni una casualidad de estos
+parámetros: es una consecuencia <strong>necesaria</strong> de que <span class="math inline">\(H_{LMG}\)</span> es un Hamiltoniano fijo (no
+depende del tiempo) actuando sobre un sistema cerrado de dimensión
+finita (<span class="math inline">\(N+1\)</span> niveles en el sector de
+Dicke, Parte 3). La evolución exacta es una suma finita de
+exponenciales, <span class="math inline">\(\ket{\psi(T)}=\sum_k c_k
+e^{-iE_kT}\ket{E_k}\)</span>, y <em>cualquier</em> observable construido
+a partir de <span class="math inline">\(\ket{\psi(T)}\)</span> –incluida
+<span class="math inline">\(S\)</span>– es, por lo tanto, una suma
+finita de términos oscilatorios en <span class="math inline">\(T\)</span>: nunca puede converger a un límite fijo
+cuando <span class="math inline">\(T\to\infty\)</span>, solo recorrer
+(y, en un sistema suficientemente pequeño como este, casi repetir) una
+trayectoria acotada para siempre. Dicho de otro modo: <strong>ningún
+tiempo de evolución, por largo que sea, prepara el estado fundamental
+partiendo de <span class="math inline">\(\ket{J,-J}\)</span> bajo un
+<span class="math inline">\(H_{LMG}\)</span> constante</strong>. Esta no
+es una limitación de esta tesis en particular: es la razón física
+exacta, ya anunciada sin esta evidencia numérica en la Sección
+<em>Quantum annealing y métodos clásicos de Monte Carlo</em> de este
+capítulo, por la que el protocolo de <em>quantum annealing</em> del
+Cap. 4 no evoluciona bajo un Hamiltoniano fijo, sino bajo uno que
+<strong>cambia lentamente en el tiempo</strong>, <span class="math inline">\(H(t)=(1-s(t))H_0+s(t)H_{\text{Ising}}\)</span>: es
+precisamente esa dependencia temporal –ausente aquí, por diseño, porque
+esta sección solo caracteriza <span class="math inline">\(U_{LMG}\)</span>, no el protocolo de
+<em>annealing</em> completo– la que permite, vía el teorema adiabático,
+terminar en el estado fundamental deseado en lugar de oscilar
+indefinidamente alrededor de él.</p>
+</section>
+</section><section data-num="5.3" id="resultados-del-protocolo-de-quantum-annealing">
+<h2><span class="num">5.3</span>Resultados del protocolo de <em>quantum annealing</em></h2>
+<p><code>Claude/annealing.py</code> implementa el circuito completo de
+Trotterización de la ecuación <em>annealing-hamiltonian</em> (Cap. 4):
+capas <span class="math inline">\(\hat R_x\)</span> para el campo
+transverso <span class="math inline">\(\Gamma\)</span> y <span class="math inline">\(R_{zz}\)</span> (construida vía <span class="math inline">\((H\otimes H)R_{xx}(H\otimes H)\)</span>, ecuación
+<em>rzz-desde-rxx</em>, verificada numéricamente contra
+<code>RZZGate</code> antes de usarla) para el acoplamiento Ising,
+restringida a pares primeros-vecinos de una cadena periódica –la
+limitación de acoplamiento nativo todos-contra-todos señalada en el
+Cap. 4 se resuelve aquí, para la simulación, restringiendo
+explícitamente en software los pares a los que se aplica <span class="math inline">\(R_{zz}\)</span>; cómo resolver esto en hardware
+real queda como trabajo futuro (Cap. 6).</p>
+<p><span class="math inline">\(P_s\)</span> y <span class="math inline">\(E_{QA}\)</span> se calculan aquí a partir de las
+amplitudes <em>exactas</em> del vector de estado final (no de
+<em>shots</em> simulados): esto equivale al límite de un número infinito
+de mediciones, la vía de “amplitudes exactas” ya distinguida en la
+sección de Métricas del Cap. 4, y es exacto sin aproximación adicional
+para <span class="math inline">\(N\le8\)</span>.</p>
+<section id="p_s-y-varepsilon_textrel-en-función-del-tiempo-total-de-annealing">
+<h3 class="unnumbered"><span class="math inline">\(P_s\)</span> y <span class="math inline">\(\varepsilon_{\text{rel}}\)</span> en función del
+tiempo total de <em>annealing</em></h3>
+<p>Parámetros: <span class="math inline">\(N=6\)</span>, <span class="math inline">\(J=1\)</span>, <span class="math inline">\(\Gamma=1\)</span>, <em>schedule</em> lineal <span class="math inline">\(s(t)=t/\tau\)</span>, <span class="math inline">\(40\)</span> pasos de Trotter, cadena periódica
+(<span class="math inline">\(6\)</span> bonos). Energía exacta del
+estado fundamental clásico: <span class="math inline">\(E_{\text{exacto}}=-JN=-6\)</span>. Probabilidad de
+acertar al azar: <span class="math inline">\(P_s^{\text{azar}}=2/2^6=0.03125\)</span>.</p>
+<div id="tab:annealing-resultados">
+<div class="tabla"><table>
+<caption><strong>Tabla 5.3.</strong> Barrido del tiempo total de
+<em>annealing</em> <span class="math inline">\(\tau\)</span> (a <span class="math inline">\(N\)</span>, <span class="math inline">\(\Gamma\)</span>, número de pasos fijos). <span class="math inline">\(P_s\)</span> crece monótonamente hacia <span class="math inline">\(1\)</span> y <span class="math inline">\(\varepsilon_{\text{rel}}\)</span> decrece
+monótonamente hacia <span class="math inline">\(0\)</span> al aumentar
+<span class="math inline">\(\tau\)</span> –exactamente lo que exige el
+teorema adiabático del Cap. 4: un <em>annealing</em> más lento se
+mantiene más cerca del estado fundamental instantáneo en cada
+paso.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><span class="math inline">\(\tau\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(P_s\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(P_s/P_s^{\text{azar}}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(E_{QA}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\varepsilon_{\text{rel}}\)</span> (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.1029\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(3.29\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-1.4662\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(75.56\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.3059\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(9.79\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-3.1687\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(47.19\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(4\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.5996\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(19.19\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-4.3966\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(26.72\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(8\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.8084\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(25.87\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-5.2335\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(12.77\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(16\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9634\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(30.83\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-5.8537\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(2.44\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(32\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9962\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(31.88\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-5.9848\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.25\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Dos observaciones directas de la Tabla <a href="#tab:annealing-resultados">5.3</a>, ninguna asumida de
+antemano:</p>
+<ul>
+<li><p>Incluso el <em>annealing</em> más rápido (<span class="math inline">\(\tau=1\)</span>) ya supera claramente el azar
+(<span class="math inline">\(P_s/P_s^{\text{azar}}=3.29\)</span>), pero
+está lejos de <span class="math inline">\(\varepsilon_{\text{rel}}&lt;5\%\)</span> (Cap. 1):
+a esta velocidad el protocolo no es adiabático.</p></li>
+<li><p>Con <span class="math inline">\(\tau=32\)</span>, <span class="math inline">\(\varepsilon_{\text{rel}}=0.25\%\)</span> ya cumple
+holgadamente el umbral del <span class="math inline">\(5\%\)</span>
+fijado en el Cap. 1 para la validación general del protocolo.</p></li>
+</ul>
+<div class="caja roja">
+<p class="caja-t">Qué falta todavía</p>
+<p>Esta sección valida el protocolo de <em>annealing</em> en sí mismo,
+comparando contra el estado fundamental <em>clásico</em> exacto del
+Ising (<span class="math inline">\(E_{\text{exacto}}=-JN\)</span>,
+trivial de calcular sin Jordan–Wigner porque en <span class="math inline">\(s=1\)</span> el campo transverso está
+completamente apagado). La comparación restante –contra la solución de
+Jordan–Wigner del Ising cuántico a <span class="math inline">\(\Gamma\)</span> intermedio, y contra el Monte
+Carlo clásico del Cap. 4 (mapeo de Suzuki–Trotter, <span class="math inline">\(\Delta E\)</span>, correlación con <span class="math inline">\(S_f\)</span>)– queda para la sección siguiente y
+para una iteración posterior de este capítulo.</p>
+</div>
+</section>
+</section><section data-num="5.4" id="resultados-de-la-simulación-clásica-de-monte-carlo">
+<h2><span class="num">5.4</span>Resultados de la simulación clásica de Monte Carlo</h2>
+<p>Todos los números de esta sección provienen de ejecutar
+<code>Claude/main.py</code> tal como está escrito hoy; ninguno fue
+calculado a mano ni estimado.</p>
+<section id="validación-en-los-límites-teóricos">
+<h3 class="unnumbered">Validación en los límites teóricos</h3>
+<p>Con <span class="math inline">\(L=8\)</span>, <span class="math inline">\(J=1\)</span>, semilla <span class="math inline">\(12345\)</span>, <span class="math inline">\(2000\)</span> sweeps de termalización y <span class="math inline">\(2000\)</span> de medición (Cap. 1, § Marco
+Teórico, límites del Ising ferromagnético con <span class="math inline">\(h=0\)</span>):</p>
+<div class="centro">
+<div class="tabla"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><strong>Límite</strong></th>
+<th style="text-align: center;"><strong><span class="math inline">\(T\)</span></strong></th>
+<th style="text-align: center;"><strong><span class="math inline">\(E/N\)</span> medido</strong></th>
+<th style="text-align: center;"><strong><span class="math inline">\(E/N\)</span> esperado</strong></th>
+<th style="text-align: center;"><strong><em>acceptance</em></strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(T\to0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.15\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-2.0000\pm0.0000\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.000\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(T\to\infty\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(50.0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-0.0432\pm0.0040\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.970\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>El caso <span class="math inline">\(T\to0\)</span> coincide
+exactamente con el valor teórico, con <span class="math inline">\(|M|/N=1.0000\)</span>: el sistema queda
+completamente congelado en una de las dos configuraciones totalmente
+alineadas, y ninguna propuesta de cambio se acepta
+(<em>acceptance</em><span class="math inline">\(=0\)</span>),
+consistente con la descripción física de la fase ordenada de la sección
+anterior. El caso <span class="math inline">\(T\to\infty\)</span> se
+acerca a <span class="math inline">\(0\)</span> pero no exactamente
+–<span class="math inline">\(T=50\)</span> es una temperatura alta, no
+infinita– y <span class="math inline">\(|M|/N=0.1040\)</span> es el
+residuo de tamaño finito (<span class="math inline">\(\sim1/\sqrt
+N\)</span>) ya anticipado en la discusión de la fase desordenada.</p>
+</section>
+<section id="barrido-de-temperatura-localizando-la-transición">
+<h3 class="unnumbered">Barrido de temperatura: localizando la
+transición</h3>
+<p>Con las mismas <span class="math inline">\(J=1\)</span>, <span class="math inline">\(h=0\)</span>, ahora con <span class="math inline">\(1000\)</span> sweeps de termalización y <span class="math inline">\(1000\)</span> de medición por temperatura (menos
+que en la validación anterior, para cubrir <span class="math inline">\(21\)</span> temperaturas en un tiempo razonable),
+semilla base <span class="math inline">\(2024\)</span>, se barrió <span class="math inline">\(T\in[1.5,3.5]\)</span> en pasos de <span class="math inline">\(0.1\)</span>, para <span class="math inline">\(L=8\)</span> y <span class="math inline">\(L=16\)</span>. La Tabla <a href="#tab:barrido-temperatura">5.4</a> resume los valores más
+relevantes (tabla completa reproducible con el mismo comando y
+semilla).</p>
+<div id="tab:barrido-temperatura">
+<div class="tabla"><table>
+<caption><strong>Tabla 5.4.</strong> Subconjunto del barrido de
+temperatura (tabla completa: <span class="math inline">\(21\)</span>
+valores de <span class="math inline">\(T\)</span> entre <span class="math inline">\(1.5\)</span> y <span class="math inline">\(3.5\)</span> en pasos de <span class="math inline">\(0.1\)</span>, generada por
+<code>run_temperature_sweep_demo()</code> en
+<code>Claude/main.py</code>). En negrita, la temperatura donde <span class="math inline">\(C_v/N\)</span> alcanza su máximo para cada <span class="math inline">\(L\)</span>.</caption>
+<thead>
+<tr class="header">
+<th colspan="4" style="text-align: center;"><span class="math inline">\(L=8\)</span></th>
+<th colspan="4" style="text-align: center;"><span class="math inline">\(L=16\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(T\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(|M|/N\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(C_v/N\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\chi/N\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(T\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(|M|/N\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(C_v/N\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(\chi/N\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1.50</td>
+<td style="text-align: center;">0.988</td>
+<td style="text-align: center;">0.204</td>
+<td style="text-align: center;">0.025</td>
+<td style="text-align: center;">1.50</td>
+<td style="text-align: center;">0.987</td>
+<td style="text-align: center;">0.202</td>
+<td style="text-align: center;">0.033</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2.00</td>
+<td style="text-align: center;">0.921</td>
+<td style="text-align: center;">0.574</td>
+<td style="text-align: center;">0.201</td>
+<td style="text-align: center;">2.00</td>
+<td style="text-align: center;">0.903</td>
+<td style="text-align: center;">0.881</td>
+<td style="text-align: center;">0.795</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2.20</td>
+<td style="text-align: center;">0.855</td>
+<td style="text-align: center;">0.848</td>
+<td style="text-align: center;">15.644</td>
+<td style="text-align: center;">2.20</td>
+<td style="text-align: center;">0.804</td>
+<td style="text-align: center;">0.978</td>
+<td style="text-align: center;">0.991</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2.30</td>
+<td style="text-align: center;">0.794</td>
+<td style="text-align: center;">0.878</td>
+<td style="text-align: center;">0.795</td>
+<td style="text-align: center;">2.30</td>
+<td style="text-align: center;">0.662</td>
+<td style="text-align: center;">1.279</td>
+<td style="text-align: center;">3.184</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2.40</td>
+<td style="text-align: center;">0.728</td>
+<td style="text-align: center;"><strong>1.143</strong></td>
+<td style="text-align: center;">2.804</td>
+<td style="text-align: center;">2.40</td>
+<td style="text-align: center;">0.412</td>
+<td style="text-align: center;"><strong>1.253</strong></td>
+<td style="text-align: center;">23.468</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2.50</td>
+<td style="text-align: center;">0.604</td>
+<td style="text-align: center;">1.092</td>
+<td style="text-align: center;">10.918</td>
+<td style="text-align: center;">2.50</td>
+<td style="text-align: center;">0.440</td>
+<td style="text-align: center;">0.981</td>
+<td style="text-align: center;">23.905</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">3.00</td>
+<td style="text-align: center;">0.383</td>
+<td style="text-align: center;">0.600</td>
+<td style="text-align: center;">4.339</td>
+<td style="text-align: center;">3.00</td>
+<td style="text-align: center;">0.157</td>
+<td style="text-align: center;">0.413</td>
+<td style="text-align: center;">3.168</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3.50</td>
+<td style="text-align: center;">0.266</td>
+<td style="text-align: center;">0.302</td>
+<td style="text-align: center;">1.965</td>
+<td style="text-align: center;">3.50</td>
+<td style="text-align: center;">0.122</td>
+<td style="text-align: center;">0.221</td>
+<td style="text-align: center;">1.652</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Tres observaciones, todas ellas anticipadas por la sección teórica de
+este capítulo y no contradichas por ningún dato:</p>
+<ol>
+<li><p><strong>El parámetro de orden decae de forma continua</strong>,
+sin ningún salto: <span class="math inline">\(|M|/N\)</span> pasa
+suavemente de <span class="math inline">\(\approx0.99\)</span> (<span class="math inline">\(T=1.5\)</span>) a <span class="math inline">\(\approx0.12\)</span>–<span class="math inline">\(0.27\)</span> (<span class="math inline">\(T=3.5\)</span>), consistente con una transición de
+<strong>segundo orden</strong> (Ehrenfest, sección anterior), no de
+primer orden.</p></li>
+<li><p><strong><span class="math inline">\(C_v/N\)</span> y <span class="math inline">\(\chi/N\)</span> desarrollan un pico</strong> en la
+vecindad de <span class="math inline">\(T\approx2.2\)</span>–<span class="math inline">\(2.5\)</span>, la firma numérica de la divergencia
+esperada en el límite <span class="math inline">\(L\to\infty\)</span>.
+El pico de <span class="math inline">\(C_v/N\)</span> para <span class="math inline">\(L=8\)</span> está en <span class="math inline">\(T=2.40\)</span>; para <span class="math inline">\(L=16\)</span>, en <span class="math inline">\(T=2.30\)</span> –acercándose a la temperatura
+crítica exacta de Onsager, <span class="math inline">\(T_c\approx2.269\,J\)</span> (ecuación de la
+sección teórica), tal como predice el argumento de tamaño finito ya
+discutido: el “cruce suave” de un sistema finito se acerca a la
+verdadera transición al crecer <span class="math inline">\(N\)</span>.</p></li>
+<li><p><strong><span class="math inline">\(\chi/N\)</span> es ruidosa
+cerca de <span class="math inline">\(T_c\)</span></strong> (p. ej. el
+valor <span class="math inline">\(15.644\)</span> en <span class="math inline">\(T=2.20\)</span> para <span class="math inline">\(L=8\)</span>, o <span class="math inline">\(23.468\)</span> en <span class="math inline">\(T=2.40\)</span> para <span class="math inline">\(L=16\)</span>, con saltos grandes entre
+temperaturas vecinas). Esto es exactamente la <strong>ralentización
+crítica</strong> anticipada en el propio código (<em>docstring</em> de
+<code>temperature_sweep</code>): cerca de <span class="math inline">\(T_c\)</span> el tiempo de autocorrelación del
+Metropolis de un solo espín crece, y <span class="math inline">\(1000\)</span> sweeps de medición no son
+suficientes para promediar con precisión. Esto no invalida la
+identificación cualitativa del pico, pero sí limita la precisión
+cuantitativa de <span class="math inline">\(\chi/N\)</span> exactamente
+en <span class="math inline">\(T_c\)</span> –una limitación reconocida,
+no oculta.</p></li>
+</ol>
+<div class="caja roja">
+<p class="caja-t">Qué falta para una comparación cuantitativa rigurosa</p>
+<p>Los resultados de esta sección identifican correctamente
+<em>dónde</em> está la transición y de <em>qué tipo</em> es, pero
+todavía no permiten una comparación cuantitativa fina con <span class="math inline">\(T_c=2.269\,J\)</span>: para eso, la skill
+<code>ising-montecarlo</code> ya anticipa las herramientas correctas
+para una siguiente iteración –el algoritmo de <em>cluster</em> de Wolff
+(que no sufre ralentización crítica), un análisis de tamaño finito con
+más valores de <span class="math inline">\(L\)</span>, y un cálculo de
+error estadístico que sí corrija por autocorrelación–, ninguna de las
+cuales se implementa todavía porque la skill exige validar primero la
+versión básica (esta sección) antes de optimizar u refinar.</p>
+</div>
+</section>
+</section><section data-num="5.5" id="comparación-cuántico-clásica-y-validación">
+<h2><span class="num">5.5</span>Comparación cuántico-clásica y validación</h2>
+<p><code>Claude/suzuki_trotter_mc.py</code> implementa el Monte Carlo
+clásico sobre el mapeo de Suzuki–Trotter derivado en el Cap. 4
+(ecuaciones <em>kstar</em> e <em>ising-clasico-2d</em>): una red clásica
+<span class="math inline">\(L\times P\)</span> con acoplamiento <span class="math inline">\(K_\parallel=\Delta\tau J\)</span> en la dirección
+espacial y <span class="math inline">\(K^\ast=-\frac12\ln[\tanh(\Delta\tau\Gamma)]\)</span>
+en la dirección de Trotter, muestreada con el mismo Metropolis de
+<code>ising_mc.py</code> generalizado a dos constantes de acoplamiento.
+El observable reportado –energía de enlace clásica promedio por
+rebanada– es exactamente el mismo tipo de cantidad que
+<code>annealing.energy_expectation</code> calcula del lado cuántico
+(Cap. 4, sección de Métricas), lo que hace la comparación directa.</p>
+<section id="primer-cálculo-de-delta-e">
+<h3 class="unnumbered">Primer cálculo de <span class="math inline">\(\Delta E\)</span></h3>
+<p>Parámetros: <span class="math inline">\(L=6\)</span> (mismo <span class="math inline">\(N\)</span> que el <em>annealing</em>), <span class="math inline">\(J=1\)</span>, <span class="math inline">\(\Gamma=1\)</span>, <span class="math inline">\(\beta=10\)</span>, <span class="math inline">\(P=20\)</span> (<span class="math inline">\(\Delta\tau=0.5\)</span>), <span class="math inline">\(2000\)</span> sweeps de termalización y <span class="math inline">\(2000\)</span> de medición, semilla <span class="math inline">\(777\)</span>. Comparado contra <span class="math inline">\(E_{QA}\)</span> del <em>annealing</em> más lento
+ya calculado (<span class="math inline">\(\tau=32\)</span>, Cap. 5
+anterior):</p>
+<div class="centro">
+<div class="tabla"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(K_\parallel\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(0.5000\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(K^\ast\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.3860\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><em>Acceptance rate</em></td>
+<td style="text-align: center;"><span class="math inline">\(0.195\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\langle
+E\rangle_{MC}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-4.3904\pm0.0142\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(E_{QA}\)</span> (<span class="math inline">\(\tau=32\)</span>)</td>
+<td style="text-align: center;"><span class="math inline">\(-5.9848\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\Delta E =
+E_{QA}-\langle E\rangle_{MC}\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-1.5944\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Clasificación</strong></td>
+<td style="text-align: center;"><strong>Superior</strong> (<span class="math inline">\(|\Delta E|\gg2\sigma_{MC}=0.028\)</span>)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="caja roja">
+<p class="caja-t">Por qué este resultado, solo, no basta</p>
+<p>Que <span class="math inline">\(\Delta E\)</span> clasifique como
+“Superior” aquí no debe leerse todavía como evidencia de ventaja
+cuántica: depende directamente de <span class="math inline">\(\beta\)</span>, la temperatura efectiva que se le
+pide al Monte Carlo clásico explorar. Un <span class="math inline">\(\beta\)</span> mayor (más frío) acercaría <span class="math inline">\(\langle E\rangle_{MC}\)</span> al estado
+fundamental exacto (<span class="math inline">\(-6\)</span>) tanto como
+quisiéramos. Una comparación justa requiere, además, un criterio
+explícito de <strong>presupuesto computacional equivalente</strong>
+entre ambos métodos –que se define y aplica a continuación–, no solo
+elegir un <span class="math inline">\(\beta\)</span> conveniente.</p>
+</div>
+</section>
+<section id="definiendo-un-presupuesto-computacional-equivalente">
+<h3 class="unnumbered">Definiendo un presupuesto computacional
+equivalente</h3>
+<p>Comparar “cuántico” contra “clásico” en igualdad de condiciones es,
+en general, un problema abierto y activamente debatido en la literatura
+de computación cuántica: no existe una única noción de “la misma
+cantidad de trabajo” entre un modelo de cómputo coherente y uno
+estocástico. Este trabajo no pretende resolver esa discusión; fija, en
+cambio, un criterio <strong>explícito y verificable</strong>, para que
+cualquier lector pueda juzgar si es razonable.</p>
+<p><strong>Criterio elegido:</strong> igualar el número de “pasos
+elementales” –un paso de Trotter en el circuito cuántico (ecuación
+<em>trotter-annealing</em>) equivale a un <em>sweep</em> de Metropolis
+en la red clásica <span class="math inline">\(L\times P\)</span>– y,
+dentro de esa igualdad, no darle a ninguno de los dos métodos una fase
+de calentamiento que el otro no tenga: el Monte Carlo clásico arranca de
+una configuración aleatoria (sin termalización aparte) y se mide su
+energía <em>final</em> tras exactamente <span class="math inline">\(n_{\text{pasos}}\)</span> sweeps, tal como el
+circuito cuántico entrega su estado final tras exactamente <span class="math inline">\(n_{\text{pasos}}\)</span> pasos de Trotter. Debe
+señalarse una asimetría que <em>no</em> se oculta: cada paso cuántico
+aplica <span class="math inline">\(L\)</span> compuertas <span class="math inline">\(R_{zz}\)</span>, mientras que cada <em>sweep</em>
+clásico intenta <span class="math inline">\(L\times P\)</span>
+actualizaciones de espín –el Monte Carlo sigue recibiendo <span class="math inline">\(P\)</span> veces más operaciones elementales por
+paso, incluso bajo este criterio “igualado”. Como una sola corrida
+clásica de <span class="math inline">\(n_{\text{pasos}}\)</span> sweeps
+es ruidosa (depende de la configuración inicial aleatoria), se promedia
+sobre <span class="math inline">\(200\)</span> corridas
+independientes.</p>
+<div id="tab:presupuesto-igualado">
+<div class="tabla"><table>
+<caption><strong>Tabla 5.5.</strong> Comparación a presupuesto igualado
+(<span class="math inline">\(n_{\text{pasos}}\)</span> compartido),
+<span class="math inline">\(L=6\)</span>, <span class="math inline">\(J=1\)</span>, <span class="math inline">\(\Gamma=1\)</span>, <span class="math inline">\(\beta=10\)</span>, <span class="math inline">\(P=20\)</span>, <span class="math inline">\(\tau=32\)</span> fijo del lado cuántico, <span class="math inline">\(200\)</span> repeticiones del lado clásico. “Ops.”
+cuenta operaciones elementales (compuertas <span class="math inline">\(R_{zz}\)</span> vs. intentos de <em>flip</em>), no
+pasos.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><span class="math inline">\(n_{\text{pasos}}\)</span></th>
+<th style="text-align: center;">Ops. cuánticas</th>
+<th style="text-align: center;">Ops. clásicas</th>
+<th style="text-align: center;"><span class="math inline">\(E_{QA}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\langle
+E\rangle_{MC}\)</span></th>
+<th style="text-align: center;">Clasificación</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(10\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(60\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1200\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-0.2427\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-4.0130\pm0.0443\)</span></td>
+<td style="text-align: center;"><strong>Inferior</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(20\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(120\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(2400\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-5.6363\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-4.2300\pm0.0448\)</span></td>
+<td style="text-align: center;"><strong>Superior</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(40\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(240\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(4800\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-5.9848\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-4.3520\pm0.0441\)</span></td>
+<td style="text-align: center;"><strong>Superior</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(80\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(480\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(9600\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-5.9953\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-4.3940\pm0.0445\)</span></td>
+<td style="text-align: center;"><strong>Superior</strong></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Este resultado es más rico –y más honesto– que un único número:
+aparece un <strong>umbral real</strong>. Con <span class="math inline">\(n_{\text{pasos}}=10\)</span>, el paso de Trotter
+es demasiado grueso (<span class="math inline">\(\delta
+t=\tau/10=3.2\)</span>, Cap. 4): el error de Trotter domina, <span class="math inline">\(E_{QA}\)</span> queda lejos del fundamental, y el
+circuito cuántico es <em>peor</em> que el clásico bajo este criterio,
+incluso con <span class="math inline">\(20\)</span> veces menos
+operaciones que él. A partir de <span class="math inline">\(n_{\text{pasos}}=20\)</span>, <span class="math inline">\(\delta t\)</span> ya es suficientemente fino,
+<span class="math inline">\(E_{QA}\)</span> mejora abruptamente, y el
+circuito se vuelve consistentemente superior al Monte Carlo clásico
+–que, a <span class="math inline">\(\beta\)</span> fijo y sin
+<em>schedule</em> de enfriamiento propio, no mejora mucho más allá de
+<span class="math inline">\(n_{\text{pasos}}=20\)</span> (queda atrapado
+cerca de su propio equilibrio térmico a esa temperatura, con o sin más
+sweeps).</p>
+<div class="caja roja">
+<p class="caja-t">Interpretación honesta</p>
+<p>Este resultado no establece una “ventaja cuántica” general: el Monte
+Carlo clásico usado aquí no tiene su propio <em>schedule</em> de
+enfriamiento (es una muestra de equilibrio a <span class="math inline">\(\beta\)</span> fija, no un <em>simulated
+annealing</em> clásico genuino), que sería el competidor algorítmico más
+justo y queda como trabajo futuro (Cap. 6). Lo que sí muestra, con
+código real y un criterio de comparación declarado explícitamente, es
+que (i) el circuito cuántico <strong>requiere un número mínimo de pasos
+de Trotter</strong> para siquiera ser competitivo –no basta con “algunos
+pasos cuánticos”–, y (ii) superado ese umbral, iguala o supera al Monte
+Carlo clásico bajo el criterio de presupuesto aquí definido, a pesar de
+la asimetría de operaciones elementales que sigue favoreciendo al método
+clásico.</p>
+</div>
+</section>
+<section id="trayectoria-de-la-entropía-durante-el-protocolo">
+<h3 class="unnumbered">Trayectoria de la entropía durante el
+protocolo</h3>
+<p>Antes de calcular <span class="math inline">\(S_f\)</span> (la
+entropía <em>final</em>), conviene ver cómo evoluciona <span class="math inline">\(S\)</span> <strong>durante</strong> todo el
+protocolo, no solo su valor al final.
+<code>annealing.entropy_trajectory</code> extrae el estado intermedio
+del circuito después de cada uno de los <span class="math inline">\(n_{\text{pasos}}\)</span> pasos de Trotter y
+calcula <span class="math inline">\(S(L{=}N/2)\)</span> en cada uno
+(misma fórmula de la Parte 5, <code>lmg.entanglement_entropy</code>, que
+no depende de la base de Dicke).</p>
+<p>Antes de correr nada, hay una predicción concreta que se puede hacer:
+el Hamiltoniano instantáneo <span class="math inline">\(H(t)=-(1-s)\Gamma\sum\sigma_i^x-sJ\sum\sigma_i^z\sigma_j^z\)</span>
+es, para cada <span class="math inline">\(t\)</span>, un Ising de campo
+transverso con acoplamiento efectivo <span class="math inline">\(J_{\text{ef}}=sJ\)</span> y campo efectivo <span class="math inline">\(\Gamma_{\text{ef}}=(1-s)\Gamma\)</span>. Un Ising
+de campo transverso tiene su punto crítico cuántico en <span class="math inline">\(\Gamma_{\text{ef}}=J_{\text{ef}}\)</span>, es
+decir en <span class="math display">\[s^\ast =
+\frac{\Gamma}{\Gamma+J},\]</span> que con <span class="math inline">\(\Gamma=J=1\)</span> da <span class="math inline">\(s^\ast=0.5\)</span>: el protocolo cruza el punto
+crítico exactamente a la mitad. Por la física ya discutida en el Marco
+Teórico (la longitud de correlación diverge en un punto crítico), se
+espera que <span class="math inline">\(S(t)\)</span> crezca marcadamente
+cerca de <span class="math inline">\(s=0.5\)</span>.</p>
+<div id="tab:entropy-trajectory">
+<div class="tabla"><table>
+<caption><strong>Tabla 5.6.</strong> Subconjunto de la trayectoria <span class="math inline">\(S(k)\)</span> para <span class="math inline">\(N=6\)</span>, <span class="math inline">\(J=\Gamma=1\)</span>, <span class="math inline">\(\tau=32\)</span>, <span class="math inline">\(n_{\text{pasos}}=40\)</span>, <span class="math inline">\(L=3\)</span> (tabla completa de <span class="math inline">\(41\)</span> puntos generada por
+<code>annealing.validate_entropy_trajectory</code>). <span class="math inline">\(S\)</span> es esencialmente <span class="math inline">\(0\)</span> para <span class="math inline">\(s&lt;0.3\)</span>, crece de forma pronunciada
+justo alrededor de <span class="math inline">\(s^\ast=0.5\)</span>
+(predicho arriba), y luego se <strong>estabiliza</strong> en una meseta
+cerca de <span class="math inline">\(S\approx1.02\)</span> para todo
+<span class="math inline">\(s\gtrsim0.6\)</span> –no baja de vuelta a
+<span class="math inline">\(0\)</span>.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><span class="math inline">\(s(t_k)\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(S(L{=}3)\)</span></th>
+<th style="text-align: center;"></th>
+<th style="text-align: center;"><span class="math inline">\(s(t_k)\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(S(L{=}3)\)</span></th>
+<th style="text-align: center;"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(0.000\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.0000\)</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="math inline">\(0.500\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.9218\)</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(0.200\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.1063\)</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="math inline">\(0.575\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.0456\)</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(0.350\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.3709\)</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="math inline">\(0.700\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.0215\)</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(0.425\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.5936\)</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="math inline">\(0.850\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.0180\)</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(0.475\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0.7974\)</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="math inline">\(1.000\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.0149\)</span></td>
+<td style="text-align: center;"></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section>
+<section id="por-qué-se-estabiliza-exactamente-en-sapprox1-un-argumento-de-simetría-exacto">
+<h3 class="unnumbered">Por qué se estabiliza exactamente en <span class="math inline">\(S\approx1\)</span>: un argumento de simetría
+exacto</h3>
+<p>La meseta de la Tabla <a href="#tab:entropy-trajectory">5.6</a> no es
+un artefacto numérico: tiene una explicación exacta. Considérese el
+operador de <strong>inversión global de bits</strong> <span class="math inline">\(X^{\otimes N}=\bigotimes_i\sigma_i^x\)</span>.
+Como <span class="math inline">\(\sigma_i^x\)</span> conmuta consigo
+mismo, <span class="math inline">\([X^{\otimes N},H_0]=0\)</span>
+trivialmente. Para <span class="math inline">\(H_{\text{Ising}}\)</span>, usando <span class="math inline">\(\sigma_i^x\sigma_i^z\sigma_i^x=-\sigma_i^z\)</span>:
+<span class="math display">\[X^{\otimes
+N}\big(\sigma_i^z\sigma_j^z\big)X^{\otimes N} =
+(-\sigma_i^z)(-\sigma_j^z)=\sigma_i^z\sigma_j^z
+\quad\Longrightarrow\quad [X^{\otimes N},H_{\text{Ising}}]=0.\]</span>
+Por lo tanto <span class="math inline">\([X^{\otimes N},H(t)]=0\)</span>
+<strong>para todo <span class="math inline">\(t\)</span></strong>: es
+una simetría exacta de todo el protocolo, no una aproximación. El estado
+inicial <span class="math inline">\(\ket{+}^{\otimes N}\)</span> es
+autoestado de <span class="math inline">\(X^{\otimes N}\)</span> con
+autovalor <span class="math inline">\(+1\)</span> (cada <span class="math inline">\(\ket+\)</span> lo es de <span class="math inline">\(\sigma^x\)</span>), y como el generador de la
+evolución conmuta con <span class="math inline">\(X^{\otimes N}\)</span>
+en todo instante, <strong>ese autovalor se conserva exactamente</strong>
+durante todo el circuito –Trotterizado o no, esto es exacto.</p>
+<p>El espacio fundamental clásico de <span class="math inline">\(H_{\text{Ising}}\)</span> (doblemente degenerado:
+<span class="math inline">\(\ket{0\cdots0}\)</span> y <span class="math inline">\(\ket{1\cdots1}\)</span>) se descompone en una
+combinación simétrica y una antisimétrica bajo <span class="math inline">\(X^{\otimes N}\)</span>: <span class="math display">\[\ket{\text{GHZ}^+}=\tfrac{1}{\sqrt2}\big(\ket{0\cdots0}+\ket{1\cdots1}\big)
+\ \ (\text{autovalor }+1), \qquad
+\ket{\text{GHZ}^-}=\tfrac{1}{\sqrt2}\big(\ket{0\cdots0}-\ket{1\cdots1}\big)
+\ \ (\text{autovalor }-1).\]</span> Como el autovalor <span class="math inline">\(+1\)</span> se conserva exactamente, si el
+<em>annealing</em> converge al espacio fundamental, <strong>no
+puede</strong> terminar en un solo <span class="math inline">\(\ket{0\cdots0}\)</span> o <span class="math inline">\(\ket{1\cdots1}\)</span> (que no son autoestados de
+<span class="math inline">\(X^{\otimes N}\)</span>), ni en <span class="math inline">\(\ket{\text{GHZ}^-}\)</span>: solo puede terminar
+en <span class="math inline">\(\ket{\text{GHZ}^+}\)</span>. Y en efecto,
+verificando numéricamente el estado final de la Tabla anterior: las dos
+componentes con mayor probabilidad son <span class="math inline">\(\ket{000000}\)</span> y <span class="math inline">\(\ket{111111}\)</span>, con <span class="math inline">\(0.4981\)</span> cada una (<span class="math inline">\(99.6\%\)</span> de la probabilidad total) y
+<strong>fase relativa nula</strong> entre ellas –exactamente <span class="math inline">\(\ket{\text{GHZ}^+}\)</span>.</p>
+<p>La entropía de entrelazamiento de <span class="math inline">\(\ket{\text{GHZ}^+}\)</span> para
+<em>cualquier</em> bipartición <span class="math inline">\(L\)</span>
+(con <span class="math inline">\(1\le L\le N-1\)</span>) es exactamente
+<span class="math inline">\(1\)</span>: al trazar sobre <span class="math inline">\(N-L\)</span> qubits, las dos ramas (<span class="math inline">\(0\cdots0\)</span> y <span class="math inline">\(1\cdots1\)</span> restringidas al bloque trazado)
+son perfectamente distinguibles y ortogonales para cualquier <span class="math inline">\(L\ge1\)</span>, así que <span class="math inline">\(\rho_L=\tfrac12\ket{0\cdots0}_L\bra{0\cdots0}+\tfrac12\ket{1\cdots1}_L\bra{1\cdots1}\)</span>,
+dando <span class="math inline">\(S=-\big[\tfrac12\log_2\tfrac12+\tfrac12\log_2\tfrac12\big]=1\)</span>,
+<strong>independiente de <span class="math inline">\(L\)</span></strong>. Se verificó numéricamente
+barriendo <span class="math inline">\(L=1,\dots,5\)</span>: <span class="math inline">\(S=0.9997,1.0115,1.0149,1.0115,0.9997\)</span>
+–simétrico en <span class="math inline">\(L\leftrightarrow N-L\)</span>
+(como debe ser para un estado puro) y esencialmente constante en <span class="math inline">\(1\)</span>, confirmando la predicción exacta. Esta
+es <strong>la misma física</strong> que ya apareció en la Parte 4/5 del
+Marco Teórico: la meseta de <span class="math inline">\(S\approx\ln_2
+2=1\)</span> del LMG en la fase rota (<span class="math inline">\(h\ll\lambda\)</span>) es el mismo tipo de estado
+tipo gato, protegido por la misma clase de simetría discreta,
+apareciendo aquí por segunda vez en el trabajo.</p>
+</section>
+<section id="correlación-delta-e-vs.-s_f">
+<h3 class="unnumbered">Correlación <span class="math inline">\(\Delta
+E\)</span> vs. <span class="math inline">\(S_f\)</span></h3>
+<p>Con <span class="math inline">\(S_f\equiv S(L{=}N/2)\)</span> del
+estado final, se repitió el protocolo variando <span class="math inline">\(\tau\)</span> (mismo <span class="math inline">\(n_{\text{pasos}}=40\)</span>, mismo presupuesto),
+comparando siempre contra la misma referencia clásica a presupuesto
+igualado de la sección anterior (<span class="math inline">\(\langle
+E\rangle_{MC}=-4.3520\pm0.0441\)</span>, <span class="math inline">\(40\)</span> sweeps):</p>
+<div id="tab:delta-e-vs-sf">
+<div class="tabla"><table>
+<caption><strong>Tabla 5.7.</strong> <span class="math inline">\(\Delta
+E\)</span> y <span class="math inline">\(S_f\)</span> en función de
+<span class="math inline">\(\tau\)</span>, <span class="math inline">\(N=6\)</span>, <span class="math inline">\(n_{\text{pasos}}=40\)</span> fijo. Coeficiente de
+correlación de Pearson entre <span class="math inline">\(\Delta
+E\)</span> y <span class="math inline">\(S_f\)</span>: <span class="math inline">\(r=0.60\)</span>.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><span class="math inline">\(\tau\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(E_{QA}\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(\Delta
+E\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(S_f\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-1.4662\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(2.8858\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.4100\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-3.1687\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.1833\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.9452\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(4\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-4.3966\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-0.0446\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.4680\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(8\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-5.2335\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-0.8815\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.4240\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(16\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-5.8537\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-1.5017\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.0940\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(32\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-5.9848\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(-1.6328\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1.0149\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="caja roja">
+<p class="caja-t">Una correlación real, pero con una lectura que no es la ingenua</p>
+<p>La correlación es positiva (<span class="math inline">\(r=0.60\)</span>, sobre solo <span class="math inline">\(6\)</span> puntos: una tendencia, no una ley). La
+lectura <em>ingenua</em> –“más entrelazamiento implica mejor desempeño
+cuántico”– es exactamente la <strong>opuesta</strong> de lo que muestran
+los datos: los <span class="math inline">\(\tau\)</span> pequeños
+(<em>annealing</em> rápido, poco adiabático) tienen <span class="math inline">\(S_f\)</span> <strong>más alto</strong> (<span class="math inline">\(1.41\)</span>–<span class="math inline">\(1.95\)</span>, por encima del valor mínimo
+protegido por simetría) y también el peor desempeño (<span class="math inline">\(\Delta E\)</span> más positivo); los <span class="math inline">\(\tau\)</span> grandes (más adiabáticos) tienen
+<span class="math inline">\(S_f\)</span> decayendo hacia el mínimo
+exacto <span class="math inline">\(S=1\)</span> del estado <span class="math inline">\(\ket{\text{GHZ}^+}\)</span> <em>y</em> el mejor
+desempeño (<span class="math inline">\(\Delta E\)</span> más negativo).
+La lectura correcta: <span class="math inline">\(S_f\)</span> nunca
+puede bajar de <span class="math inline">\(1\)</span> (protegido por la
+simetría <span class="math inline">\(X^{\otimes N}\)</span> de esta
+sección), así que el <strong>exceso</strong> de entropía por encima de
+ese mínimo –no la entropía en sí– es lo que correlaciona con una peor
+convergencia adiabática. Entrelazamiento aquí no es un recurso que
+“ayude”: el mínimo de <span class="math inline">\(1\)</span> bit es un
+piso fijo impuesto por la simetría del problema, y alejarse de él hacia
+arriba es síntoma de que el protocolo todavía no ha terminado de
+converger, no una ventaja adicional.</p>
+</div>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Latorre2005" role="listitem">
+Latorre, José I., Román Orús, Enrique Rico, y Julien Vidal. 2005.
+<span>«Entanglement entropy in the Lipkin-Meshkov-Glick model»</span>.
+<em>Physical Review A</em> 71: 064101. <a href="https://doi.org/10.1103/PhysRevA.71.064101">https://doi.org/10.1103/PhysRevA.71.064101</a>.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="diseno-montecarlo.html"><small>Anterior</small><span>Suzuki–Trotter, Monte Carlo y métricas</span></a><a class="sig" href="codigo.html"><small>Siguiente</small><span>Documentación del código fuente</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#implementación-técnica"><b>5.1</b>Implementación Técnica</a></li><li class="t3"><a href="#ising_mc.py-ising-clásico">ising_mc.py : Ising clásico</a></li><li class="t3"><a href="#lmg.py-lmg-exacto-marco-teórico-partes-26">lmg.py : LMG exacto (Marco Teórico,
+Partes 2–6)</a></li><li class="t3"><a href="#quantum_circuit.py-y-annealing.py-circuitos-reales-qiskit">quantum_circuit.py y annealing.py : circuitos reales (Qiskit)</a></li><li class="t2"><a href="#resultados-del-ansatz-lmg-entrelazamiento-y-fidelidad"><b>5.2</b>Resultados del ansatz LMG (entrelazamiento y fidelidad)</a></li><li class="t3"><a href="#primer-punto-de-control-e_0ntovarepsilon_0h-al-crecer-n">Primer punto de control: \(E_0/N\to\varepsilon_0(h)\) al crecer \(N\)</a></li><li class="t3"><a href="#entropía-de-entrelazamiento-la-meseta-y-la-ausencia-de-pico">Entropía de entrelazamiento: la meseta y la
+ausencia de pico</a></li><li class="t3"><a href="#fidelidad-de-u_lmg-el-circuito-real-en-qiskit">Fidelidad de \(U_{LMG}\) : el circuito real, en Qiskit</a></li><li class="t3"><a href="#entropía-sección-por-sección-qué-capa-entrelaza-y-cuál-no">Entropía sección por sección: qué capa entrelaza
+y cuál no</a></li><li class="t3"><a href="#y-si-se-deja-evolucionar-más-tiempo-la-entropía-no-se-satura-oscila">¿Y si se deja evolucionar más tiempo? La entropía
+no se satura: oscila</a></li><li class="t2"><a href="#resultados-del-protocolo-de-quantum-annealing"><b>5.3</b>Resultados del protocolo de quantum annealing</a></li><li class="t3"><a href="#p_s-y-varepsilon_textrel-en-función-del-tiempo-total-de-annealing">\(P_s\) y \(\varepsilon_{\text{rel}}\) en función del
+tiempo total de annealing</a></li><li class="t2"><a href="#resultados-de-la-simulación-clásica-de-monte-carlo"><b>5.4</b>Resultados de la simulación clásica de Monte Carlo</a></li><li class="t3"><a href="#validación-en-los-límites-teóricos">Validación en los límites teóricos</a></li><li class="t3"><a href="#barrido-de-temperatura-localizando-la-transición">Barrido de temperatura: localizando la
+transición</a></li><li class="t2"><a href="#comparación-cuántico-clásica-y-validación"><b>5.5</b>Comparación cuántico-clásica y validación</a></li><li class="t3"><a href="#primer-cálculo-de-delta-e">Primer cálculo de \(\Delta E\)</a></li><li class="t3"><a href="#definiendo-un-presupuesto-computacional-equivalente">Definiendo un presupuesto computacional
+equivalente</a></li><li class="t3"><a href="#trayectoria-de-la-entropía-durante-el-protocolo">Trayectoria de la entropía durante el
+protocolo</a></li><li class="t3"><a href="#por-qué-se-estabiliza-exactamente-en-sapprox1-un-argumento-de-simetría-exacto">Por qué se estabiliza exactamente en \(S\approx1\) : un argumento de simetría
+exacto</a></li><li class="t3"><a href="#correlación-delta-e-vs.-s_f">Correlación \(\Delta
+E\) vs. \(S_f\)</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

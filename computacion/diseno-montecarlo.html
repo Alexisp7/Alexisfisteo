@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Suzuki–Trotter, Monte Carlo y métricas — Computación cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Suzuki–Trotter, Monte Carlo y métricas — La simulación clásica de referencia y las métricas de validación y comparación."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Computación cuántica">
+      <a class="ts-curso-t" href="../computacion-cuantica.html">Computación cuántica</a>
+      <ol><li><a href="planteamiento.html"><b>1</b><span>Planteamiento del problema</span></a></li><li><a href="circuito-lmg.html"><b>2.4.10</b><span>Circuito cuántico generado por el Hamiltoniano LMG</span></a></li><li><a href="algoritmos.html"><b>2.5</b><span>Software y algoritmos cuánticos</span></a></li><li><a href="annealing.html"><b>2.6</b><span>Quantum annealing y Monte Carlo</span></a></li><li><a href="metodologia.html"><b>3</b><span>Metodología</span></a></li><li><a href="laboratorio.html"><b>3.10</b><span>Laboratorio de juguete</span></a></li><li><a href="diseno-ulmg.html"><b>4.1</b><span>Solución del modelo LMG y construcción de U_LMG</span></a></li><li><a href="diseno-rabi.html"><b>4.2</b><span>Del Hamiltoniano al pulso de Rabi</span></a></li><li><a href="diseno-hilo.html"><b>4.3</b><span>El hilo del estado</span></a></li><li><a href="diseno-annealing.html"><b>4.4</b><span>Trotterización del protocolo de annealing</span></a></li><li aria-current="page"><a href="diseno-montecarlo.html"><b>4.5</b><span>Suzuki–Trotter, Monte Carlo y métricas</span></a></li><li><a href="resultados.html"><b>5</b><span>Resultados y validación</span></a></li><li><a href="codigo.html"><b>A</b><span>Documentación del código fuente</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Computación cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../computacion-cuantica.html">Computación cuántica</a><i>·</i><span>4.5</span></p>
+        <h1>Suzuki–Trotter, Monte Carlo y métricas</h1>
+        <p class="ts-lema">La simulación clásica de referencia y las métricas de validación y comparación.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="4.5" id="sec:cap4-suzuki">
+<h2><span class="num">4.5</span>Mapeo de Suzuki–Trotter y simulación de Monte Carlo clásica</h2>
+<section id="por-qué-necesitamos-este-mapeo">
+<h3 class="unnumbered">Por qué necesitamos este mapeo</h3>
+<p>El Cap. 1 pidió comparar <span class="math inline">\(E_{QA}\)</span>
+(la energía que entrega el protocolo cuántico de <em>annealing</em>)
+contra <span class="math inline">\(\langle E\rangle_{MC}\)</span> (un
+promedio obtenido con Monte Carlo clásico), para evaluar si el método
+cuántico ofrece ventajas. El obstáculo inmediato es que <span class="math inline">\(\langle E\rangle_{MC}\)</span> debería describir
+el mismo modelo de Ising <strong>cuántico</strong> –con su campo
+transverso <span class="math inline">\(\Gamma\)</span>, que es
+justamente lo que le da su carácter cuántico–, pero el algoritmo de
+Monte Carlo Metropolis de la skill <code>ising-montecarlo</code> solo
+sabe muestrear configuraciones de espines <strong>clásicos</strong>
+(<span class="math inline">\(s_i=\pm1\)</span>, sin superposición).
+Necesitamos, entonces, una manera honesta de convertir un problema
+cuántico en uno estrictamente clásico, sin inventar una equivalencia que
+no exista. Esa conversión es exactamente lo que provee el <strong>mapeo
+de Suzuki–Trotter</strong>.</p>
+</section>
+<section id="el-mismo-truco-de-antes-pero-en-tiempo-imaginario">
+<h3 class="unnumbered">El mismo truco de antes, pero en tiempo
+imaginario</h3>
+<p>La idea central de esta sección <strong>no es nueva</strong>: es la
+misma descomposición de Trotter que ya usamos en la sección anterior
+para construir el circuito de <em>annealing</em> (ecuación (<a href="diseno-annealing.html#eq:trotter-annealing">4.27</a>)), aplicada ahora a un objeto
+matemático distinto. Comparemos los dos objetos que queremos aproximar:
+<span class="math display">\[\underbrace{U(\tau)=e^{-iH\tau}}_{\text{evolución
+real (sección anterior)}} \qquad\text{frente a}\qquad
+\underbrace{Z=\mathrm{Tr}\,e^{-\beta H}}_{\text{esta sección}},\]</span>
+donde <span class="math inline">\(\beta=1/(k_BT)\)</span> es el inverso
+de la temperatura. La segunda expresión es, formalmente, idéntica a la
+primera con la sustitución <span class="math inline">\(\tau\to-i\beta\)</span>: es lo que en física se
+llama <strong>tiempo imaginario</strong>. Esta sustitución no es un
+truco de notación sin consecuencia: significa que <em>cualquier</em>
+identidad que hayamos demostrado para <span class="math inline">\(e^{-iH\tau}\)</span> –en particular, la
+descomposición de Trotter de <span class="math inline">\(H=H_1+H_2\)</span> con <span class="math inline">\([H_1,H_2]\neq0\)</span>– sigue siendo válida para
+<span class="math inline">\(e^{-\beta H}\)</span>, sencillamente
+reemplazando <span class="math inline">\(\tau\)</span> por <span class="math inline">\(\beta\)</span> y quitando la <span class="math inline">\(i\)</span> global. Esto es exactamente lo que el
+enunciado pide destacar: <strong>el método es el mismo</strong>; solo
+cambiamos qué “tiempo” estamos discretizando.</p>
+</section>
+<section id="planteando-el-hamiltoniano-cuántico-a-mapear">
+<h3 class="unnumbered">Planteando el Hamiltoniano cuántico a mapear</h3>
+<p>Consideremos el modelo de Ising cuántico unidimensional con campo
+transverso, la misma estructura de la sección anterior pero ahora en una
+cadena de <span class="math inline">\(L\)</span> espines con condiciones
+periódicas de frontera: <span class="math display">\[H \;=\; H_1+H_2,
+\qquad H_1=-\Gamma\sum_{i=1}^L\sigma_i^x, \qquad
+H_2=-J\sum_{i=1}^L\sigma_i^z\sigma_{i+1}^z.\]</span> Igual que antes,
+<span class="math inline">\(H_1\)</span> y <span class="math inline">\(H_2\)</span> no conmutan (<span class="math inline">\(H_1\)</span> está escrito en <span class="math inline">\(\sigma^x\)</span>, <span class="math inline">\(H_2\)</span> en <span class="math inline">\(\sigma^z\)</span>), así que <span class="math inline">\(e^{-\beta H}\neq e^{-\beta H_1}e^{-\beta
+H_2}\)</span> en general. Dividimos <span class="math inline">\(\beta\)</span> en <span class="math inline">\(P\)</span> “rebanadas de Trotter” de ancho <span class="math inline">\(\Delta\tau=\beta/P\)</span> y aplicamos, una vez
+más, la fórmula de Trotter (Ec. (<a href="circuito-lmg.html#eq:trotter-general">2.57</a>), Cap. 1): <span id="eq:trotter-imaginario"></span><span class="math display">\[e^{-\beta
+H} \;=\; \left(e^{-\Delta\tau H}\right)^P \;\approx\;
+\left(e^{-\Delta\tau H_1}\,e^{-\Delta\tau H_2}\right)^P \;+\;\mathcal
+O(\Delta\tau^2\text{ por rebanada}).
+\tag{4.31}\]</span> La única diferencia con la Ec. (<a href="circuito-lmg.html#eq:trotter-general">2.57</a>) es la sustitución <span class="math inline">\(\Delta t\to-i\Delta\tau\)</span> (la misma
+continuación a tiempo imaginario recién discutida) dentro del término de
+error: <span class="math inline">\(\frac{\Delta
+t^2}{2}[H_1,H_2]\to-\frac{\Delta\tau^2}{2}[H_1,H_2]\)</span> por
+rebanada –el signo se invierte, la magnitud del error, <span class="math inline">\(\mathcal O(\Delta\tau^2)\)</span>, no cambia–.</p>
+</section>
+<section id="de-operadores-a-números-insertando-bases-de-espín-clásico">
+<h3 class="unnumbered">De operadores a números: insertando bases de
+espín clásico</h3>
+<p>Hasta aquí todo sigue siendo cuántico: la ecuación (<a href="#eq:trotter-imaginario">4.31</a>) es un producto de operadores.
+Para llegar a algo que un Monte Carlo <em>clásico</em> pueda muestrear,
+necesitamos convertir la traza <span class="math inline">\(Z=\mathrm{Tr}\,e^{-\beta H}\)</span> en una
+<strong>suma sobre números</strong>, no sobre operadores. El truco
+estándar es insertar, entre cada uno de los <span class="math inline">\(P\)</span> factores de la ecuación (<a href="#eq:trotter-imaginario">4.31</a>), una resolución de la identidad
+en la base de autoestados de <span class="math inline">\(\sigma^z\)</span> –la base en la que los espines
+vuelven a ser clásicos (<span class="math inline">\(s_i^{(k)}=\pm1\)</span>, con <span class="math inline">\(k=1,\dots,P\)</span> etiquetando la rebanada de
+Trotter): <span class="math display">\[\mathbb I \;=\;
+\sum_{\{s_i^{(k)}=\pm1\}} \ket{s^{(k)}}\!\bra{s^{(k)}}.\]</span> Al
+hacerlo <span class="math inline">\(P\)</span> veces (una por cada
+rebanada) y usar que la traza cierra el producto de forma periódica
+(<span class="math inline">\(s^{(P)}\equiv s^{(0)}\)</span>), <span class="math inline">\(Z\)</span> se convierte en una suma sobre
+<strong>configuraciones clásicas de espín en dos índices</strong>: la
+posición espacial original <span class="math inline">\(i=1,\dots,L\)</span>, y un nuevo índice “temporal”
+<span class="math inline">\(k=1,\dots,P\)</span> que rotula la rebanada
+de Trotter. Físicamente, cada configuración <span class="math inline">\(\{s_i^{(k)}\}\)</span> es ahora un punto en una
+red <strong>bidimensional</strong> <span class="math inline">\(L\times
+P\)</span> –el origen exacto del “2D” que el Cap. 1 ya anticipaba al
+hablar de este mapeo.</p>
+</section>
+<section id="la-capa-diagonal-fácil-porque-h_2-ya-está-en-la-base-correcta">
+<h3 class="unnumbered">La capa diagonal: fácil, porque <span class="math inline">\(H_2\)</span> ya está en la base correcta</h3>
+<p>El factor <span class="math inline">\(e^{-\Delta\tau H_2}\)</span> es
+diagonal en la base de <span class="math inline">\(\sigma^z\)</span> (no
+mezcla configuraciones), así que su elemento de matriz es simplemente un
+número: <span class="math display">\[\bra{s^{(k)}}e^{-\Delta\tau
+H_2}\ket{s^{(k)}} \;=\; \exp\!\left(\Delta\tau J\sum_{i=1}^L
+s_i^{(k)}s_{i+1}^{(k)}\right).\]</span> Esto es exactamente un
+acoplamiento de Ising clásico <strong>dentro</strong> de cada rebanada
+<span class="math inline">\(k\)</span>, con constante efectiva <span class="math inline">\(K_{\parallel}\equiv\Delta\tau J\)</span>: la parte
+“fácil” del mapeo, porque no involucra ninguna física nueva más allá de
+lo que la skill <code>ising-montecarlo</code> ya sabe tratar.</p>
+</section>
+<section id="la-capa-que-conecta-rebanadas-aquí-es-donde-aparecen-las-oscilaciones-de-rabi">
+<h3 class="unnumbered">La capa que conecta rebanadas: aquí es donde
+aparecen las oscilaciones de Rabi</h3>
+<p>El factor <span class="math inline">\(e^{-\Delta\tau H_1}\)</span>,
+en cambio, <strong>no</strong> es diagonal en la base de <span class="math inline">\(\sigma^z\)</span>: mezcla <span class="math inline">\(\ket{\uparrow}\)</span> y <span class="math inline">\(\ket{\downarrow}\)</span>, y por eso es el
+responsable de acoplar una rebanada de Trotter con la siguiente. Para
+calcular su elemento de matriz, escribimos <span class="math inline">\(e^{\Delta\tau\Gamma\sigma_i^x}\)</span> para un
+solo espín y lo comparamos con una expresión que este trabajo ya conoce
+perfectamente: la compuerta de rotación <span class="math inline">\(\hat
+R_x(\theta)=e^{-i\frac{\theta}{2}\sigma_x}=\cos\frac\theta2\,\mathbb
+I-i\sin\frac\theta2\,\sigma_x\)</span>, definida en la sección
+<em>Rotaciones – Prescripción de Feynman</em> y ya usada como la
+compuerta física generada por un <strong>pulso de Rabi</strong>
+resonante (Cap. 1 y sección anterior de este capítulo). La única
+diferencia entre <span class="math inline">\(e^{\Delta\tau\Gamma\sigma_i^x}\)</span> y <span class="math inline">\(\hat R_x(\theta)\)</span> es que uno tiene un
+exponente real y el otro imaginario: <span id="eq:rabi-continuacion"></span><span class="math display">\[e^{\Delta\tau\Gamma\sigma_i^x} \;=\; \hat
+R_x(\theta)\Big|_{\theta\,\to\,i\,2\Delta\tau\Gamma} \;=\;
+\cosh(\Delta\tau\Gamma)\,\mathbb I + \sinh(\Delta\tau\Gamma)\,\sigma_x,
+\tag{4.32}\]</span> que es la misma sustitución tiempo real <span class="math inline">\(\to\)</span> tiempo imaginario de antes, ahora
+aplicada al ángulo de rotación de una oscilación de Rabi: donde antes
+teníamos <span class="math inline">\(\cos\)</span> y <span class="math inline">\(\sin\)</span> (rotación real, la que gira un qubit
+en la esfera de Bloch), ahora tenemos <span class="math inline">\(\cosh\)</span> y <span class="math inline">\(\sinh\)</span> (la misma rotación, continuada a
+“ángulo imaginario”). <strong>Esta es la conexión pedida
+explícitamente</strong>: el mapeo de Suzuki–Trotter no introduce una
+física nueva para el campo transverso –usa exactamente la misma
+oscilación de Rabi que ya generaba <span class="math inline">\(\hat
+R_x\)</span> en el circuito de <em>annealing</em>–, solo la evalúa en
+tiempo imaginario en lugar de tiempo real.</p>
+<p>Escribiendo el elemento de matriz de la ecuación (<a href="#eq:rabi-continuacion">4.32</a>) explícitamente para las dos
+rebanadas consecutivas <span class="math inline">\(s_i^{(k)}\)</span> y
+<span class="math inline">\(s_i^{(k+1)}\)</span>: <span class="math display">\[\bra{s_i^{(k+1)}}e^{\Delta\tau\Gamma\sigma_i^x}\ket{s_i^{(k)}}
+\;=\;
+\begin{cases}
+\cosh(\Delta\tau\Gamma), &amp; s_i^{(k+1)}=s_i^{(k)},\\
+\sinh(\Delta\tau\Gamma), &amp; s_i^{(k+1)}\neq s_i^{(k)}.
+\end{cases}\]</span> Buscamos ahora escribir esto en la forma de un
+acoplamiento de Ising clásico <em>entre rebanadas</em>, <span class="math inline">\(A\,e^{K^\ast s_i^{(k)}s_i^{(k+1)}}\)</span>, con
+<span class="math inline">\(A\)</span> y <span class="math inline">\(K^\ast\)</span> constantes a determinar. Igualando
+los dos casos (<span class="math inline">\(s^{(k+1)}=s^{(k)}\)</span> da
+<span class="math inline">\(Ae^{K^\ast}\)</span>; <span class="math inline">\(s^{(k+1)}\neq s^{(k)}\)</span> da <span class="math inline">\(Ae^{-K^\ast}\)</span>) con <span class="math inline">\(\cosh\)</span> y <span class="math inline">\(\sinh\)</span> respectivamente, y dividiendo ambas
+ecuaciones para eliminar <span class="math inline">\(A\)</span>: <span id="eq:kstar"></span><span class="math display">\[e^{2K^\ast} \;=\;
+\frac{\cosh(\Delta\tau\Gamma)}{\sinh(\Delta\tau\Gamma)} \;=\;
+\coth(\Delta\tau\Gamma)
+\quad\Longrightarrow\quad
+K^\ast \;=\; -\frac12\ln\!\big[\tanh(\Delta\tau\Gamma)\big].
+\tag{4.33}\]</span> Esta <span class="math inline">\(K^\ast\)</span> es
+el acoplamiento efectivo <strong>en la dirección de Trotter</strong>
+(entre rebanadas <span class="math inline">\(k\)</span> y <span class="math inline">\(k+1\)</span>, mismo sitio espacial <span class="math inline">\(i\)</span>): un acoplamiento de Ising clásico que
+no existía en el problema original, y que aparece únicamente porque el
+campo transverso <span class="math inline">\(\Gamma\)</span> –generado
+físicamente por oscilaciones de Rabi– fue quien lo produjo al
+continuarlo a tiempo imaginario.</p>
+</section>
+<section id="el-resultado-final-un-ising-clásico-2d-listo-para-metropolis">
+<h3 class="unnumbered">El resultado final: un Ising clásico 2D, listo
+para Metropolis</h3>
+<p>Reuniendo la capa diagonal (dentro de cada rebanada) y la capa fuera
+de la diagonal (entre rebanadas, ecuación (<a href="#eq:kstar">4.33</a>)), el problema cuántico original se ha
+convertido exactamente –en el límite <span class="math inline">\(P\to\infty\)</span>– en un modelo de Ising clásico
+puramente diagonal sobre una red bidimensional <span class="math inline">\(L\times P\)</span>: <span id="eq:ising-clasico-2d"></span><span class="math display">\[H_{\text{cl}}\big(\{s_i^{(k)}\}\big) \;=\;
+-\sum_{k=1}^{P}\sum_{i=1}^{L}\Big[K_{\parallel}\,s_i^{(k)}s_{i+1}^{(k)}
+\;+\; K^\ast\,s_i^{(k)}s_i^{(k+1)}\Big], \qquad K_\parallel=\Delta\tau
+J,
+\tag{4.34}\]</span> con condiciones periódicas de frontera en
+<em>ambas</em> direcciones (<span class="math inline">\(i+L\equiv
+i\)</span> por construcción física de la cadena original, y <span class="math inline">\(k+P\equiv k\)</span> por ser una traza). Esta es,
+literalmente, la misma clase de modelo que la skill
+<code>ising-montecarlo</code> ya sabe muestrear con Metropolis –con la
+única generalización de que el acoplamiento no es uniforme, sino
+anisótropo: <span class="math inline">\(K_\parallel\)</span> en la
+dirección espacial y <span class="math inline">\(K^\ast\)</span> en la
+dirección de Trotter. El algoritmo de actualización de un espín
+(calcular <span class="math inline">\(\Delta E\)</span> local, aceptar
+con probabilidad <span class="math inline">\(\min(1,e^{-\beta\Delta
+E})\)</span>) no cambia en absoluto; solo cambia que cada espín tiene
+ahora <span class="math inline">\(4\)</span> vecinos con dos constantes
+de acoplamiento distintas en vez de una sola <span class="math inline">\(J\)</span>.</p>
+<div class="caja roja">
+<p class="caja-t">El mismo error, la misma disciplina de antes</p>
+<p>Igual que en la sección anterior, este mapeo es <strong>exacto solo
+en el límite</strong> <span class="math inline">\(P\to\infty\)</span>
+(<span class="math inline">\(\Delta\tau\to0\)</span>): para <span class="math inline">\(P\)</span> finito, la ecuación (<a href="#eq:trotter-imaginario">4.31</a>) tiene el mismo error sistemático
+<span class="math inline">\(\mathcal O(\Delta\tau)\)</span> ya
+discutido, ahora manifestado como un sesgo en <span class="math inline">\(K_\parallel\)</span> y <span class="math inline">\(K^\ast\)</span> respecto de sus valores exactos.
+El Cap. 5 deberá, por lo tanto, verificar la convergencia de <span class="math inline">\(\langle E\rangle_{MC}\)</span> al aumentar <span class="math inline">\(P\)</span> –exactamente el mismo tipo de barrido
+que ya se pidió para <span class="math inline">\(M\)</span> en la
+sección anterior– antes de comparar con <span class="math inline">\(E_{QA}\)</span>. Reportar <span class="math inline">\(L\)</span>, <span class="math inline">\(P\)</span>, <span class="math inline">\(T\)</span>, número de sweeps de termalización y de
+medición, y semilla, sigue siendo obligatorio por la skill
+<code>ising-montecarlo</code>.</p>
+</div>
+<div class="caja roja">
+<p class="caja-t">Recordando el flujo: un solo método, dos tiempos, un mismo origen
+físico</p>
+<p>Esta sección no introdujo una técnica distinta de la anterior: aplicó
+la <strong>misma</strong> descomposición de Trotter, cambiando tiempo
+real por tiempo imaginario (<span class="math inline">\(\tau\to-i\beta\)</span>). Y en ambos casos, la
+pieza no diagonal –la que no se puede tratar trivialmente– es generada
+por el mismo mecanismo físico: una <strong>oscilación de Rabi</strong>
+sobre el eje <span class="math inline">\(x\)</span>. En el circuito de
+<em>annealing</em> (sección anterior), esa oscilación aparece como la
+compuerta real <span class="math inline">\(\hat R_x(\theta)\)</span> que
+efectivamente se aplica sobre los qubits. Aquí, la misma oscilación,
+continuada a tiempo imaginario (ecuación (<a href="#eq:rabi-continuacion">4.32</a>)), es la que genera el
+acoplamiento <span class="math inline">\(K^\ast\)</span> que conecta las
+rebanadas de Trotter del Ising clásico equivalente. No son dos physics
+distintas: es la misma física, vista una vez en tiempo real (para
+construir el circuito que se ejecuta) y otra vez en tiempo imaginario
+(para construir el modelo clásico contra el que se compara). Con el
+circuito de <em>annealing</em> y el modelo clásico de comparación ya
+derivados con el mismo rigor, solo falta –siguiente sección– definir las
+métricas concretas con las que se hará esa comparación.</p>
+</div>
+<p>El código de <code>Claude/suzuki_trotter_mc.py</code> traduce las
+ecuaciones anteriores directamente. Primero, <span class="math inline">\(K_\parallel\)</span> y <span class="math inline">\(K^\ast\)</span> (ecuación (<a href="#eq:kstar">4.33</a>)):</p>
+<pre><code>def trotter_couplings(J, Gamma, beta, P):
+    """K_parallel, K_star, Delta_tau (ecuacion kstar)."""
+    dtau = beta / P
+    K_parallel = dtau * J
+    K_star = -0.5 * np.log(np.tanh(dtau * Gamma))
+    return K_parallel, K_star, dtau</code></pre>
+<section id="cómo-cambian-k_parallel-y-kast-al-variar-deltatau">
+<h4 class="unnumbered">Cómo cambian <span class="math inline">\(K_\parallel\)</span> y <span class="math inline">\(K^\ast\)</span> al variar <span class="math inline">\(\Delta\tau\)</span></h4>
+<p>La Ec. (<a href="#eq:kstar">4.33</a>) fija <span class="math inline">\(\Delta\tau=\beta/P\)</span> para un <span class="math inline">\(\beta\)</span> físico dado, así que elegir cuántas
+rebanadas de Trotter <span class="math inline">\(P\)</span> usar es,
+exactamente, elegir qué tan grande es <span class="math inline">\(\Delta\tau\)</span> –y la Ec. (<a href="#eq:kstar">4.33</a>) dice que <span class="math inline">\(K_\parallel\)</span> y <span class="math inline">\(K^\ast\)</span> dependen de <span class="math inline">\(\Delta\tau\)</span> de maneras
+<strong>opuestas</strong>, no simétricas–. <span class="math inline">\(K_\parallel=\Delta\tau J\)</span> es lineal: crece
+o decrece exactamente en proporción a <span class="math inline">\(\Delta\tau\)</span>. <span class="math inline">\(K^\ast=-\frac12\ln[\tanh(\Delta\tau\Gamma)]\)</span>
+no lo es: como <span class="math inline">\(\tanh(x)\to0\)</span> cuando
+<span class="math inline">\(x\to0\)</span>, <span class="math inline">\(K^\ast\to+\infty\)</span> (diverge,
+logarítmicamente) cuando <span class="math inline">\(\Delta\tau\to0\)</span>; y como <span class="math inline">\(\tanh(x)\to1\)</span> cuando <span class="math inline">\(x\to\infty\)</span>, <span class="math inline">\(K^\ast\to0\)</span> cuando <span class="math inline">\(\Delta\tau\to\infty\)</span>. Es decir,
+<strong><span class="math inline">\(K_\parallel\)</span> y <span class="math inline">\(K^\ast\)</span> se mueven en direcciones
+contrarias al cambiar <span class="math inline">\(P\)</span></strong>:
+afinar la discretización de Trotter (más rebanadas <span class="math inline">\(P\)</span>, <span class="math inline">\(\Delta\tau\)</span> más chico, el límite que la
+Ec. (<a href="#eq:trotter-imaginario">4.31</a>) exige para que el mapeo
+sea exacto) <strong>debilita</strong> el acoplamiento espacial <span class="math inline">\(K_\parallel\)</span> pero
+<strong>fortalece</strong>, cada vez más, el acoplamiento entre
+rebanadas <span class="math inline">\(K^\ast\)</span> –lo opuesto de lo
+que la intuición ingenua (“más rebanadas, acoplamientos más pequeños en
+todas partes”) sugeriría–.</p>
+<div class="centro">
+<p><img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_suzuki_trotter_taus.png"/></p>
+<p class="leyenda">
+<strong>Figura 4.26.</strong> <span class="math inline">\(K_\parallel\)</span> y <span class="math inline">\(K^\ast\)</span> (Ec. (<a href="#eq:kstar">4.33</a>)) en función de <span class="math inline">\(\Delta\tau=\beta/P\)</span>, para <span class="math inline">\(J=\Gamma=1\)</span> y <span class="math inline">\(\beta=10\)</span> fijo (barriendo <span class="math inline">\(P\)</span> de <span class="math inline">\(5\)</span> a <span class="math inline">\(256\)</span>). Se marca el punto <span class="math inline">\(P=20\)</span> (<span class="math inline">\(\Delta\tau=0{,}5\)</span>) ya usado en los
+resultados reales del Cap. 5
+(<code>validate_suzuki_trotter_vs_annealing</code>), donde ambas curvas
+casi se cruzan. Hacia la izquierda (<span class="math inline">\(P\)</span> grande, el límite que exige la Ec. (<a href="#eq:trotter-imaginario">4.31</a>)), <span class="math inline">\(K^\ast\)</span> crece sin cota mientras <span class="math inline">\(K_\parallel\to0\)</span>; hacia la derecha (<span class="math inline">\(P\)</span> chico), ocurre lo contrario.
+</p>
+<p><span id="fig:suzuki-trotter-taus"></span></p>
+</div>
+<p>La razón física de esta asimetría no es un accidente algebraico: está
+en la propia Ec. (<a href="#eq:rabi-continuacion">4.32</a>), que generó
+<span class="math inline">\(K^\ast\)</span> a partir de continuar una
+oscilación de Rabi a tiempo imaginario. Una rebanada de Trotter más
+angosta (<span class="math inline">\(\Delta\tau\)</span> más chico)
+representa un paso de tiempo imaginario más corto, y en un paso más
+corto la oscilación de Rabi –ahora <span class="math inline">\(\cosh(\Delta\tau\Gamma)\)</span> y <span class="math inline">\(\sinh(\Delta\tau\Gamma)\)</span>– apenas tiene
+tiempo de mezclar <span class="math inline">\(\ket\uparrow\)</span> con
+<span class="math inline">\(\ket\downarrow\)</span>: la amplitud de
+<em>no</em> voltear el espín entre rebanadas consecutivas, <span class="math inline">\(\cosh(\Delta\tau\Gamma)\)</span>, domina cada vez
+más sobre la de voltearlo, <span class="math inline">\(\sinh(\Delta\tau\Gamma)\)</span>, y esa dominancia
+creciente es exactamente lo que la Ec. (<a href="#eq:kstar">4.33</a>)
+traduce en un <span class="math inline">\(K^\ast\)</span> cada vez más
+grande –dos rebanadas consecutivas, físicamente, se parecen cada vez más
+entre sí a medida que <span class="math inline">\(\Delta\tau\to0\)</span>, y un <span class="math inline">\(K^\ast\)</span> grande es, precisamente, la manera
+en que un Ising clásico describe “estos dos espines casi siempre están
+alineados”–. <span class="math inline">\(K_\parallel\)</span>, en
+cambio, no tiene ningún mecanismo análogo que lo haga crecer: hereda el
+acoplamiento espacial <span class="math inline">\(J\)</span> del
+problema original sin ninguna oscilación de por medio, así que
+simplemente se diluye en proporción directa al ancho <span class="math inline">\(\Delta\tau\)</span> de cada rebanada.</p>
+<p>Esto tiene una consecuencia práctica directa para el Cap. 5: la red
+bidimensional de la Ec. (<a href="#eq:ising-clasico-2d">4.34</a>) se
+vuelve, al aumentar <span class="math inline">\(P\)</span> para
+acercarse al límite exacto, cada vez más <strong>anisótropa</strong>
+–fuertemente acoplada en la dirección de Trotter, débilmente en la
+espacial–, no simplemente “más fina” de manera uniforme. Un muestreador
+de Metropolis de un solo espín, como
+<code>metropolis_sweep_replicas</code> más abajo, puede volverse lento
+para decorrelacionar configuraciones en ese régimen –los <span class="math inline">\(4\)</span> vecinos de cada espín dejan de ser
+comparables entre sí–, una limitación que se deja consignada aquí, sin
+resolverla, como el mismo tipo de advertencia honesta sobre el costo de
+<span class="math inline">\(P\)</span> grande que ya se hizo para <span class="math inline">\(M\)</span> en la sección de
+<em>annealing</em>.</p>
+<p>Y el sweep de Metropolis sobre la red bidimensional <span class="math inline">\(P\times L\)</span>, con <span class="math inline">\(K_\parallel\)</span> en la dirección espacial y
+<span class="math inline">\(K^\ast\)</span> en la dirección de Trotter
+(ecuación (<a href="#eq:ising-clasico-2d">4.34</a>)) –reutilizando
+exactamente la misma regla de aceptación de <code>ising_mc.py</code>
+(skill <code>ising-montecarlo</code>), solo con cuatro vecinos de dos
+tipos en vez de cuatro vecinos de un solo tipo:</p>
+<pre><code>def metropolis_sweep_replicas(replicas, K_parallel, K_star, rng):
+    """Metropolis sobre la red P x L: K_parallel en la direccion
+    espacial (i, periodica), K_star en la de Trotter (k, periodica)."""
+    P, L = replicas.shape
+    n_accepted = 0
+    for _ in range(P * L):
+        k = rng.integers(0, P)
+        i = rng.integers(0, L)
+        s = replicas[k, i]
+
+        vecinos_espaciales = replicas[k, (i + 1) 
+        vecinos_trotter = replicas[(k + 1) 
+
+        dE = 2.0 * s * (K_parallel * vecinos_espaciales + K_star * vecinos_trotter)
+        if dE &lt;= 0.0 or rng.random() &lt; np.exp(-dE):
+            replicas[k, i] *= -1
+            n_accepted += 1
+    return n_accepted</code></pre>
+<p>Nótese que el <code>beta</code> efectivo de este sistema clásico ya
+es <span class="math inline">\(1\)</span>: el <span class="math inline">\(\beta\)</span> del problema cuántico original
+quedó absorbido dentro de <span class="math inline">\(K_\parallel\)</span> y <span class="math inline">\(K^\ast\)</span> vía <span class="math inline">\(\Delta\tau=\beta/P\)</span>, exactamente como
+predice la ecuación (<a href="#eq:trotter-imaginario">4.31</a>).</p>
+</section>
+</section>
+</section><section data-num="4.6" id="sec:cap4-metricas">
+<h2><span class="num">4.6</span>Métricas de validación y comparación</h2>
+<p>Las tres secciones anteriores construyeron, por separado, la
+compuerta <span class="math inline">\(U_{LMG}\)</span> (Cap. 1), el
+circuito de <em>annealing</em> discretizado y el modelo clásico de
+comparación. Esta última sección no construye nada nuevo: fija, con
+precisión operacional –es decir, diciendo exactamente qué cálculo hay
+que hacer, no solo el nombre de la cantidad–, cómo se miden las cinco
+variables dependientes ya definidas en el Cap. 1, para que ningún número
+se reporte más adelante sin que quede claro de dónde salió.</p>
+<section id="qué-significa-medir-este-circuito">
+<h3 class="unnumbered">Qué significa “medir” este circuito</h3>
+<p>Todas las métricas de esta sección se calculan a partir del mismo
+objeto: el estado final <span class="math inline">\(\ket{\psi(\tau)}\)</span> que entrega el circuito
+de <em>annealing</em> discretizado (sección anterior) tras sus <span class="math inline">\(M\)</span> pasos de Trotter. De él se puede
+extraer dos tipos de información, y conviene distinguirlos desde ahora
+porque cada métrica usa uno u otro:</p>
+<ul>
+<li><p><strong>Amplitudes exactas</strong>: como <span class="math inline">\(N\le8\)</span> (Cap. 1, Viabilidad), <span class="math inline">\(\ket{\psi(\tau)}\)</span> tiene a lo sumo <span class="math inline">\(2^8=256\)</span> componentes, un vector
+perfectamente manejable en una simulación clásica. Esto permite calcular
+valores esperados exactos y matrices densidad reducidas sin necesidad de
+muestrear.</p></li>
+<li><p><strong>Mediciones simuladas (<em>shots</em>)</strong>:
+proyección repetida de <span class="math inline">\(\ket{\psi(\tau)}\)</span> sobre la base
+computacional, exactamente como se haría en hardware real. Esto es
+necesario cuando queremos una cantidad que sea <em>directamente
+comparable</em> con el Monte Carlo clásico, que por construcción solo
+produce configuraciones clásicas de espín, nunca una amplitud
+cuántica.</p></li>
+</ul>
+</section>
+<section id="error-relativo-de-validación-varepsilon_textrel">
+<h3 class="unnumbered">Error relativo de validación <span class="math inline">\(\varepsilon_{\text{rel}}\)</span></h3>
+<p>Esta es la misma cantidad ya definida en el Cap. 1, <span class="math display">\[\varepsilon_{\text{rel}} = \frac{|E_{\text{sim}}
+- E_{\text{exacto}}|}{|E_{\text{exacto}}|}\times100\%,\]</span> pero se
+usa en <strong>dos puntos distintos</strong> del proyecto, con un <span class="math inline">\(E_{\text{exacto}}\)</span> diferente en cada uno,
+y no deben confundirse:</p>
+<ol>
+<li><p><strong>Validación de <span class="math inline">\(U_{LMG}\)</span></strong> (antes de tocar el
+Ising): <span class="math inline">\(E_{\text{sim}}\)</span> es la
+energía que entrega la compuerta <span class="math inline">\(U_{LMG}\)</span> construida en el Cap. 1, y <span class="math inline">\(E_{\text{exacto}}\)</span> es <span class="math inline">\(E_0(N,\lambda,\gamma,h)\)</span>, la energía
+exacta de <span class="math inline">\(H_{LMG}\)</span> obtenida por
+diagonalización en la base de Dicke (Parte 5). Esta comprobación no
+involucra todavía ningún Ising ni ningún <em>annealing</em>: solo
+verifica que la compuerta hace lo que se calculó que debía
+hacer.</p></li>
+<li><p><strong>Validación del protocolo completo de
+<em>annealing</em></strong>: <span class="math inline">\(E_{\text{sim}}=\braket{\psi(\tau)|H_{\text{Ising}}|\psi(\tau)}\)</span>
+(valor esperado exacto, calculable por la primera vía de la subsección
+anterior), y <span class="math inline">\(E_{\text{exacto}}\)</span> es
+la energía del estado fundamental del Ising cuántico <span class="math inline">\(1\)</span>D obtenida por transformación de
+Jordan–Wigner o diagonalización exacta (Cap. 1, Viabilidad) –un
+resultado semianalítico conocido para este modelo particular,
+independiente de cualquier simulación de este proyecto.</p></li>
+</ol>
+<p>Ambas validaciones deben superarse (<span class="math inline">\(\varepsilon_{\text{rel}}&lt;5\%\)</span>, Cap. 1)
+<em>antes</em> de interpretar cualquier resultado de comparación con
+Monte Carlo: si <span class="math inline">\(U_{LMG}\)</span> o el
+protocolo de <em>annealing</em> no reproducen la física exacta conocida,
+ninguna comparación posterior con el modelo clásico tendría sentido.</p>
+</section>
+<section id="probabilidad-de-éxito-p_s">
+<h3 class="unnumbered">Probabilidad de éxito <span class="math inline">\(P_s\)</span></h3>
+<p>Sea <span class="math inline">\(x^\ast\)</span> la configuración (o
+el conjunto de configuraciones, si el estado fundamental es degenerado)
+que minimiza la energía clásica de <span class="math inline">\(H_{\text{Ising}}\)</span>. Usando el segundo tipo
+de información de la primera subsección –mediciones repetidas–, la
+probabilidad de éxito se define como la fracción de mediciones que
+colapsan exactamente en <span class="math inline">\(x^\ast\)</span>:
+<span id="eq:success-probability"></span><span class="math display">\[P_s \;=\; \sum_{x\in\{x^\ast\}}
+|\braket{x|\psi(\tau)}|^2,
+\tag{4.35}\]</span> estimada en la práctica como la frecuencia relativa
+de <span class="math inline">\(x^\ast\)</span> sobre un número finito de
+<em>shots</em>. Como no fijamos de antemano en el Cap. 1 un umbral
+numérico para <span class="math inline">\(P_s\)</span> (queda
+expresamente pendiente en la tabla de operacionalización), proponemos
+aquí un criterio de comparación no arbitrario en vez de inventar un
+número: contrastar <span class="math inline">\(P_s\)</span> contra la
+<strong>probabilidad de éxito de un muestreo al azar</strong>, <span class="math display">\[P_s^{\text{azar}} \;=\;
+\frac{|\{x^\ast\}|}{2^N},\]</span> la probabilidad de acertar la
+configuración óptima adivinando uniformemente al azar entre las <span class="math inline">\(2^N\)</span> configuraciones posibles. Cualquier
+protocolo de <em>annealing</em> que no logre <span class="math inline">\(P_s\gg P_s^{\text{azar}}\)</span> no está
+aportando ninguna ventaja algorítmica real, sin importar qué tan alto
+parezca <span class="math inline">\(P_s\)</span> en términos absolutos.
+El Cap. 5 reportará <span class="math inline">\(P_s/P_s^{\text{azar}}\)</span> como cociente de
+referencia además del valor absoluto.</p>
+</section>
+<section id="diferencia-de-energía-delta-e-y-el-criterio-de-clasificación">
+<h3 class="unnumbered">Diferencia de energía <span class="math inline">\(\Delta E\)</span> y el criterio de
+clasificación</h3>
+<p>Para que <span class="math inline">\(\Delta E=E_{QA}-\langle
+E\rangle_{MC}\)</span> compare cosas comparables, <span class="math inline">\(E_{QA}\)</span> <strong>no</strong> puede ser el
+valor esperado cuántico <span class="math inline">\(\braket{\psi(\tau)|H_{\text{Ising}}|\psi(\tau)}\)</span>:
+el Monte Carlo clásico nunca produce una amplitud cuántica, solo
+configuraciones de espín clásicas y su energía clásica. Por eso <span class="math inline">\(E_{QA}\)</span> se define usando el segundo tipo
+de información (mediciones), evaluando la energía clásica de
+<em>cada</em> resultado medido y promediando sobre los <em>shots</em>,
+exactamente como se promediaría sobre las muestras de Metropolis: <span class="math display">\[E_{QA} \;=\; \Big\langle
+H_{\text{Ising}}^{\text{cl}}(x)\Big\rangle_{x\sim|\braket{x|\psi(\tau)}|^2},
+\qquad H_{\text{Ising}}^{\text{cl}}(x)=-J\sum_{\langle
+i,j\rangle}x_ix_j,\]</span> con <span class="math inline">\(x_i=\pm1\)</span> la configuración clásica
+obtenida al medir el qubit <span class="math inline">\(i\)</span>. Con
+<span class="math inline">\(E_{QA}\)</span> y <span class="math inline">\(\langle E\rangle_{MC}\)</span> definidos
+exactamente por el mismo tipo de promedio (uno sobre <em>shots</em>
+cuánticos, otro sobre sweeps de Metropolis), <span class="math inline">\(\Delta E\)</span> queda bien definida. Para
+clasificar el desempeño como <em>comparable</em> o <em>superior</em>
+(Cap. 1) sin decidirlo de forma subjetiva una vez vistos los números,
+fijamos aquí el criterio, usando el propio error estadístico del Monte
+Carlo, <span class="math inline">\(\sigma_{MC}\)</span> (la desviación
+estándar de la media sobre las mediciones, ya exigida por la skill
+<code>ising-montecarlo</code>), como vara de medir: <span class="math display">\[\text{Clasificación} =
+\begin{cases}
+\textbf{Superior}, &amp; \Delta E &lt; -\,2\sigma_{MC},\\
+\textbf{Comparable}, &amp; |\Delta E| \le 2\sigma_{MC},\\
+\textbf{Inferior}, &amp; \Delta E &gt; 2\sigma_{MC}.
+\end{cases}\]</span> El umbral de <span class="math inline">\(2\sigma_{MC}\)</span> (aproximadamente el <span class="math inline">\(95\%\)</span> de confianza bajo una distribución
+normal de los errores de muestreo) es una convención estadística
+estándar, no un número elegido para favorecer un resultado u otro.</p>
+</section>
+<section id="entropía-final-s_f-y-su-correlación-con-delta-e">
+<h3 class="unnumbered">Entropía final <span class="math inline">\(S_f\)</span> y su correlación con <span class="math inline">\(\Delta E\)</span></h3>
+<p><span class="math inline">\(S_f\)</span> se calcula con la misma
+fórmula de la Parte 5 de este trabajo, <span class="math inline">\(S_f=-\mathrm{Tr}(\rho_L\log_2\rho_L)\)</span>,
+evaluada ahora sobre <span class="math inline">\(\ket{\psi(\tau)}\)</span> en lugar del estado
+fundamental del LMG, con <span class="math inline">\(L=\lfloor
+N/2\rfloor\)</span> (la bipartición más informativa, siguiendo la misma
+convención de <a href="#ref-Latorre2005">Latorre et al.</a> ya usada en
+la Parte 5). Aquí aparece una diferencia honesta que conviene señalar:
+el atajo combinatorio de Dicke de la Parte 5 dependía de la simetría de
+permutación total del sector <span class="math inline">\(J=N/2\)</span>
+del LMG, simetría que el circuito de <em>annealing</em> <strong>no
+preserva</strong> (el acoplamiento de <span class="math inline">\(H_{\text{Ising}}\)</span> es a primeros vecinos,
+no “todos contra todos”). Por lo tanto <span class="math inline">\(\rho_L\)</span> aquí se calcula por la vía directa
+–traza parcial sobre las amplitudes exactas del vector de <span class="math inline">\(2^N\)</span> componentes–, perfectamente viable
+para <span class="math inline">\(N\le8\)</span>, pero conceptualmente
+distinta del cálculo de la Parte 5, no una reutilización literal de la
+ecuación (<a href="../cuantica/lmg-solucion-exacta.html#eq:hypergeom-weight">2.44</a>).</p>
+<p>Para estudiar la correlación que pide el Cap. 1 entre <span class="math inline">\(\Delta E\)</span> y <span class="math inline">\(S_f\)</span>, el procedimiento es: repetir el
+protocolo completo (circuito de <em>annealing</em> + comparación de
+Monte Carlo) variando un parámetro de control –candidatos naturales son
+el tiempo total de <em>annealing</em> <span class="math inline">\(\tau\)</span>, el número de pasos de Trotter <span class="math inline">\(M\)</span>, o el propio <span class="math inline">\(N\)</span> del barrido de la Parte 6–, registrando
+el par <span class="math inline">\((\Delta E_k, S_{f,k})\)</span> en
+cada una de las <span class="math inline">\(n\)</span> corridas <span class="math inline">\(k=1,\dots,n\)</span>. La tendencia conjunta no se
+deja como una noción cualitativa (“se ve una tendencia”): se cuantifica
+con el coeficiente de correlación de Pearson, <span id="eq:pearson-r"></span><span class="math display">\[r \;=\;
+\frac{\displaystyle\sum_{k=1}^n\big(\Delta E_k-\overline{\Delta
+E}\big)\big(S_{f,k}-\overline{S_f}\big)}{\sqrt{\displaystyle\sum_{k=1}^n\big(\Delta
+E_k-\overline{\Delta E}\big)^2}\
+\sqrt{\displaystyle\sum_{k=1}^n\big(S_{f,k}-\overline{S_f}\big)^2}}\,,\qquad
+r\in[-1,1],
+\tag{4.36}\]</span> con <span class="math inline">\(\overline{\Delta
+E}=\frac1n\sum_k\Delta E_k\)</span> y <span class="math inline">\(\overline{S_f}=\frac1n\sum_k S_{f,k}\)</span> los
+promedios muestrales sobre las <span class="math inline">\(n\)</span>
+corridas –la covarianza muestral de <span class="math inline">\((\Delta
+E,S_f)\)</span> normalizada por el producto de sus desviaciones estándar
+muestrales–. Un valor <span class="math inline">\(|r|\)</span> cercano a
+<span class="math inline">\(1\)</span> indicaría que el entrelazamiento
+generado por el circuito (<span class="math inline">\(S_f\)</span>)
+explica, de forma (anti)proporcional, la diferencia de energía frente al
+Monte Carlo clásico; un <span class="math inline">\(|r|\)</span> cercano
+a <span class="math inline">\(0\)</span> indicaría que ambas cantidades
+varían de forma esencialmente independiente en el rango de parámetros
+explorado. Ninguno de los dos casos se descarta de antemano: fijar aquí
+un valor esperado de <span class="math inline">\(r\)</span> sería
+anticipar un resultado antes de calcularlo, exactamente lo que este
+proyecto se prohíbe. El diagrama de dispersión <span class="math inline">\((\Delta E_k, S_{f,k})\)</span> acompaña siempre al
+valor de <span class="math inline">\(r\)</span> en el Cap. 5, porque
+<span class="math inline">\(r\)</span> por sí solo –al ser una medida
+estrictamente <em>lineal</em>– podría ocultar una relación real pero no
+lineal entre ambas variables.</p>
+<p>El código que implementa las cinco métricas anteriores está repartido
+entre <code>Claude/annealing.py</code> y
+<code>Claude/suzuki_trotter_mc.py</code>. <span class="math inline">\(P_s\)</span> (ecuación (<a href="#eq:success-probability">4.35</a>)) y <span class="math inline">\(P_s^{\text{azar}}\)</span>:</p>
+<pre><code>def success_probability(psi, N, periodic=True):
+    """P_s: suma de |amplitud|^2 de las configuraciones que
+    minimizan la energia clasica (dos minimos degenerados si J&gt;0:
+    todo +1 y todo -1)."""
+    probs = np.abs(psi) ** 2
+    return float(probs[0] + probs[2 ** N - 1])
+
+
+def random_guess_probability(N):
+    """P_s^azar: 2 configuraciones optimas de 2**N posibles."""
+    return 2.0 / (2 ** N)</code></pre>
+<p><span class="math inline">\(E_{QA}\)</span>, el promedio de la
+energía clásica sobre la distribución de medición <span class="math inline">\(|\braket{x|\psi(\tau)}|^2\)</span> –el mismo tipo
+de promedio que <code>suzuki_trotter_mc.classical_bond_energy</code>
+calcula del lado del Monte Carlo, lo que hace a ambos directamente
+comparables en <span class="math inline">\(\Delta E\)</span>–:</p>
+<pre><code>def energy_expectation(psi, N, J, periodic=True):
+    """E_QA: promedio de la energia clasica sobre |&lt;x|psi&gt;|^2."""
+    probs = np.abs(psi) ** 2
+    E = 0.0
+    for idx, p in enumerate(probs):
+        if p &lt; 1e-14:
+            continue
+        E += p * classical_ising_energy_from_index(idx, N, J, periodic)
+    return E</code></pre>
+<p>Y, finalmente, el criterio de clasificación
+Superior/Comparable/Inferior fijado más arriba, usando <span class="math inline">\(2\sigma_{MC}\)</span> como vara de medir:</p>
+<pre><code>def classify_performance(E_QA, E_mc, E_mc_stderr):
+    """Superior / Comparable / Inferior, usando 2*sigma_MC."""
+    delta_E = E_QA - E_mc
+    if delta_E &lt; -2.0 * E_mc_stderr:
+        etiqueta = "Superior"
+    elif abs(delta_E) &lt;= 2.0 * E_mc_stderr:
+        etiqueta = "Comparable"
+    else:
+        etiqueta = "Inferior"
+    return delta_E, etiqueta</code></pre>
+<p><span class="math inline">\(\varepsilon_{\text{rel}}\)</span> no
+necesita código propio más allá de la fórmula ya dada en el Cap. 1: se
+evalúa directamente sobre <span class="math inline">\(E_{QA}\)</span>
+(código anterior) o sobre la fidelidad de
+<code>quantum_circuit.fidelity</code> (Sección <a href="diseno-ulmg.html#sec:cap4-lmg">4.1</a>), según cuál de las dos validaciones se
+esté haciendo. <span class="math inline">\(S_f\)</span> reutiliza, sin
+modificación, <code>lmg.entanglement_entropy</code> (Sección <a href="diseno-ulmg.html#sec:cap4-lmg">4.1</a>), evaluada sobre el estado final del
+circuito de <em>annealing</em> en lugar del estado fundamental del
+LMG.</p>
+</section>
+<section id="cómo-se-correlacionan-entre-sí-las-cinco-variables">
+<h3 class="unnumbered">Cómo se correlacionan entre sí las cinco
+variables</h3>
+<p>Ninguna de las cinco variables anteriores se calcula de forma
+aislada: todas comparten insumos con al menos otra, y esa dependencia
+cruzada es precisamente lo que permite, más adelante, interpretar los
+resultados del Cap. 5 como un conjunto coherente y no como cinco números
+sueltos. La tabla siguiente hace explícita esa red de dependencias –qué
+sección y qué ecuación entrega cada insumo, y con qué otra variable se
+combina–, cerrando el ciclo abierto por el diagrama de la apertura de
+este capítulo (Figura <a href="diseno-ulmg.html#fig:pipeline-cap4">4.1</a>):</p>
+<div id="tab:correlacion-variables">
+<div class="tabla"><table>
+<caption><strong>Tabla 4.3.</strong> Red de dependencias entre las cinco
+variables dependientes del Cap. 1. Nótese que <span class="math inline">\(\Delta E\)</span> y <span class="math inline">\(S_f\)</span> son las únicas dos que dependen, cada
+una por su lado, de <em>ambas</em> ramas del diagrama de la Figura <a href="diseno-ulmg.html#fig:pipeline-cap4">4.1</a> –por eso, y no por casualidad, son
+precisamente las dos que el Cap. 1 pidió correlacionar entre
+sí.</caption>
+<thead>
+<tr class="header cabeza">
+<th style="text-align: center;"><span class="c-blanco"><strong>Variable</strong></span></th>
+<th style="text-align: left;"><span class="c-blanco"><strong>Insumos
+(sección, ecuación)</strong></span></th>
+<th style="text-align: left;"><span class="c-blanco"><strong>Se
+combina con</strong></span></th>
+<th style="text-align: left;"><span class="c-blanco"><strong>Rol</strong></span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(S\)</span></td>
+<td style="text-align: left;">estado fundamental de <span class="math inline">\(H_{LMG}\)</span> (Sección <a href="diseno-ulmg.html#sec:cap4-lmg">4.1</a>, <code>entanglement_entropy</code>)</td>
+<td style="text-align: left;"><span class="math inline">\(S_f\)</span>
+(mismo estimador, estado distinto)</td>
+<td style="text-align: left;">validación de <span class="math inline">\(U_{LMG}\)</span> (PE1)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(\varepsilon_{\text{rel}}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(E_0\)</span>
+exacto (Sección <a href="diseno-ulmg.html#sec:cap4-lmg">4.1</a>) o <span class="math inline">\(E_{QA}\)</span> (Sección <a href="#sec:cap4-metricas">4.6</a>) vs. referencia exacta
+correspondiente</td>
+<td style="text-align: left;">— (es en sí misma un criterio de corte,
+<span class="math inline">\(&lt;5\%\)</span>)</td>
+<td style="text-align: left;">compuerta de paso antes de interpretar
+cualquier otro número</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(P_s\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\ket{\psi(\tau)}\)</span> (Sección <a href="diseno-annealing.html#sec:cap4-annealing">4.4</a>), Ec. (<a href="#eq:success-probability">4.35</a>)</td>
+<td style="text-align: left;"><span class="math inline">\(P_s^{\text{azar}}=2/2^N\)</span></td>
+<td style="text-align: left;">validación del protocolo de
+<em>annealing</em> (PE2)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(\Delta
+E\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(E_{QA}\)</span> de <span class="math inline">\(\ket{\psi(\tau)}\)</span> (Sección <a href="diseno-annealing.html#sec:cap4-annealing">4.4</a>) <em>y</em> <span class="math inline">\(\langle E\rangle_{MC},\sigma_{MC}\)</span>
+(Sección <a href="#sec:cap4-suzuki">4.5</a>)</td>
+<td style="text-align: left;"><span class="math inline">\(S_f\)</span>
+(Ec. (<a href="#eq:pearson-r">4.36</a>))</td>
+<td style="text-align: left;">la única variable que combina la rama
+cuántica <em>y</em> la clásica (PE3)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(S_f\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\ket{\psi(\tau)}\)</span> (Sección <a href="diseno-annealing.html#sec:cap4-annealing">4.4</a>), misma fórmula que <span class="math inline">\(S\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\Delta
+E\)</span> (Ec. (<a href="#eq:pearson-r">4.36</a>))</td>
+<td style="text-align: left;">candidata a explicar las diferencias
+cuántico–clásicas (PE3)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="caja roja">
+<p class="caja-t">Resumen: nada queda ambiguo antes de simular</p>
+<p>Con esta sección, las cinco variables dependientes del Cap. 1 (<span class="math inline">\(\varepsilon_{\text{rel}}\)</span>, <span class="math inline">\(S\)</span>, <span class="math inline">\(P_s\)</span>, <span class="math inline">\(\Delta
+E\)</span>, <span class="math inline">\(S_f\)</span>) tienen ahora una
+definición operacional completa: qué se mide, sobre qué estado, con qué
+fórmula, y contra qué se compara –y, como se mostró a lo largo de este
+capítulo, cada fórmula tiene ya su traducción exacta a código en
+<code>Claude/{lmg,quantum_circuit,annealing,suzuki_trotter_mc}.py</code>.
+El Cap. 4 (Diseño del Algoritmo) queda así completamente cerrado
+–Hamiltoniano, circuito, mapeo clásico, métricas, y el código que los
+implementa–, sin ningún paso conceptual ni de implementación pendiente.
+Lo que resta es ejecutar sistemáticamente estas piezas ya construidas y
+reportar los números resultantes, que es exactamente el contenido del
+Cap. 5.</p>
+</div>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Latorre2005" role="listitem">
+Latorre, José I., Román Orús, Enrique Rico, y Julien Vidal. 2005.
+<span>«Entanglement entropy in the Lipkin-Meshkov-Glick model»</span>.
+<em>Physical Review A</em> 71: 064101. <a href="https://doi.org/10.1103/PhysRevA.71.064101">https://doi.org/10.1103/PhysRevA.71.064101</a>.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="diseno-annealing.html"><small>Anterior</small><span>Trotterización del protocolo de annealing</span></a><a class="sig" href="resultados.html"><small>Siguiente</small><span>Resultados y validación</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#sec:cap4-suzuki"><b>4.5</b>Mapeo de Suzuki–Trotter y simulación de Monte Carlo clásica</a></li><li class="t3"><a href="#por-qué-necesitamos-este-mapeo">Por qué necesitamos este mapeo</a></li><li class="t3"><a href="#el-mismo-truco-de-antes-pero-en-tiempo-imaginario">El mismo truco de antes, pero en tiempo
+imaginario</a></li><li class="t3"><a href="#planteando-el-hamiltoniano-cuántico-a-mapear">Planteando el Hamiltoniano cuántico a mapear</a></li><li class="t3"><a href="#de-operadores-a-números-insertando-bases-de-espín-clásico">De operadores a números: insertando bases de
+espín clásico</a></li><li class="t3"><a href="#la-capa-diagonal-fácil-porque-h_2-ya-está-en-la-base-correcta">La capa diagonal: fácil, porque \(H_2\) ya está en la base correcta</a></li><li class="t3"><a href="#la-capa-que-conecta-rebanadas-aquí-es-donde-aparecen-las-oscilaciones-de-rabi">La capa que conecta rebanadas: aquí es donde
+aparecen las oscilaciones de Rabi</a></li><li class="t3"><a href="#el-resultado-final-un-ising-clásico-2d-listo-para-metropolis">El resultado final: un Ising clásico 2D, listo
+para Metropolis</a></li><li class="t2"><a href="#sec:cap4-metricas"><b>4.6</b>Métricas de validación y comparación</a></li><li class="t3"><a href="#qué-significa-medir-este-circuito">Qué significa “medir” este circuito</a></li><li class="t3"><a href="#error-relativo-de-validación-varepsilon_textrel">Error relativo de validación \(\varepsilon_{\text{rel}}\)</a></li><li class="t3"><a href="#probabilidad-de-éxito-p_s">Probabilidad de éxito \(P_s\)</a></li><li class="t3"><a href="#diferencia-de-energía-delta-e-y-el-criterio-de-clasificación">Diferencia de energía \(\Delta E\) y el criterio de
+clasificación</a></li><li class="t3"><a href="#entropía-final-s_f-y-su-correlación-con-delta-e">Entropía final \(S_f\) y su correlación con \(\Delta E\)</a></li><li class="t3"><a href="#cómo-se-correlacionan-entre-sí-las-cinco-variables">Cómo se correlacionan entre sí las cinco
+variables</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

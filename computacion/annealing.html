@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quantum annealing y Monte Carlo — Computación cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Quantum annealing y Monte Carlo — Fundamentos geométricos del annealing, mapeo de Suzuki–Trotter y la métrica ΔE."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Computación cuántica">
+      <a class="ts-curso-t" href="../computacion-cuantica.html">Computación cuántica</a>
+      <ol><li><a href="planteamiento.html"><b>1</b><span>Planteamiento del problema</span></a></li><li><a href="circuito-lmg.html"><b>2.4.10</b><span>Circuito cuántico generado por el Hamiltoniano LMG</span></a></li><li><a href="algoritmos.html"><b>2.5</b><span>Software y algoritmos cuánticos</span></a></li><li aria-current="page"><a href="annealing.html"><b>2.6</b><span>Quantum annealing y Monte Carlo</span></a></li><li><a href="metodologia.html"><b>3</b><span>Metodología</span></a></li><li><a href="laboratorio.html"><b>3.10</b><span>Laboratorio de juguete</span></a></li><li><a href="diseno-ulmg.html"><b>4.1</b><span>Solución del modelo LMG y construcción de U_LMG</span></a></li><li><a href="diseno-rabi.html"><b>4.2</b><span>Del Hamiltoniano al pulso de Rabi</span></a></li><li><a href="diseno-hilo.html"><b>4.3</b><span>El hilo del estado</span></a></li><li><a href="diseno-annealing.html"><b>4.4</b><span>Trotterización del protocolo de annealing</span></a></li><li><a href="diseno-montecarlo.html"><b>4.5</b><span>Suzuki–Trotter, Monte Carlo y métricas</span></a></li><li><a href="resultados.html"><b>5</b><span>Resultados y validación</span></a></li><li><a href="codigo.html"><b>A</b><span>Documentación del código fuente</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Computación cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../computacion-cuantica.html">Computación cuántica</a><i>·</i><span>2.6</span></p>
+        <h1>Quantum annealing y Monte Carlo</h1>
+        <p class="ts-lema">Fundamentos geométricos del annealing, mapeo de Suzuki–Trotter y la métrica ΔE.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="2.6" id="quantum-annealing-y-métodos-clásicos-de-monte-carlo">
+
+<p>Todo lo construido hasta aquí –el Hamiltoniano LMG, sus estados
+coherentes de espín, su transición de fase cuántica, las compuertas
+<span class="math inline">\(U_{LMG}\)</span> que de él se derivan, y por
+separado la transición de fase térmica del Ising clásico– converge en
+esta sección hacia una sola pregunta, la que en realidad motiva toda la
+tesis (Cap. 1, Objetivo General): dado un circuito cuántico construido
+con esas compuertas, ¿puede resolver el problema de optimización del
+Ising mejor, igual, o peor que un método puramente clásico? Responderla
+exige tres piezas, en orden: (1) qué significa, físicamente y
+geométricamente, que un circuito cuántico “resuelva” un problema de
+optimización (<em>quantum annealing</em>); (2) cómo se construye, con el
+mismo rigor, un competidor clásico que resuelva <em>el mismo</em>
+problema cuántico, no una versión simplificada de él (mapeo de
+Suzuki–Trotter); y (3) con qué vara, exacta y no ambigua, se compara a
+ambos. Esta sección desarrolla las tres ideas físicas; su traducción
+completa a ecuaciones, circuito y código ya se hizo, con el detalle
+necesario, en el Cap. 4 (Diseño del Algoritmo) –aquí no se repite esa
+derivación, se construye la intuición que la hace necesaria.</p>
+<section data-num="2.6.1" id="fundamentos-geométricos-del-quantum-annealing">
+<h2><span class="num">2.6.1</span>Fundamentos geométricos del quantum annealing</h2>
+<section id="una-analogía-física-recocido-térmico-vs.-recocido-cuántico">
+<h3 class="unnumbered">Una analogía física: recocido térmico
+vs. recocido cuántico</h3>
+<p>El <em>quantum annealing</em> toma su nombre –y buena parte de su
+intuición– del <strong>recocido simulado</strong> (<em>simulated
+annealing</em>), un método clásico de optimización ya familiar en este
+trabajo: es, de hecho, exactamente lo que hace el algoritmo de
+Metropolis cuando se recorre un barrido de temperaturas decrecientes
+(Cap. 2, Ising clásico). En el recocido simulado, el sistema explora el
+paisaje de energía saltando aleatoriamente entre configuraciones, con
+una probabilidad de aceptar un salto “cuesta arriba” que depende de la
+temperatura <span class="math inline">\(T\)</span>: a temperatura alta
+puede saltar por encima de casi cualquier barrera de energía; al
+enfriar, esos saltos se vuelven raros, y el sistema queda atrapado en el
+mínimo más cercano –con suerte, el global–. La limitación física de este
+mecanismo es clara: si el paisaje de energía tiene una barrera
+<strong>angosta pero muy alta</strong>, el sistema necesita temperatura
+suficiente para saltarla <em>por encima</em>, y saltar por encima de una
+barrera alta es costoso sin importar cuán angosta sea.</p>
+<p>El <em>quantum annealing</em> ofrece un mecanismo físico distinto
+para el mismo problema: en lugar de subir por encima de la barrera con
+energía térmica, el sistema puede atravesarla por <strong>efecto
+túnel</strong>, un fenómeno genuinamente cuántico sin análogo clásico.
+El efecto túnel no “sabe” qué tan alta es una barrera angosta –su
+probabilidad depende del <em>área</em> bajo la barrera, ancho por alto–,
+así que para barreras angostas puede ser dramáticamente más eficiente
+que trepar por encima de ellas térmicamente. Esta es la motivación
+física original del método, propuesto por <a href="#ref-Kadowaki1998">Kadowaki y Nishimori</a> (1998) precisamente
+para el modelo de Ising con campo transverso que ocupa esta tesis, y es
+la razón concreta –no una analogía vaga– por la que cabe preguntarse si
+el protocolo cuántico de este trabajo puede superar a su competidor
+térmico clásico.</p>
+</section>
+<section id="de-dónde-salen-h_0-y-h_textising-qué-es-exactamente-un-campo-transverso">
+<h3 class="unnumbered">De dónde salen <span class="math inline">\(H_0\)</span> y <span class="math inline">\(H_{\text{Ising}}\)</span>: qué es, exactamente, un
+campo transverso</h3>
+<p>Antes de interpolar dos Hamiltonianos hace falta tenerlos, y ninguno
+de los dos se postula de la nada: ambos se arman con la misma receta ya
+usada para cualquier Hamiltoniano de un qubit desde la sección
+<em>Nuestra mesa de trabajo</em> de este capítulo, <span class="math inline">\(\hat H=\vec
+a\cdot\vec\sigma=a_x\sigma_x+a_y\sigma_y+a_z\sigma_z\)</span> (más un
+término de identidad, aquí irrelevante), donde cada coeficiente <span class="math inline">\(a_i\)</span> es la contribución a la energía de
+una medición a lo largo del eje <span class="math inline">\(i\)</span>.
+La base computacional <span class="math inline">\(\{\ket0,\ket1\}\)</span> de este trabajo es, por
+convención, la de los autoestados de <span class="math inline">\(\sigma_z\)</span> (<span class="math inline">\(\sigma_z\ket0=+\ket0\)</span>, <span class="math inline">\(\sigma_z\ket1=-\ket1\)</span>, consecuencia
+directa de la matriz <span class="math inline">\(\sigma_z=\text{diag}(1,-1)\)</span> ya dada en
+este capítulo): es el eje a lo largo del cual se <em>mide</em>. Un
+Hamiltoniano que solo contenga términos <span class="math inline">\(a_z\sigma_z\)</span> es diagonal en esa base –no
+mezcla <span class="math inline">\(\ket0\)</span> con <span class="math inline">\(\ket1\)</span>–, así que bajo su evolución cada
+estado computacional solo acumula una fase, nunca se transforma en una
+superposición de otro. Un Hamiltoniano así, por sí solo, no puede
+protagonizar ningún proceso de búsqueda: la población de probabilidad
+nunca se mueve entre configuraciones.</p>
+<p>Un <strong>campo transverso</strong> es, por definición, un término
+<span class="math inline">\(a_x\sigma_x\)</span> (o <span class="math inline">\(a_y\sigma_y\)</span>) –transversal, es decir
+perpendicular, al eje <span class="math inline">\(z\)</span> de
+medición–, y es indispensable precisamente porque <em>no conmuta</em>
+con <span class="math inline">\(\sigma_z\)</span> (<span class="math inline">\([\sigma_x,\sigma_z]\neq0\)</span>): es el único
+tipo de término capaz de inducir transiciones reales entre <span class="math inline">\(\ket0\)</span> y <span class="math inline">\(\ket1\)</span>, de mezclarlos en una superposición
+genuina. Esta ya es una idea familiar en esta tesis con otro nombre: es
+exactamente el papel que cumple <span class="math inline">\(h\)</span>
+en el LMG (Cap. 1, <span class="math inline">\(H_{LMG}=-\frac{\lambda}{N}J_x^2-hJ_z\)</span>,
+donde <span class="math inline">\(h\)</span> acopla en <span class="math inline">\(J_z\)</span> –ahí el eje transverso a la
+interacción colectiva <span class="math inline">\(J_x^2\)</span> es
+distinto, pero la lógica de “qué eje induce transiciones” es la misma–),
+y es también, literalmente, el mecanismo físico de una
+<strong>oscilación de Rabi resonante</strong> sobre un ion atrapado, ya
+derivado con todo detalle en la sección <em>Rotaciones – Prescripción de
+Feynman</em> de este capítulo.</p>
+<p>Esa derivación anterior permite armar <span class="math inline">\(H_0\)</span> sin ningún paso nuevo. Considérese un
+solo qubit bajo un campo transverso constante de magnitud <span class="math inline">\(\Gamma\)</span> (unidades de energía, con <span class="math inline">\(\hbar\equiv1\)</span> como en el resto de este
+trabajo): <span class="math display">\[h_i =
+-\Gamma\,\sigma_i^x.\]</span> Su evolución durante un intervalo breve
+<span class="math inline">\(dt\)</span> es <span class="math inline">\(e^{-ih_i\,dt}=e^{i\Gamma\,dt\,\sigma_i^x}\)</span>,
+que es exactamente la fórmula general de rotación <span class="math inline">\(\hat R(\hat n,\theta)=e^{-i\frac\theta2(\hat
+n\cdot\vec\sigma)}\)</span> (Ec. (<a href="../cuantica/fundamentos.html#eq:su2-rotation-operator">2.7</a>), subsección <em>Grupo
+SU(2)</em>) particularizada a <span class="math inline">\(\hat n=\hat
+x\)</span> y evaluada en <span class="math inline">\(\theta=-2\Gamma\,dt\)</span>: <span class="math display">\[e^{-ih_i\,dt} = \hat R_x(-2\Gamma\,dt).\]</span>
+Esta no es una analogía: es, símbolo por símbolo, la línea
+<code>theta_rx = -2.0 * (1.0 - s_k) * Gamma * dt</code> de
+<code>annealing.py</code> (Cap. 4) una vez que se recuerda que, dentro
+del protocolo completo, <span class="math inline">\(\Gamma\)</span> se
+reemplaza por su valor efectivo <span class="math inline">\((1-s_k)\Gamma\)</span> en el paso <span class="math inline">\(k\)</span> (subsección siguiente). El campo
+transverso <strong>es</strong>, físicamente, el mismo pulso de Rabi
+resonante que ya generaba las compuertas de rotación de un qubit en todo
+este trabajo; lo único nuevo aquí es aplicarlo a los <span class="math inline">\(N\)</span> qubits <strong>a la vez</strong> y de
+forma <strong>idéntica</strong> –un único pulso colectivo, no <span class="math inline">\(N\)</span> pulsos independientes, la misma
+filosofía “todos a la vez” que ya motivó el pulso Mølmer–Sørensen del
+LMG–, lo que arma <span class="math display">\[H_0 = \sum_{i=1}^N h_i =
+-\Gamma\sum_{i=1}^N \sigma_i^x.\]</span> Su estado fundamental es <span class="math inline">\(\ket{+}^{\otimes N}\)</span> –el producto de <span class="math inline">\(N\)</span> copias del autoestado <span class="math inline">\(+1\)</span> de <span class="math inline">\(\sigma_x\)</span>, que en la base computacional es
+<span class="math inline">\(\frac{1}{\sqrt2}(\ket0+\ket1)\)</span> en
+cada qubit–, y se prepara con una sola capa de Hadamard: ningún esfuerzo
+de optimización ahí, exactamente el Hamiltoniano
+<strong>trivial</strong> que el protocolo necesita como punto de
+partida.</p>
+</section>
+<section id="la-oscilación-de-rabi-viendo-paso-a-paso-cómo-la-evolución-temporal-logra-lo-que-se-quiere">
+<h3 class="unnumbered">La oscilación de Rabi: viendo, paso a paso, cómo
+la evolución temporal logra lo que se quiere</h3>
+<p>Todo lo anterior identificó <em>qué</em> operador es <span class="math inline">\(h_i=-\Gamma\sigma_i^x\)</span> y a qué compuerta
+equivale tras un tiempo <span class="math inline">\(dt\)</span>, pero no
+<em>cómo</em> ese Hamiltoniano mueve físicamente al qubit de un estado a
+otro en el tiempo. Vale la pena verlo con todo detalle una sola vez, y
+por más de un camino, porque es el mecanismo dinámico que sostiene,
+literalmente, cada compuerta de rotación usada en esta tesis. Tómese un
+solo qubit, inicialmente en <span class="math inline">\(\ket{\psi(0)}=\ket0\)</span>, evolucionando bajo
+<span class="math inline">\(h=-\Gamma\sigma_x\)</span> constante.</p>
+</section>
+<section id="primer-camino-resolver-la-ecuación-de-schrödinger-componente-a-componente">
+<h3 class="unnumbered">Primer camino: resolver la ecuación de
+Schrödinger componente a componente</h3>
+<p>Escribiendo el estado como <span class="math inline">\(\ket{\psi(t)}=c_0(t)\ket0+c_1(t)\ket1\)</span> y
+la ecuación de Schrödinger <span class="math inline">\(i\,d_t\ket{\psi(t)}=h\ket{\psi(t)}\)</span>
+explícitamente en componentes, con <span class="math inline">\(h=-\Gamma\sigma_x=-\Gamma\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}\)</span>:
+<span class="math display">\[i\,\dot c_0(t) = -\Gamma\,c_1(t), \qquad
+i\,\dot c_1(t) = -\Gamma\,c_0(t),\]</span> un sistema de dos ecuaciones
+diferenciales lineales de primer orden, acopladas, con condición inicial
+<span class="math inline">\(c_0(0)=1\)</span>, <span class="math inline">\(c_1(0)=0\)</span> (el qubit parte exactamente en
+<span class="math inline">\(\ket0\)</span>). Se desacopla derivando la
+primera respecto de <span class="math inline">\(t\)</span> y
+sustituyendo la segunda –dividiendo ambas ecuaciones entre <span class="math inline">\(i\)</span> primero, usando <span class="math inline">\(1/i=-i\)</span>–: <span class="math display">\[\dot c_0 = i\Gamma c_1, \qquad \dot c_1 = i\Gamma
+c_0 \qquad\Longrightarrow\qquad \ddot c_0 = i\Gamma\,\dot c_1 =
+i\Gamma(i\Gamma c_0) = -\Gamma^2 c_0.\]</span> La ecuación <span class="math inline">\(\ddot c_0+\Gamma^2c_0=0\)</span> es la de un
+<strong>oscilador armónico simple</strong> –la misma estructura
+matemática que un péndulo o un resorte, ahora para una amplitud de
+probabilidad–, con solución general <span class="math inline">\(c_0(t)=A\cos(\Gamma t)+B\sin(\Gamma t)\)</span>.
+Las condiciones iniciales fijan las dos constantes sin ambigüedad: <span class="math inline">\(c_0(0)=1\Rightarrow A=1\)</span>, y <span class="math inline">\(\dot c_0(0)=i\Gamma c_1(0)=0\Rightarrow
+B=0\)</span> (derivando <span class="math inline">\(A\cos(\Gamma
+t)+B\sin(\Gamma t)\)</span> en <span class="math inline">\(t=0\)</span>
+se obtiene <span class="math inline">\(B\Gamma\)</span>). Así, <span class="math inline">\(c_0(t)=\cos(\Gamma t)\)</span>, y sustituyendo de
+vuelta en <span class="math inline">\(\dot c_0=i\Gamma c_1\)</span>:
+<span class="math display">\[c_1(t) = \frac{\dot c_0(t)}{i\Gamma} =
+\frac{-\Gamma\sin(\Gamma t)}{i\Gamma} = i\sin(\Gamma t)
+\qquad(\text{usando } -1/i=i),\]</span> es decir, <span class="math display">\[\ket{\psi(t)} = \cos(\Gamma t)\,\ket0 +
+i\sin(\Gamma t)\,\ket1,\]</span> obtenido aquí resolviendo la ecuación
+de Schrödinger componente a componente, sin ningún atajo de álgebra de
+operadores.</p>
+</section>
+<section id="segundo-camino-diagonalizar-el-hamiltoniano">
+<h3 class="unnumbered">Segundo camino: diagonalizar el Hamiltoniano</h3>
+<p>El mismo resultado se obtiene más rápido –aunque con menos detalle
+intermedio– escribiendo <span class="math inline">\(\ket0\)</span> en la
+base propia de <span class="math inline">\(\sigma_x\)</span>, <span class="math inline">\(\ket0=\frac{1}{\sqrt2}(\ket{+}+\ket{-})\)</span>
+(autovalores <span class="math inline">\(\pm1\)</span> de <span class="math inline">\(h=-\Gamma\sigma_x\)</span>, es decir energías
+<span class="math inline">\(\mp\Gamma\)</span>), evolucionando cada
+autoestado con su propia fase, <span class="math inline">\(e^{-iht}\ket{\pm}=e^{\pm i\Gamma
+t}\ket{\pm}\)</span>, y deshaciendo el cambio de base: <span class="math display">\[\ket{\psi(t)} = e^{i\Gamma t\sigma_x}\ket0 =
+\frac{e^{i\Gamma t}\ket{+}+e^{-i\Gamma t}\ket{-}}{\sqrt2} = \cos(\Gamma
+t)\,\ket0 \;+\; i\sin(\Gamma t)\,\ket1.\]</span></p>
+</section>
+<section id="tercer-camino-la-exponencial-del-operador-y-un-cruce-de-caminos">
+<h3 class="unnumbered">Tercer camino: la exponencial del operador, y un
+cruce de caminos</h3>
+<p>Un tercer camino, sin resolver ninguna ecuación diferencial, es
+expandir directamente <span class="math inline">\(e^{i\Gamma
+t\sigma_x}\)</span> en serie de Taylor y usar <span class="math inline">\(\sigma_x^2=\mathbb I\)</span> –exactamente el
+mismo truco algebraico ya usado en la sección <em>Rotaciones –
+Prescripción de Feynman</em> para obtener <span class="math inline">\(\hat R_y(\theta)\)</span> a partir de <span class="math inline">\(\sigma_y^2=\mathbb I\)</span>–, que separa la
+serie en potencias pares e impares: <span class="math inline">\(e^{i\Gamma t\sigma_x}=\cos(\Gamma t)\,\mathbb
+I+i\sin(\Gamma t)\,\sigma_x\)</span>. Aplicando esto a <span class="math inline">\(\ket0=\begin{pmatrix}1\\0\end{pmatrix}\)</span> se
+recupera, por tercera vez y de tres maneras independientes, exactamente
+el mismo <span class="math inline">\(\ket{\psi(t)}\)</span>. Esta
+tercera vía es, además, la que conecta directamente con la fórmula
+general de rotación ya establecida (Ec. (<a href="../cuantica/fundamentos.html#eq:su2-rotation-operator">2.7</a>)): <span class="math inline">\(e^{i\Gamma t\sigma_x}=\hat R_x(-2\Gamma
+t)\)</span>, la misma identidad usada más arriba para pasar de <span class="math inline">\(h_i\)</span> a la compuerta <span class="math inline">\(\hat R_x(-2\Gamma\,dt)\)</span>. Que tres caminos
+–ecuaciones diferenciales, diagonalización, y álgebra de operadores–
+lleguen exactamente al mismo resultado no es una casualidad que dependa
+de este problema en particular: es la garantía, ya discutida en el
+Cap. 1, de que la ecuación de Schrödinger con Hamiltoniano constante
+tiene una única solución para una condición inicial dada.</p>
+<p>La probabilidad de encontrar el qubit en <span class="math inline">\(\ket1\)</span> al medirlo, <span class="math inline">\(P_1(t)=|\!\braket{1|\psi(t)}\!|^2\)</span>, es
+entonces <span id="eq:rabi-oscillation"></span><span class="math display">\[P_1(t) = \sin^2(\Gamma t),
+\tag{2.65}\]</span> la <strong>oscilación de Rabi</strong>: la población
+del qubit oscila, sinusoidalmente y sin pérdida (el proceso es unitario,
+<span class="math inline">\(P_0(t)+P_1(t)=1\)</span> en todo momento),
+entre <span class="math inline">\(\ket0\)</span> y <span class="math inline">\(\ket1\)</span>, a una tasa fijada enteramente por
+<span class="math inline">\(\Gamma\)</span>.</p>
+<div class="centro">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-a344e61693.svg"/></p>
+<p class="leyenda">
+<strong>Figura 2.33.</strong> Oscilación de Rabi (Ec. (<a href="#eq:rabi-oscillation">2.65</a>)): probabilidad <span class="math inline">\(P_1(t)=\sin^2(\Gamma t)\)</span> de medir <span class="math inline">\(\ket1\)</span> tras evolucionar <span class="math inline">\(\ket0\)</span> bajo el campo transverso <span class="math inline">\(h=-\Gamma\sigma_x\)</span>, para un qubit aislado.
+La población pasa de <span class="math inline">\(0\)</span> a <span class="math inline">\(1\)</span> y de vuelta a <span class="math inline">\(0\)</span>, periódicamente, con período <span class="math inline">\(\pi/\Gamma\)</span>: exactamente lo que un pulso
+de Rabi resonante logra experimentalmente sobre un ion atrapado.
+</p>
+<p><span id="fig:rabi-oscillation"></span></p>
+</div>
+<p>El primer máximo de la Figura <a href="#fig:rabi-oscillation">2.35</a>, en <span class="math inline">\(\Gamma t=\pi/2\)</span>, es el famoso
+<strong>pulso <span class="math inline">\(\pi\)</span></strong>: detener
+el campo transverso exactamente ahí dejaría al qubit en <span class="math inline">\(\ket{\psi}=\cos(\pi/2)\ket0+i\sin(\pi/2)\ket1=i\ket1\)</span>,
+es decir <span class="math inline">\(\ket1\)</span> salvo una fase
+global –una compuerta <span class="math inline">\(X\)</span> completa,
+lograda enteramente por evolución temporal, sin ningún elemento
+adicional–. Geométricamente, sobre la esfera de Bloch, <span class="math inline">\(\ket{\psi(t)}\)</span> no se mueve por el interior
+de la esfera ni sale del plano <span class="math inline">\(y\)</span>-<span class="math inline">\(z\)</span>
+–el campo es a lo largo de <span class="math inline">\(x\)</span>, y
+<span class="math inline">\(\ket0\)</span> ya está en ese plano–, sino
+que recorre exactamente el círculo máximo <span class="math inline">\(y\)</span>-<span class="math inline">\(z\)</span>,
+del polo norte (<span class="math inline">\(\ket0\)</span>) al polo sur
+(<span class="math inline">\(\ket1\)</span>), a velocidad angular
+<strong>el doble</strong> de <span class="math inline">\(\Gamma\)</span>:</p>
+<div class="centro">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-ba77508aa0.svg"/></p>
+<p class="leyenda">
+<strong>Figura 2.34.</strong> Corte del plano <span class="math inline">\(y\)</span>-<span class="math inline">\(z\)</span>
+de la esfera de Bloch (el eje <span class="math inline">\(x\)</span>,
+dirección del campo, apunta hacia el lector): el vector de Bloch de
+<span class="math inline">\(\ket{\psi(t)}\)</span> –marcado en <span style="color:#A3432B">rojo</span> en cinco instantes– recorre el
+círculo máximo de <span class="math inline">\(\ket0\)</span> a <span class="math inline">\(\ket1\)</span> mientras <span class="math inline">\(\Gamma t\)</span> va de <span class="math inline">\(0\)</span> a <span class="math inline">\(\pi/2\)</span>, barriendo un ángulo físico <span class="math inline">\(2\Gamma t\)</span>: el mismo factor <span class="math inline">\(2\)</span> entre el ángulo del vector de Bloch (en
+<span class="math inline">\(SO(3)\)</span>) y el parámetro <span class="math inline">\(\Gamma t\)</span> del estado (en <span class="math inline">\(SU(2)\)</span>) ya establecido, por razones de
+grupo, en la subsección <em>Grupo SU(2)</em>.
+</p>
+<p><span id="fig:rabi-bloch"></span></p>
+</div>
+<p>Esta es, literalmente, la respuesta a “cómo se logra, con la
+evolución temporal, lo que se quiere”: elegir la
+<strong>duración</strong> <span class="math inline">\(t\)</span> (o,
+equivalentemente, la <strong>intensidad</strong> <span class="math inline">\(\Gamma\)</span> del pulso, ya que solo el producto
+<span class="math inline">\(\Gamma t\)</span> importa) permite detener
+la rotación de la Figura <a href="#fig:rabi-bloch">2.36</a> en
+<em>cualquier</em> punto del círculo, es decir, preparar
+<em>cualquier</em> superposición <span class="math inline">\(\cos(\Gamma
+t)\ket0+i\sin(\Gamma t)\ket1\)</span> a voluntad –no solo el flip
+completo <span class="math inline">\(\ket0\to\ket1\)</span>–. Esto es
+exactamente <span class="math inline">\(\hat R_x(-2\Gamma t)\)</span>
+aplicada a <span class="math inline">\(\ket0\)</span> (Ec. (<a href="../cuantica/fundamentos.html#eq:su2-rotation-operator">2.7</a>) con <span class="math inline">\(\theta=-2\Gamma t\)</span>), la misma compuerta ya
+identificada más arriba: la oscilación de Rabi no es una analogía de la
+compuerta de rotación, es su realización física completa, y es
+precisamente lo que <span class="math inline">\(H_0=-\Gamma\sum_i\sigma_i^x\)</span> hace, de
+forma idéntica y simultánea, sobre los <span class="math inline">\(N\)</span> qubits del protocolo de
+<em>annealing</em> en cada paso de Trotter –con <span class="math inline">\(\Gamma\)</span> reemplazado por su valor efectivo
+<span class="math inline">\((1-s_k)\Gamma\)</span>, y <span class="math inline">\(t\)</span> por el paso <span class="math inline">\(\delta t\)</span>, ya fijados en la subsección
+siguiente–.</p>
+<p><span class="math inline">\(H_{\text{Ising}}\)</span> se arma con la
+lógica opuesta pero igual de directa: es la
+<strong>cuantización</strong> del Hamiltoniano de Ising clásico <span class="math inline">\(H=-J\sum_{\langle i,j\rangle}s_is_j\)</span> ya
+definido en la sección <em>Planteamiento del modelo clásico</em>
+(Cap. 2), reemplazando cada variable clásica <span class="math inline">\(s_i=\pm1\)</span> por el operador <span class="math inline">\(\sigma_i^z\)</span> cuyos autovalores son, por
+construcción, exactamente <span class="math inline">\(\pm1\)</span> en
+la base computacional: <span class="math display">\[H_{\text{Ising}} =
+-J\sum_{\langle i,j\rangle}\sigma_i^z\sigma_j^z.\]</span> A diferencia
+de <span class="math inline">\(H_0\)</span>, <span class="math inline">\(H_{\text{Ising}}\)</span> es diagonal en la base
+computacional (solo tiene <span class="math inline">\(\sigma_z\)</span>): no introduce ninguna
+transición, y por eso medir en esa base al final del protocolo (Cap. 4,
+<em>Métricas</em>) entrega directamente una energía clásica bien
+definida, sin ambigüedad de convención. Su estado fundamental es la
+configuración de espines que minimiza esa energía –la respuesta que se
+busca–, y encontrarlo es, en general, difícil.</p>
+</section>
+<section id="la-interpolación-adiabática-de-un-hamiltoniano-trivial-al-problema-real">
+<h3 class="unnumbered">La interpolación adiabática: de un Hamiltoniano
+trivial al problema real</h3>
+<p>Con <span class="math inline">\(H_0\)</span> y <span class="math inline">\(H_{\text{Ising}}\)</span> ya armados, el protocolo
+completo de <em>annealing</em> es la evolución que interpola, de manera
+continua, entre ambos: <span class="math display">\[H(t) = (1-s(t))\,H_0
++ s(t)\,H_{\text{Ising}}, \qquad s(0)=0,\ s(\tau)=1,\]</span> (la
+Ec. (<a href="diseno-annealing.html#eq:annealing-hamiltonian">4.24</a>) del Cap. 4,
+presentada aquí solo para fijar la notación). La combinación
+<strong>lineal</strong> en <span class="math inline">\(s\)</span> no es
+la única interpolación posible –el requisito estrictamente necesario es
+solo <span class="math inline">\(s(0)=0\)</span>, <span class="math inline">\(s(\tau)=1\)</span> y continuidad–, pero es la más
+simple que cumple esa condición, y es la que efectivamente implementa
+este trabajo (<code>annealing.linear_schedule</code>, Cap. 4);
+<em>schedules</em> no lineales, diseñados para pasar más despacio justo
+donde el gap es más pequeño (subsección siguiente), son una optimización
+conocida en la literatura y quedan fuera del alcance de esta tesis
+(Cap. 6, trabajo futuro). El <em>annealing</em> conecta ambos extremos
+con la esperanza de que el sistema, preparado en el estado fundamental
+(fácil) de <span class="math inline">\(H_0\)</span>, termine en el
+estado fundamental (difícil) de <span class="math inline">\(H_{\text{Ising}}\)</span>, sin que nadie tenga que
+calcular ese estado fundamental de antemano.</p>
+</section>
+<section id="el-precio-de-la-lentitud-por-qué-importa-el-gap-espectral">
+<h3 class="unnumbered">El precio de la lentitud: por qué importa el
+<em>gap</em> espectral</h3>
+<p>Que esto funcione no es automático: el <strong>teorema
+adiabático</strong> garantiza que el sistema se queda en el estado
+fundamental <em>instantáneo</em> de <span class="math inline">\(H(t)\)</span> en todo momento –y por lo tanto
+termina exactamente en el estado buscado– solo si <span class="math inline">\(s(t)\)</span> varía <strong>suficientemente
+despacio</strong> en comparación con el inverso del cuadrado del
+<strong>gap espectral instantáneo</strong> <span class="math inline">\(\Delta(s)=E_1(s)-E_0(s)\)</span> (la diferencia
+entre las dos energías más bajas de <span class="math inline">\(H(s)\)</span>, no de <span class="math inline">\(H_{\text{Ising}}\)</span> solo). Geométricamente,
+el estado fundamental instantáneo traza una trayectoria continua dentro
+del espacio de Hilbert al variar <span class="math inline">\(s\)</span>
+de <span class="math inline">\(0\)</span> a <span class="math inline">\(1\)</span>; el teorema adiabático dice que el
+sistema puede seguir esa trayectoria sin “caerse” hacia el estado
+excitado <em>siempre que el gap que los separa no se cierre demasiado en
+el camino</em>. Un gap pequeño es, literalmente, un tramo estrecho de
+esa trayectoria: recorrerlo rápido arriesga saltar al estado equivocado,
+exactamente como una curva cerrada en una carretera obliga a frenar.</p>
+<p>Este no es un fenómeno nuevo en esta tesis: es la <strong>tercera
+vez</strong> que aparece la misma estructura física –un gap que se
+cierra en un punto especial, señalando algo cualitativamente distinto a
+ambos lados–. La primera fue el gap de Holstein–Primakoff <span class="math inline">\(\Omega(h)=\sqrt{(h-\lambda)(h-\lambda\gamma)}\)</span>
+del LMG (Ec. (<a href="../cuantica/lmg-campo-medio.html#eq:hp-gap">2.28</a>)), que se cierra exactamente
+en <span class="math inline">\(h_c=\lambda\)</span>, la transición de
+fase cuántica del LMG. La segunda fue la longitud de correlación <span class="math inline">\(\xi\)</span> del Ising térmico, que diverge en
+<span class="math inline">\(T_c\)</span> (Ec. (<a href="../cuantica/ising.html#eq:tc-onsager">2.11</a>)) –la misma idea, expresada en el
+lenguaje de una transición térmica en vez de una cuántica–. Ahora, un
+tercer sistema –el propio <span class="math inline">\(H(t)\)</span> del
+<em>annealing</em>, que en cada instante <span class="math inline">\(s\)</span> es, salvo notación, un modelo de Ising
+cuántico de cadena con campo transverso efectivo <span class="math inline">\(\Gamma_{\text{eff}}(s)=(1-s)\Gamma\)</span> y
+acoplamiento efectivo <span class="math inline">\(J_{\text{eff}}(s)=sJ\)</span>– atraviesa su
+<em>propio</em> punto crítico, exactamente en <span class="math display">\[s^\ast = \frac{\Gamma}{\Gamma+J},\]</span> el
+punto donde <span class="math inline">\(\Gamma_{\text{eff}}(s^\ast)=J_{\text{eff}}(s^\ast)\)</span>,
+la condición estándar del punto crítico de un modelo de Ising de campo
+transverso (TFIM). No es una coincidencia que la misma matemática
+reaparezca: es, una vez más, el mismo fenómeno físico –ruptura
+espontánea de una simetría discreta <span class="math inline">\(\mathbb
+Z_2\)</span> (<span class="math inline">\(s_i\to-s_i\)</span>, idéntica
+a la del Ising térmico)– apareciendo por tercera vez en este trabajo,
+ahora impulsada por el propio parámetro <span class="math inline">\(s\)</span> del protocolo en vez de la temperatura
+o un campo fijo.</p>
+<div class="centro">
+<p><img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_annealing_gap.png"/></p>
+<p class="leyenda">
+<strong>Figura 2.35.</strong> Diagonalización exacta de <span class="math inline">\(H(s)=(1-s)H_0+sH_{\text{Ising}}\)</span> para
+<span class="math inline">\(N=6\)</span>, <span class="math inline">\(J=\Gamma=1\)</span>, cadena periódica (los mismos
+parámetros que <code>annealing.validate_annealing_schedule()</code>,
+Cap. 5), proyectada sobre el sector de paridad <span class="math inline">\(P=+1\)</span> bajo <span class="math inline">\(s_i\to-s_i\)</span> –la misma simetría, y el mismo
+truco de proyección, que ya se usó para el LMG (Marco Teórico, Parte
+5)–: el estado inicial <span class="math inline">\(\ket{+}^{\otimes
+N}\)</span> vive enteramente en ese sector y nunca lo abandona, así que
+es el gap <em>dentro</em> de él, no el gap global, el que gobierna la
+adiabaticidad de este protocolo. <strong>Izquierda</strong>: las dos
+energías más bajas <span class="math inline">\(E_0(s)\)</span>, <span class="math inline">\(E_1(s)\)</span> se acercan –sin llegar a cruzarse–
+cerca de <span class="math inline">\(s=0{,}5\)</span>: un <strong>cruce
+evitado</strong> (<em>avoided crossing</em>), la firma geométrica
+estándar de un punto crítico en un sistema finito.
+<strong>Derecha</strong>: el gap <span class="math inline">\(\Delta(s)=E_1(s)-E_0(s)\)</span> tiene un mínimo
+numérico exactamente en <span class="math inline">\(s=0{,}50\)</span>,
+coincidiendo con la predicción analítica <span class="math inline">\(s^\ast=\Gamma/(\Gamma+J)=0{,}5\)</span> sin haber
+sido ajustado para ello.
+</p>
+<p><span id="fig:annealing-gap"></span></p>
+</div>
+<p>La Figura <a href="#fig:annealing-gap">2.37</a> hace visible, con
+datos reales y no una ilustración esquemática, el problema geométrico
+central de este protocolo: en algún punto del camino entre <span class="math inline">\(H_0\)</span> y <span class="math inline">\(H_{\text{Ising}}\)</span> –aquí, cerca de <span class="math inline">\(s^\ast=0{,}5\)</span>– el sistema atraviesa una
+región donde el estado fundamental y el primer excitado casi se tocan, y
+es exactamente ahí donde el <em>annealing</em> debe avanzar con más
+cautela (más lento) para no perder la adiabaticidad. Nótese también,
+como ya se advirtió con el mismo cuidado para el Ising térmico y para el
+LMG, que el gap de la Figura no llega a cero: para <span class="math inline">\(N=6\)</span> finito no hay una transición de fase
+genuina, solo un cruce evitado que se estrecharía –y se acercaría más a
+cero– al crecer <span class="math inline">\(N\)</span>. El Cap. 4
+traduce esta interpolación continua, mediante la misma Trotterización ya
+usada para <span class="math inline">\(U_{LMG}\)</span>, en el circuito
+discreto y ejecutable que se implementa y valida en el Cap. 5.</p>
+</section>
+</section>
+<section data-num="2.6.2" id="mapeo-de-suzukitrotter-al-modelo-de-ising-clásico-2d">
+<h2><span class="num">2.6.2</span>Mapeo de Suzuki–Trotter al modelo de Ising clásico 2D</h2>
+<section id="el-problema-monte-carlo-necesita-números-no-operadores">
+<h3 class="unnumbered">El problema: Monte Carlo necesita números, no
+operadores</h3>
+<p>Comparar el protocolo cuántico contra un competidor clásico exige que
+ambos resuelvan <em>el mismo</em> problema físico: el Ising cuántico con
+campo transverso, no una versión ya simplificada sin <span class="math inline">\(\Gamma\)</span>. Pero el algoritmo de Metropolis
+(Cap. 2, Ising clásico) solo sabe muestrear configuraciones con una
+probabilidad de Boltzmann <span class="math inline">\(\propto e^{-\beta
+H_{\text{cl}}}\)</span> para una energía <span class="math inline">\(H_{\text{cl}}\)</span> que es un <strong>número
+real</strong> para cada configuración –no puede, tal cual, muestrear un
+sistema cuántico, porque el campo transverso <span class="math inline">\(\Gamma\sum_i\sigma_i^x\)</span> no conmuta con
+<span class="math inline">\(J\sum\sigma_i^z\sigma_j^z\)</span>, y la
+traza <span class="math inline">\(Z=\text{Tr}\,e^{-\beta H}\)</span> que
+define la física térmica de ese sistema no se reduce, en general, a una
+suma de números positivos sobre configuraciones clásicas–. El mapeo de
+Suzuki–Trotter es, precisamente, el procedimiento que resuelve esta
+tensión: convierte el problema cuántico en uno estrictamente clásico,
+<strong>sin aproximar la física</strong> –el error introducido es
+controlable y se anula en un límite bien definido–, de modo que
+Metropolis pueda, honestamente, muestrear el mismo sistema.</p>
+</section>
+<section id="una-analogía-de-un-hilo-cuántico-a-una-tela-clásica">
+<h3 class="unnumbered">Una analogía: de un hilo cuántico a una tela
+clásica</h3>
+<p>La idea central admite una imagen física simple. Piénsese en cada
+espín de la cadena cuántica, a lo largo de su evolución en
+<strong>tiempo imaginario</strong> <span class="math inline">\(\beta\)</span> (el inverso de la temperatura,
+tratado formalmente como un tiempo, sección de <em>Trotterización</em>
+del Cap. 4), como un <strong>hilo</strong>: una secuencia ordenada de
+“instantáneas” clásicas de ese espín, una por cada rebanada de Trotter.
+Un espín aislado, sin vecinos, sería solo un hilo suelto. Pero los
+espines de la cadena <em>sí</em> tienen vecinos –el acoplamiento <span class="math inline">\(J\)</span>–, y ese acoplamiento actúa
+<strong>igual en cada rebanada</strong>: liga el hilo del espín <span class="math inline">\(i\)</span> con el hilo del espín <span class="math inline">\(i+1\)</span> en todos los “instantes” de Trotter a
+la vez. El resultado, al tejer todos los hilos con esa regla, es una
+<strong>tela bidimensional</strong>: una dirección es la posición
+original en la cadena (<span class="math inline">\(i=1,\dots,L\)</span>), la otra es el índice de
+rebanada de Trotter (<span class="math inline">\(k=1,\dots,P\)</span>),
+que hace las veces de una segunda dimensión “espacial” clásica. Esta es
+la razón física, no solo el resultado de un cálculo, de por qué un
+problema cuántico <strong>1D</strong> se convierte en un problema
+clásico <strong>2D</strong>: la dimensión extra no estaba escondida en
+el sistema original, la introduce el propio procedimiento de Trotter al
+discretizar el tiempo imaginario.</p>
+<div class="centro">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-1efac7cede.svg"/></p>
+<p class="leyenda">
+<strong>Figura 2.36.</strong> Estructura geométrica del mapeo de
+Suzuki–Trotter (Ec. (<a href="diseno-montecarlo.html#eq:ising-clasico-2d">4.34</a>), Cap. 4):
+cada punto es un espín clásico <span class="math inline">\(s_i^{(k)}=\pm1\)</span>. Los enlaces <span style="color:#1F5FA8">azules</span> (<span class="math inline">\(K_\parallel=\Delta\tau J\)</span>), dentro de cada
+rebanada <span class="math inline">\(k\)</span>, heredan directamente el
+acoplamiento <span class="math inline">\(J\)</span> original (dirección
+“espacial”). Los enlaces <span style="color:#A3432B">rojos</span>
+(<span class="math inline">\(K^\ast=-\frac12\ln[\tanh(\Delta\tau\Gamma)]\)</span>),
+entre rebanadas consecutivas del mismo sitio <span class="math inline">\(i\)</span>, no existían en el problema cuántico
+original: los genera el campo transverso <span class="math inline">\(\Gamma\)</span> al continuarse a tiempo imaginario
+(misma oscilación de Rabi de <span class="math inline">\(\hat
+R_x\)</span>, Cap. 4). Ambas direcciones son periódicas (flechas
+discontinuas): en <span class="math inline">\(i\)</span>, por ser una
+cadena cerrada; en <span class="math inline">\(k\)</span>, porque <span class="math inline">\(Z=\text{Tr}\,e^{-\beta H}\)</span> es una
+traza.
+</p>
+<p><span id="fig:suzuki-trotter-lattice"></span></p>
+</div>
+<p>Las dos constantes de acoplamiento de la Figura –<span class="math inline">\(K_\parallel\)</span> en la dirección heredada del
+problema original, <span class="math inline">\(K^\ast\)</span> en la
+dirección nueva que introduce el propio mapeo– no se postulan: se
+derivan exactamente, junto con la identidad que conecta <span class="math inline">\(K^\ast\)</span> con la misma oscilación de Rabi
+que ya generaba las compuertas <span class="math inline">\(\hat
+R_x\)</span> del circuito de <em>annealing</em>, en la sección de
+<em>Mapeo de Suzuki–Trotter</em> del Cap. 4. Lo que esta subsección deja
+establecido es la imagen física que hace inevitable esa derivación: por
+qué aparece una segunda dimensión, y por qué esa segunda dimensión es
+exactamente la que necesita el algoritmo de Metropolis, ya conocido de
+este trabajo, para muestrear honestamente un problema que empezó siendo
+cuántico.</p>
+</section>
+</section>
+<section data-num="2.6.3" id="métrica-de-comparación-delta-e-y-su-relación-con-el-entrelazamiento">
+<h2><span class="num">2.6.3</span>Métrica de comparación <span class="math inline">\(\Delta E\)</span>
+y su relación con el entrelazamiento</h2>
+<p>Con el circuito de <em>annealing</em> (subsección anterior) y su
+competidor clásico de Suzuki–Trotter (subsección anterior) resolviendo,
+cada uno por su cuenta, el mismo problema físico, falta solo compararlos
+con una sola cifra. Esa cifra es <span class="math display">\[\Delta E =
+E_{\text{QA}} - \langle E\rangle_{\text{MC}},\]</span> la diferencia
+entre la energía que entrega el protocolo cuántico y el promedio térmico
+que entrega Metropolis sobre la red de Suzuki–Trotter –ambas evaluadas
+exactamente de la misma manera, como el promedio de la misma energía
+clásica sobre una distribución de probabilidad, una vez cuántica y otra
+de muestreo Monte Carlo, según se precisa con todo detalle en la sección
+de <em>Métricas</em> del Cap. 4–. <span class="math inline">\(\Delta
+E&lt;0\)</span> favorece al método cuántico; <span class="math inline">\(\Delta E&gt;0\)</span>, al clásico; y el criterio
+estadístico exacto para decidir cuándo esa diferencia es significativa
+–no solo ruido de muestreo– también queda fijado allá.</p>
+<p>Lo que esta subsección adelanta, antes de esa formalización, es la
+<strong>intuición física</strong> de por qué <span class="math inline">\(\Delta E\)</span> podría no ser cero, es decir,
+por qué esperaríamos que el método cuántico se comporte distinto del
+clásico en absoluto. La diferencia no está en la regla de aceptación
+–ambos aceptan o rechazan cambios con una lógica de tipo
+Metropolis-Boltzmann, Cap. 4– sino en <strong>qué tipo de movimiento
+exploran</strong>. Cada paso de Metropolis cambia <strong>un solo espín
+a la vez</strong>, a ciegas, sin memoria de los pasos anteriores: es una
+caminata local, y explorar una región distante del espacio de
+configuraciones exige muchos pasos independientes. La evolución cuántica
+del circuito de <em>annealing</em>, en cambio, actúa sobre el estado
+<strong>completo</strong> en cada paso mediante una compuerta unitaria
+coherente: como el estado es, en general, una superposición entrelazada
+de muchas configuraciones de espín a la vez –precisamente la entropía
+<span class="math inline">\(S\)</span> ya calculada en la Parte 5 del
+Marco Teórico, y <span class="math inline">\(S_f\)</span> al final del
+protocolo–, un solo paso del circuito puede redistribuir amplitud entre
+configuraciones que, para Metropolis, estarían a muchos pasos de
+distancia unas de otras.</p>
+<p>Esta asimetría –exploración local sin memoria, contra evolución
+global coherente sobre estados entrelazados– es la razón física, no una
+esperanza sin fundamento, para investigar si <span class="math inline">\(\Delta E\)</span> está correlacionado con <span class="math inline">\(S_f\)</span> (Cap. 1, Problema Específico 3): si
+el entrelazamiento es, en efecto, el recurso que permite al circuito
+cuántico moverse por el paisaje de energía de una manera que Metropolis
+no puede, entonces los <em>annealings</em> que terminan con más <span class="math inline">\(S_f\)</span> deberían ser, en promedio, los que
+más se alejan –favorablemente– del resultado clásico. Ninguna
+correlación se asume de antemano: el Cap. 4 fija cómo medirla, y el
+Cap. 5 la calcula.</p>
+<div class="caja roja">
+<p class="caja-t">Recordando el flujo: de la geometría del gap a un número
+comparable</p>
+<p>Esta sección cerró, en lenguaje físico, las tres piezas que separaban
+a este trabajo de una comparación cuántico-clásica honesta:
+<strong>(1)</strong> el <em>quantum annealing</em> funciona por efecto
+túnel a través del gap espectral de <span class="math inline">\(H(t)\)</span>, un gap que –tercera aparición del
+mismo fenómeno en esta tesis– se estrecha en un cruce evitado cerca de
+<span class="math inline">\(s^\ast=\Gamma/(\Gamma+J)\)</span> (Figura <a href="#fig:annealing-gap">2.37</a>); <strong>(2)</strong> ese mismo
+<span class="math inline">\(H(t)\)</span>, para poder compararse con
+Metropolis, se mapea –sin aproximar la física– a un Ising clásico en una
+red 2D genuina (Figura <a href="#fig:suzuki-trotter-lattice">2.38</a>),
+donde la segunda dimensión es, literalmente, el tiempo imaginario
+discretizado; y <strong>(3)</strong> la comparación se resume en <span class="math inline">\(\Delta E\)</span>, con una razón física concreta
+–exploración local vs. evolución global entrelazada– para esperar que se
+correlacione con <span class="math inline">\(S_f\)</span>. Las tres
+ecuaciones exactas, el circuito completo y el código que las ejecuta ya
+están en el Cap. 4; lo que sigue, en el Cap. 5, es ejecutarlos y ver qué
+dicen los números.</p>
+</div>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Kadowaki1998" role="listitem">
+Kadowaki, Tadashi, y Hidetoshi Nishimori. 1998. <span>«Quantum annealing
+in the transverse Ising model»</span>. <em>Physical Review E</em> 58
+(5): 5355-63. <a href="https://doi.org/10.1103/PhysRevE.58.5355">https://doi.org/10.1103/PhysRevE.58.5355</a>.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="algoritmos.html"><small>Anterior</small><span>Software y algoritmos cuánticos</span></a><a class="sig" href="metodologia.html"><small>Siguiente</small><span>Metodología</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#fundamentos-geométricos-del-quantum-annealing"><b>2.6.1</b>Fundamentos geométricos del quantum annealing</a></li><li class="t3"><a href="#una-analogía-física-recocido-térmico-vs.-recocido-cuántico">Una analogía física: recocido térmico
+vs. recocido cuántico</a></li><li class="t3"><a href="#de-dónde-salen-h_0-y-h_textising-qué-es-exactamente-un-campo-transverso">De dónde salen \(H_0\) y \(H_{\text{Ising}}\) : qué es, exactamente, un
+campo transverso</a></li><li class="t3"><a href="#la-oscilación-de-rabi-viendo-paso-a-paso-cómo-la-evolución-temporal-logra-lo-que-se-quiere">La oscilación de Rabi: viendo, paso a paso, cómo
+la evolución temporal logra lo que se quiere</a></li><li class="t3"><a href="#primer-camino-resolver-la-ecuación-de-schrödinger-componente-a-componente">Primer camino: resolver la ecuación de
+Schrödinger componente a componente</a></li><li class="t3"><a href="#segundo-camino-diagonalizar-el-hamiltoniano">Segundo camino: diagonalizar el Hamiltoniano</a></li><li class="t3"><a href="#tercer-camino-la-exponencial-del-operador-y-un-cruce-de-caminos">Tercer camino: la exponencial del operador, y un
+cruce de caminos</a></li><li class="t3"><a href="#la-interpolación-adiabática-de-un-hamiltoniano-trivial-al-problema-real">La interpolación adiabática: de un Hamiltoniano
+trivial al problema real</a></li><li class="t3"><a href="#el-precio-de-la-lentitud-por-qué-importa-el-gap-espectral">El precio de la lentitud: por qué importa el gap espectral</a></li><li class="t2"><a href="#mapeo-de-suzukitrotter-al-modelo-de-ising-clásico-2d"><b>2.6.2</b>Mapeo de Suzuki–Trotter al modelo de Ising clásico 2D</a></li><li class="t3"><a href="#el-problema-monte-carlo-necesita-números-no-operadores">El problema: Monte Carlo necesita números, no
+operadores</a></li><li class="t3"><a href="#una-analogía-de-un-hilo-cuántico-a-una-tela-clásica">Una analogía: de un hilo cuántico a una tela
+clásica</a></li><li class="t2"><a href="#métrica-de-comparación-delta-e-y-su-relación-con-el-entrelazamiento"><b>2.6.3</b>Métrica de comparación \(\Delta E\) y su relación con el entrelazamiento</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

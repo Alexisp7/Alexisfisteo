@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Solución del modelo LMG y construcción de U_LMG — Computación cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Solución del modelo LMG y construcción de U_LMG — El mapa del capítulo y la construcción, etapa por etapa, del circuito U_LMG."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Computación cuántica">
+      <a class="ts-curso-t" href="../computacion-cuantica.html">Computación cuántica</a>
+      <ol><li><a href="planteamiento.html"><b>1</b><span>Planteamiento del problema</span></a></li><li><a href="circuito-lmg.html"><b>2.4.10</b><span>Circuito cuántico generado por el Hamiltoniano LMG</span></a></li><li><a href="algoritmos.html"><b>2.5</b><span>Software y algoritmos cuánticos</span></a></li><li><a href="annealing.html"><b>2.6</b><span>Quantum annealing y Monte Carlo</span></a></li><li><a href="metodologia.html"><b>3</b><span>Metodología</span></a></li><li><a href="laboratorio.html"><b>3.10</b><span>Laboratorio de juguete</span></a></li><li aria-current="page"><a href="diseno-ulmg.html"><b>4.1</b><span>Solución del modelo LMG y construcción de U_LMG</span></a></li><li><a href="diseno-rabi.html"><b>4.2</b><span>Del Hamiltoniano al pulso de Rabi</span></a></li><li><a href="diseno-hilo.html"><b>4.3</b><span>El hilo del estado</span></a></li><li><a href="diseno-annealing.html"><b>4.4</b><span>Trotterización del protocolo de annealing</span></a></li><li><a href="diseno-montecarlo.html"><b>4.5</b><span>Suzuki–Trotter, Monte Carlo y métricas</span></a></li><li><a href="resultados.html"><b>5</b><span>Resultados y validación</span></a></li><li><a href="codigo.html"><b>A</b><span>Documentación del código fuente</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Computación cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../computacion-cuantica.html">Computación cuántica</a><i>·</i><span>4.1</span></p>
+        <h1>Solución del modelo LMG y construcción de U<sub>LMG</sub></h1>
+        <p class="ts-lema">El mapa del capítulo y la construcción, etapa por etapa, del circuito U_LMG.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx">
+
+<p>Este capítulo traduce a código, paso por paso, los tres resultados
+que el Marco Teórico (Cap. 1) dejó ya demostrados pero sin ejecutar: la
+solución del modelo LMG, la caracterización de <span class="math inline">\(U_{LMG}\)</span> como una secuencia concreta de
+compuertas, y la definición del Hamiltoniano de <em>annealing</em> <span class="math inline">\(H(t)\)</span>. No hay, a partir de aquí, ningún
+objeto que se introduzca sin definirlo primero ni ningún número que se
+reporte sin decir de qué línea de código y de qué ecuación sale. Antes
+de entrar en el detalle sección por sección, conviene fijar la vista de
+conjunto: qué archivo de <code>Claude/</code> resuelve qué pregunta de
+la Tabla <a href="metodologia.html#tab:variables">3.1</a> y de la matriz de consistencia
+(Sección <a href="metodologia.html#sec:matriz-consistencia">3.9</a>), y en qué orden un
+resultado se convierte en el insumo del siguiente.</p>
+<div class="centro">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-56120a3683.svg"/></p>
+<p class="leyenda">
+<strong>Figura 4.1.</strong> Estructura del código de este capítulo y
+los pasos para llegar a la respuesta final. Dos ramas comparten el mismo
+<span class="math inline">\(H(t)\)</span> del Marco Teórico: la rama
+cuántica (izquierda, §<a href="#sec:cap4-lmg">4.1</a>–§<a href="diseno-annealing.html#sec:cap4-annealing">4.4</a>) construye y ejecuta el circuito
+real; la rama clásica (derecha, §<a href="diseno-montecarlo.html#sec:cap4-suzuki">4.5</a>)
+construye, en paralelo y de forma independiente, el modelo de
+comparación. Ambas ramas convergen únicamente en la Sección <a href="diseno-montecarlo.html#sec:cap4-metricas">4.6</a>, que es la única que combina
+resultados cuánticos y clásicos en una misma cifra (<span class="math inline">\(\Delta E\)</span>). Los colores replican los de
+PE1/PE2/PE3 ya usados en la matriz de consistencia (Sección <a href="metodologia.html#sec:matriz-consistencia">3.9</a>): cada caja hereda directamente
+la pregunta específica que responde.
+</p>
+<p><span id="fig:pipeline-cap4"></span></p>
+</div>
+<p>La tabla siguiente resume lo mismo en formato de referencia rápida,
+con la ecuación exacta que ata cada sección a la anterior –para que, al
+leer una fórmula más adelante, sea inmediato saber de dónde salió y
+hacia dónde va–:</p>
+<div id="tab:mapa-cap4">
+<div class="tabla"><table>
+<caption><strong>Tabla 4.1.</strong> Mapa de este capítulo: qué hereda y
+qué produce cada sección, y hacia dónde entrega su resultado. La columna
+PE remite a los problemas específicos de la matriz de consistencia
+(Sección <a href="metodologia.html#sec:matriz-consistencia">3.9</a>).</caption>
+<thead>
+<tr class="header cabeza">
+<th style="text-align: center;"><span class="c-blanco"><strong>Sección</strong></span></th>
+<th style="text-align: left;"><span class="c-blanco"><strong>Archivo(s)</strong></span></th>
+<th style="text-align: left;"><span class="c-blanco"><strong>Ecuación que hereda /
+produce</strong></span></th>
+<th style="text-align: left;"><span class="c-blanco"><strong>Entrega
+a</strong></span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;"><a href="#sec:cap4-lmg">4.1</a> (<span style="color:#3D6A96">PE1</span>)</td>
+<td style="text-align: left;"><code>lmg.py</code>,
+<code>quantum_circuit.py</code></td>
+<td style="text-align: left;">hereda Ecs. (<a href="../cuantica/lmg-hamiltoniano.html#eq:Hdiag">2.16</a>)–(<a href="../cuantica/lmg-hamiltoniano.html#eq:Hoffdiag">2.17</a>) (Cap. 1);
+produce <span class="math inline">\(E_0\)</span>, <span class="math inline">\(S\)</span>, <span class="math inline">\(F(U_{LMG})\)</span></td>
+<td style="text-align: left;">compuertas <span class="math inline">\(\hat R_z,R_{xx}\)</span> calibradas <span class="math inline">\(\to\)</span> Sección <a href="diseno-annealing.html#sec:cap4-annealing">4.4</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><a href="diseno-annealing.html#sec:cap4-annealing">4.4</a>
+(<span style="color:#2F6F77">PE2</span>)</td>
+<td style="text-align: left;"><code>annealing.py</code></td>
+<td style="text-align: left;">hereda <span class="math inline">\(H(t)\)</span> (Cap. 1); produce Ecs. (<a href="diseno-annealing.html#eq:trotter-annealing">4.27</a>), (<a href="diseno-annealing.html#eq:rzz-desde-rxx">4.29</a>), estado <span class="math inline">\(\ket{\psi(\tau)}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\ket{\psi(\tau)}\)</span> <span class="math inline">\(\to\)</span> Sección <a href="diseno-montecarlo.html#sec:cap4-metricas">4.6</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><a href="diseno-montecarlo.html#sec:cap4-suzuki">4.5</a>
+(<span style="color:#7A5A92">PE3</span>)</td>
+<td style="text-align: left;"><code>suzuki_trotter_mc.py</code></td>
+<td style="text-align: left;">hereda el mismo <span class="math inline">\(H(t)\)</span>; produce Ecs. (<a href="diseno-montecarlo.html#eq:kstar">4.33</a>), (<a href="diseno-montecarlo.html#eq:ising-clasico-2d">4.34</a>)</td>
+<td style="text-align: left;"><span class="math inline">\(\langle
+E\rangle_{MC}\)</span>, <span class="math inline">\(\sigma_{MC}\)</span>
+<span class="math inline">\(\to\)</span> Sección <a href="diseno-montecarlo.html#sec:cap4-metricas">4.6</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><a href="diseno-montecarlo.html#sec:cap4-metricas">4.6</a>
+(<span style="color:#A3432B">PE1–3</span>)</td>
+<td style="text-align: left;"><code>annealing.py</code>,
+<code>suzuki_trotter_mc.py</code></td>
+<td style="text-align: left;">hereda <span class="math inline">\(\ket{\psi(\tau)}\)</span> y <span class="math inline">\(\langle E\rangle_{MC}\)</span>; produce Ec. (<a href="diseno-montecarlo.html#eq:success-probability">4.35</a>) y <span class="math inline">\(\Delta E\)</span>, clasificación</td>
+<td style="text-align: left;">Cap. 5 (barrido de <span class="math inline">\(N,\tau,M,P\)</span>)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<section data-num="4.1" id="sec:cap4-lmg">
+<h2><span class="num">4.1</span>Solución del modelo LMG y construcción de <span class="math inline">\(U_{\text{LMG}}\)</span></h2>
+<p>Esta sección ya no está pendiente en su parte teórica: el Marco
+Teórico de este trabajo (Cap. 1, secciones sobre el modelo LMG)
+desarrolló, en seis partes sucesivas, todo lo necesario para construir
+<span class="math inline">\(U_{LMG}\)</span> sin ningún vacío
+conceptual. Resumimos aquí únicamente el resultado, remitiendo a cada
+parte para la derivación completa:</p>
+<ul>
+<li><p>El Hamiltoniano de trabajo quedó fijado en <span class="math inline">\(H_{LMG}=-\frac{\lambda}{N}J_x^2-hJ_z\)</span>, con
+<span class="math inline">\(\gamma=0\)</span> justificado por el
+acoplamiento Mølmer–S<span>ø</span>rensen real de la plataforma de iones
+atrapados.</p></li>
+<li><p>Los parámetros <span class="math inline">\(N\in\{4,\dots,8\}\)</span> (barrido), <span class="math inline">\(\lambda=1\)</span> (unidad de energía) y <span class="math inline">\(h\)</span> en la vecindad de <span class="math inline">\(h/\lambda=1\)</span> quedaron justificados, no
+elegidos arbitrariamente.</p></li>
+<li><p>El circuito que implementa <span class="math inline">\(U_{LMG}(T)=\mathcal T\exp\!\left(-i\int_0^T
+H_{LMG}(t)\,dt\right)\)</span> quedó caracterizado explícitamente como
+una secuencia de capas <span class="math inline">\(\hat R_z\)</span>
+(rotaciones individuales) y <span class="math inline">\(R_{xx}\)</span>
+(pulso colectivo Mølmer–S<span>ø</span>rensen), y se demostró que ese
+conjunto de compuertas es universal.</p></li>
+</ul>
+<p>Lo que sigue pendiente –y es explícitamente responsabilidad de este
+capítulo y del Cap. 5– es la parte <em>numérica</em>: diagonalizar <span class="math inline">\(H_{LMG}\)</span> para cada <span class="math inline">\(N\)</span> del barrido, extraer <span class="math inline">\(S\)</span>, verificar los tres puntos de control
+fijados en el Marco Teórico (energía, gap, entropía), y solo entonces
+fijar la fidelidad real de <span class="math inline">\(U_{LMG}\)</span>
+para el <span class="math inline">\(N\)</span> y el <span class="math inline">\(h\)</span> finalmente elegidos.</p>
+<p>A continuación, el código que implementa exactamente lo anterior, en
+<code>Claude/lmg.py</code>. La construcción de <span class="math inline">\(H_{LMG}\)</span> en la base de Dicke es una
+traducción directa de las ecuaciones <em>Hdiag</em> y <em>Hoffdiag</em>
+del Marco Teórico:</p>
+<pre><code>def build_lmg_hamiltonian(N, lam, gamma, h):
+    """Matriz (N+1)x(N+1) de H_LMG en la base de Dicke {|J,m&gt;}
+    (ecuaciones Hdiag y Hoffdiag, Marco Teorico Parte 3)."""
+    m = dicke_m_values(N)
+    J = spin_quantum_number(N)
+    dim = N + 1
+    H = np.zeros((dim, dim))
+
+    H[np.arange(dim), np.arange(dim)] = (
+        -(lam / (2.0 * N)) * (1.0 + gamma) * (J * (J + 1.0) - m ** 2) - h * m
+    )
+    for k in range(dim - 2):
+        mk = m[k]
+        off = -(lam / (4.0 * N)) * (1.0 - gamma) * np.sqrt(
+            (J - mk) * (J + mk + 1.0) * (J - mk - 1.0) * (J + mk + 2.0)
+        )
+        H[k, k + 2] = off
+        H[k + 2, k] = off
+    return H</code></pre>
+<p>Diagonalizar esta matriz completa (con
+<code>numpy.linalg.eigh</code>) da los <span class="math inline">\(N{+}1\)</span> autoestados de <em>ambos</em>
+bloques de paridad juntos; <code>select_physical_ground_state</code>
+filtra el único físicamente accesible desde <span class="math inline">\(\ket{J,-J}\)</span> (Marco Teórico, Parte 5: el
+bloque de paridad par):</p>
+<pre><code>def select_physical_ground_state(N, lam, gamma, h):
+    """Autovector de menor energia que vive enteramente en el bloque
+    de paridad par (Marco Teorico Parte 5)."""
+    m = dicke_m_values(N)
+    J = spin_quantum_number(N)
+    parity_index = np.round(m + J).astype(int) 
+    even_mask = parity_index == 0
+
+    eigenvalues, eigenvectors = diagonalize_lmg(N, lam, gamma, h)
+    for idx in np.argsort(eigenvalues):
+        vec = eigenvectors[:, idx]
+        peso_par = np.sum(vec[even_mask] ** 2)
+        if peso_par &gt; 1.0 - 1e-9:
+            return float(eigenvalues[idx]), vec
+    raise RuntimeError("Ningun autovector en el bloque de paridad par.")</code></pre>
+<p>Y la entropía de entrelazamiento <span class="math inline">\(S=-\text{Tr}(\rho_L\log_2\rho_L)\)</span> (Marco
+Teórico, Parte 5, y la traza parcial ya introducida en la sección de
+<em>Operador densidad</em>) se calcula por descomposición de Schmidt,
+sin pasar nunca por una matriz <span class="math inline">\(2^N\times2^N\)</span> explícita:</p>
+<pre><code>def entanglement_entropy(psi, N, L):
+    """S = -Tr(rho_L log2 rho_L) via descomposicion de Schmidt."""
+    dim_L, dim_resto = 2 ** L, 2 ** (N - L)
+    M = psi.reshape(dim_L, dim_resto)
+    rho_L = M @ M.conj().T
+    autovalores = np.linalg.eigvalsh(rho_L)
+    autovalores = autovalores[autovalores &gt; 1e-12]
+    return float(-np.sum(autovalores * np.log2(autovalores)))</code></pre>
+<p>Finalmente, el circuito de Qiskit que construye <span class="math inline">\(U_{LMG}(T)\)</span> Trotterizado, en
+<code>Claude/quantum_circuit.py</code>, es la traducción directa de la
+caracterización del circuito ya hecha en el Marco Teórico (capas <span class="math inline">\(\hat R_z\)</span> y <span class="math inline">\(R_{xx}\)</span>):</p>
+<pre><code>def build_u_lmg_circuit(N, lam, gamma, h, T, n_steps):
+    """N qubits, Trotterizacion de primer orden de U_LMG(T)."""
+    dt = T / n_steps
+    theta_rz = -h * dt
+    phi_rxx = -(lam * dt / N)  # RXXGate(phi)=exp(-i*phi*XX/2)=Rxx(-phi)
+
+    qc = QuantumCircuit(N)
+    for q in range(N):
+        qc.x(q)  # preparar |J,-J&gt; = |1...1&gt;
+    for _ in range(n_steps):
+        for q in range(N):
+            qc.rz(theta_rz, q)
+        for i, j in combinations(range(N), 2):
+            qc.rxx(phi_rxx, i, j)
+    return qc</code></pre>
+<p>El ángulo <code>phi_rxx</code> lleva signo invertido respecto de la
+fórmula del texto porque <code>RXXGate(</code><span class="math inline">\(\phi\)</span><code>)</code> de Qiskit implementa
+<span class="math inline">\(e^{-i\phi\,XX/2}\)</span>, que es <span class="math inline">\(R_{xx}(-\phi)\)</span> en la convención usada en
+el Marco Teórico –una discrepancia de convención verificada
+numéricamente antes de usarse, no supuesta.</p>
+<section id="qué-hace-cada-línea-y-de-dónde-sale.">
+<h5>Qué hace cada línea, y de dónde sale.</h5>
+<p>Conviene leer esta función entera antes de ver el circuito que
+produce, porque cada línea corresponde a un objeto matemático ya
+definido, sin ningún paso oculto entre la Ec. (<a href="circuito-lmg.html#eq:trotter-step">2.58</a>) y el circuito ejecutable. Las etapas
+que se citan en la columna derecha son las que se construyen, una por
+una, en la subsección siguiente.</p>
+<div class="centro">
+<div class="tabla"><table>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><strong>Línea</strong></th>
+<th style="text-align: left;"><strong>Qué hace, y de dónde
+sale</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: left;"><span class="math inline">\(\Delta
+t=T/n_{\text{steps}}\)</span>, el paso de Trotter: el único lugar donde
+se decide el error <span class="math inline">\(\mathcal O(\Delta
+t)\)</span> de toda la construcción.</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: left;"><span class="math inline">\(\theta_{RZ}=-h\Delta t\)</span>, el ángulo de la
+capa lineal (Ec. <em>rz-layer</em>).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: left;"><span class="math inline">\(\phi_{RXX}=-\lambda\Delta t/N\)</span>. El signo
+menos <strong>no</strong> es un error de transcripción: compensa la
+convención de <code>RXXGate</code> recién explicada.</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">8–9</td>
+<td style="text-align: left;">Etapa 0: prepara <span class="math inline">\(\ket{J,-J}=\ket{1\cdots1}\)</span>. Es
+consecuencia directa de <span class="math inline">\(Z\ket0=+\ket0\)</span>; con la convención opuesta
+el circuito evolucionaría desde el estado físico contrario.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">10</td>
+<td style="text-align: left;">El lazo que repite el paso de Trotter
+<span class="math inline">\(r=n_{\text{steps}}\)</span> veces. La Etapa
+5 es exactamente este lazo con <span class="math inline">\(r=2\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">11–12</td>
+<td style="text-align: left;">Etapa 1: la capa <span class="math inline">\(\hat R_z\)</span>, un <span class="math inline">\(R_Z\)</span> por qubit. Exacta, sin error de
+Trotter, porque los <span class="math inline">\(Z_i\)</span> conmutan
+entre sí.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">13–14</td>
+<td style="text-align: left;">Etapas 2–4: <code>combinations</code>
+recorre los <span class="math inline">\(\binom N2\)</span> pares <span class="math inline">\((i,j)\)</span> sin repetir, una compuerta <span class="math inline">\(R_{xx}\)</span> por par –los <span class="math inline">\(\binom N2\)</span> términos de <span class="math inline">\(H_{xx}\)</span>–. Aquí, y solo aquí, se genera
+entrelazamiento.</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Tres observaciones sobre el <em>orden</em> de ejecución, que no se
+leen en la fórmula pero sí en el código. <strong>Primera</strong>: las
+líneas 11–12 y 13–14 están dentro del mismo lazo de la línea 10, en ese
+orden, y ese orden <strong>importa</strong> –<span class="math inline">\([H_z,H_{xx}]\neq0\)</span>, y es exactamente ese
+conmutador el que genera el error de Trotter; invertir las dos capas da
+un circuito distinto, igualmente válido como aproximación y del mismo
+orden de error, pero no el mismo operador–. Se calcula explícitamente
+más abajo. <strong>Segunda</strong>: los ángulos se calculan una sola
+vez (líneas 4–5) fuera del lazo, y reutilizarlos en todas las
+repeticiones es correcto únicamente porque <span class="math inline">\(H_{LMG}\)</span> <em>no</em> depende del tiempo;
+el circuito de <em>annealing</em> de la Sección <a href="diseno-annealing.html#sec:triple-annealing">4.4</a> tendrá que recalcularlos en cada
+paso, precisamente porque allí <span class="math inline">\(H(t)\)</span>
+sí depende de <span class="math inline">\(t\)</span>, y ese contraste es
+toda la diferencia estructural entre ambos circuitos.
+<strong>Tercera</strong>: no hay ninguna llamada a un simulador dentro
+de esta función. <code>build_u_lmg_circuit</code> <em>construye</em> un
+objeto <code>QuantumCircuit</code> y nada más; ejecutarlo, medirlo o
+transpilarlo son decisiones posteriores y separadas (Etapas 6 y 7). El
+extracto anterior omite, por brevedad, la guarda inicial que rechaza
+<span class="math inline">\(\gamma\neq0\)</span> con un
+<code>NotImplementedError</code>: sin ella, la factorización en <span class="math inline">\(R_{xx}\)</span> puras (Ec. (<a href="circuito-lmg.html#eq:ms-factorization">2.61</a>)) sería falsa y la función
+devolvería en silencio un operador que no es <span class="math inline">\(U_{LMG}\)</span>.</p>
+</section>
+<section id="sec:triple-lmg">
+<h4 class="unnumbered">Construyendo el circuito desde cero, compuerta
+por compuerta: comparación Trotter–Rabi–Qiskit</h4>
+<p>Todo lo anterior describe el circuito con ecuaciones y con el código
+que lo genera, pero ninguna ecuación reemplaza a <em>verlo</em>, y ver
+el diagrama de Qiskit por sí solo tampoco basta: falta la pregunta de
+qué operación <em>física</em> –qué pulso, sobre qué ion– corresponde a
+cada compuerta. Esta subsección construye, literalmente desde un
+circuito vacío, el mismo circuito de <code>build_u_lmg_circuit</code>
+para el caso más pequeño ya usado en las validaciones de este trabajo
+(<span class="math inline">\(N=3\)</span>, Tabla <a href="resultados.html#tab:fidelidad-ulmg">5.2</a>), con <span class="math inline">\(\lambda=1\)</span>, <span class="math inline">\(\gamma=0\)</span>, <span class="math inline">\(h=1\)</span>, <span class="math inline">\(T=1\)</span>, y por cada modificación mínima
+–incluyendo cada compuerta <span class="math inline">\(R_{xx}\)</span>
+por separado, no el bloque ya completo– muestra tres columnas
+sincronizadas: (A) de qué término de <span class="math inline">\(H_{LMG}\)</span> y de qué exponencial de Trotter
+viene, (B) qué pulso físico (Rabi resonante, desintonía, o interacción
+colectiva Mølmer–Sørensen) la realizaría en iones atrapados, y (C) el
+fragmento de código, el dibujo real que produce
+<code>qc.draw(’mpl’)</code> –no un esquema– y las métricas del circuito
+en ese instante.</p>
+<section id="compuertas-definición-matricial-y-verificación-numérica-de-signos.">
+<h5>Compuertas: definición matricial y verificación numérica de
+signos.</h5>
+<p>Antes de asignar un ángulo a cada compuerta, se fija su definición
+exacta y se comprueba –no se asume– contra la versión de Qiskit
+instalada (2.5.2): <span class="math display">\[X=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix},\qquad
+R_Z(\theta)=e^{-i\theta
+Z/2}=\begin{pmatrix}e^{-i\theta/2}&amp;0\\0&amp;e^{i\theta/2}\end{pmatrix},\qquad
+R_{XX}(\theta)=e^{-i\theta\,X\otimes X/2}.\]</span> Se comparó
+<code>Operator(RZGate(</code><span class="math inline">\(\theta\)</span><code>))</code> y
+<code>Operator(RXXGate(</code><span class="math inline">\(\theta\)</span><code>))</code> contra estas
+exponenciales calculadas independientemente con
+<code>scipy.linalg.expm</code>, para cuatro ángulos no triviales:</p>
+<div class="centro">
+<div class="tabla"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;"><span class="math inline">\(\theta\)</span> (rad)</th>
+<th style="text-align: left;"><span class="math inline">\(\lVert
+R_Z^{\text{Qiskit}}-e^{-i\theta Z/2}\rVert\)</span></th>
+<th style="text-align: left;"><span class="math inline">\(\lVert
+R_{XX}^{\text{Qiskit}}-e^{-i\theta XX/2}\rVert\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;"><span class="math inline">\(0.21\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(2.78\times10^{-17}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><span class="math inline">\(-0.10\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(9.81\times10^{-18}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;"><span class="math inline">\(0.80\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(7.85\times10^{-17}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;"><span class="math inline">\(-1.50\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(0.0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(2.22\times10^{-16}\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Ambas diferencias están al nivel de redondeo de punto flotante: esto
+convierte en un hecho verificado, no en una suposición, la afirmación de
+la página anterior de que <code>phi_rxx</code> lleva signo invertido
+respecto de la convención del Marco Teórico.</p>
+</section>
+<section id="realización-física-por-qué-el-bloque-r_xx-es-un-solo-pulso-no-tres.">
+<h5>Realización física: por qué el bloque <span class="math inline">\(R_{xx}\)</span> es un solo pulso, no tres.</h5>
+<p>Para un ion impulsado coherentemente, en el marco rotante, <span class="math inline">\(H_R=\frac{\hbar\Omega}{2}(\cos\phi\,X+\sin\phi\,Y)+\frac{\hbar\delta}{2}Z\)</span>.
+Fijando <span class="math inline">\(\Omega=0\)</span> (sin arrastre
+resonante) queda <span class="math inline">\(H_R=\frac{\hbar\delta}{2}Z\)</span>, cuya
+evolución durante <span class="math inline">\(\tau\)</span> es <span class="math inline">\(R_Z(\delta\tau)\)</span>: la capa <span class="math inline">\(\hat R_z\)</span> se realiza como una evolución
+libre bajo desintonía pura (o, en la práctica de muchas plataformas,
+como una actualización de fase virtual de duración física nula). Para el
+bloque <span class="math inline">\(R_{xx}\)</span>, en cambio, hay un
+punto que no puede pasarse por alto: un pulso de Mølmer–Sørensen
+bicromático dirigido <em>simultáneamente</em> a los <span class="math inline">\(N\)</span> iones a través de un modo motriz
+compartido produce, en la aproximación estándar, <span class="math inline">\(H_{\mathrm{MS}}\propto J_x^2\)</span> –es decir,
+genera de forma nativa los <span class="math inline">\(\binom{N}{2}\)</span> términos <span class="math inline">\(X_iX_j\)</span> <em>a la vez</em>, no par por
+par–. Por eso, para las etapas donde se agrega un solo par <span class="math inline">\(R_{xx}\)</span> sin que el bloque esté completo,
+la columna B dirá explícitamente <strong>no aplica en esta capa</strong>
+como pulso físico aislado: no existe, en iones atrapados, un pulso que
+acople solo dos de los tres iones dentro de un modo colectivo genuino.
+Solo cuando el bloque de los tres pares está completo la columna B
+vuelve a tener una realización física directa: el pulso MS colectivo
+único que el circuito lógico de tres compuertas representa, instrucción
+por instrucción.</p>
+</section>
+<section id="cómo-leer-los-diagramas-la-convención-de-barreras.">
+<h5>Cómo leer los diagramas: la convención de barreras.</h5>
+<p>En todas las figuras de esta sección, las líneas verticales punteadas
+sobre fondo gris son <strong>barreras</strong> de Qiskit
+(<code>qc.barrier()</code>), colocadas aquí con un único propósito:
+marcar dónde termina una capa lógica del Hamiltoniano y empieza la
+siguiente, de modo que la correspondencia entre la Ec. (<a href="circuito-lmg.html#eq:trotter-step">2.58</a>) y el dibujo sea visible sin contar
+compuertas. Conviene ser explícito sobre su estatus, porque se presta a
+confusión: una barrera <strong>no es una operación física</strong>, no
+consume tiempo, no aparece en el Hamiltoniano y no puede medirse; es una
+anotación que, además, le indica al transpilador que no reordene
+compuertas a través de ella. Por eso las barreras se insertaron
+únicamente en una <em>copia de dibujo</em> del circuito, mientras que
+todas las métricas reportadas (<code>depth</code>, <code>size</code>,
+conteo de operaciones) y todos los estados calculados provienen del
+circuito <em>sin</em> barreras –el mismo que construye
+<code>quantum_circuit.build_u_lmg_circuit</code>–. Que ambas versiones
+describen el mismo estado no se asume:
+<code>gen_lmg_etapas_cap4.py</code> compara amplitud por amplitud el
+vector de estado con y sin barreras en las seis configuraciones de esta
+sección, y la diferencia máxima es exactamente <span class="math inline">\(0\)</span> (cero de máquina, no “pequeña”).</p>
+<p>Se empieza sin ninguna compuerta: tres qubits, <span class="math inline">\(N=3\)</span>, cada uno en su estado por defecto
+<span class="math inline">\(\ket0\)</span>. Nótese, para lo que sigue,
+que <span class="math inline">\(X^2=\mathbb{I}\)</span>: aplicar <span class="math inline">\(X\)</span> dos veces devuelve el qubit a su estado
+original, así que la preparación de la Etapa 0 no es una rotación
+parcial sino un volteo completo de <span class="math inline">\(180\degree\)</span> alrededor del eje <span class="math inline">\(x\)</span> de la esfera de Bloch –el mismo hecho
+algebraico que en la sección <em>Compuertas Cuánticas</em> ya justificó
+llamar a <span class="math inline">\(X\)</span> el operador <span class="math inline">\(NOT\)</span>–.</p>
+<div class="fila"><div class="mini">
+<div class="centro">
+<p><span><strong>Etapa 0 — Preparación del estado
+inicial</strong></span><br/>
+No es un término de <span class="math inline">\(U(t)\)</span>: es la
+preparación del estado físico de referencia <span class="math inline">\(\ket{\psi(0)}=\ket{J,-J}=\ket{111}\)</span>, el
+punto de partida de <em>toda</em> la evolución que sigue.</p>
+</div>
+<div class="fila"><div class="mini">
+<p><strong>A. Trotterización</strong><br/>
+Convención <span class="math inline">\(Z\ket0=+\ket0\)</span> (nota
+sobre <code>dicke_coeffs_to_full</code>, Marco Teórico): el autoestado
+<span class="math inline">\(m=-J\)</span> de <span class="math inline">\(J_z\)</span> –“todas las partículas abajo”–
+corresponde a todos los qubits en <span class="math inline">\(\ket1\)</span>, no en <span class="math inline">\(\ket0\)</span>. Si se omitiera esta capa, todo lo
+que sigue evolucionaría desde <span class="math inline">\(\ket{J,+J}\)</span>, el estado físico
+<em>opuesto</em>.</p>
+</div><div class="mini">
+<p><strong>B. Rabi / operación física</strong><br/>
+<span class="math inline">\(H_R=\frac{\hbar\Omega}{2}(\cos\phi
+X+\sin\phi Y)\)</span>, fase <span class="math inline">\(\phi=0\)</span>, área <span class="math inline">\(\Omega\tau=\pi\)</span>: <span class="math display">\[U_R(\tau)=\cos\!\tfrac{\pi}{2}\mathbb
+I-i\sin\!\tfrac{\pi}{2}X=-iX.\]</span> Salvo fase global, es <span class="math inline">\(X\)</span>: un pulso <span class="math inline">\(\pi\)</span> voltea la población por completo.</p>
+</div><div class="mini">
+<p><strong>C. Qiskit</strong><br/>
+<img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_triple_00_initial_state.png"/><br/>
+<code>qc.x(q)</code>, <span class="math inline">\(q=0,1,2\)</span>.
+depth<span class="math inline">\(=1\)</span>, size<span class="math inline">\(=3\)</span>.</p>
+</div></div>
+
+
+<p class="leyenda">
+<strong>Figura 4.2.</strong> Etapa 0: preparación de <span class="math inline">\(\ket{111}\)</span>, <span class="math inline">\(N=3\)</span>.
+</p>
+<p><span id="fig:triple-lmg-0"></span></p>
+<div class="fila"><div class="mini">
+<p><strong>Interpretación adicional.</strong> <span class="math inline">\(X^2=\mathbb{I}\)</span>: aplicar <span class="math inline">\(X\)</span> dos veces devuelve el qubit a su estado
+original, así que esta preparación no es una rotación parcial sino un
+volteo completo de <span class="math inline">\(180\degree\)</span>
+alrededor del eje <span class="math inline">\(x\)</span> de la esfera de
+Bloch –el mismo hecho algebraico que en la sección <em>Compuertas
+Cuánticas</em> justificó llamar a <span class="math inline">\(X\)</span>
+el operador <span class="math inline">\(NOT\)</span>–. Ningún error de
+Trotter se acumula aquí: es preparación de estado, exacta, no evolución
+temporal aproximada. Nótese además que <span class="math inline">\(\ket{111}\)</span> NO es un estado entrelazado –es
+un producto tensorial trivial <span class="math inline">\(\ket1\otimes\ket1\otimes\ket1\)</span>–, así que
+toda la entropía de entrelazamiento que se reporte en cualquier etapa
+posterior debe rastrearse exclusivamente a las capas <span class="math inline">\(R_{xx}\)</span> que siguen (ver más abajo,
+<em>Cómo evoluciona el entrelazamiento</em>).</p>
+</div><div class="mini">
+<p><strong>Evolución de la matriz densidad reducida.</strong> De aquí en
+más, cada etapa reporta también <span class="math inline">\(\rho_0(k)\equiv\mathrm{Tr}_{1,2}\big[\ket{\psi_k}\bra{\psi_k}\big]\)</span>
+–matriz densidad reducida del qubit 0, misma bipartición <span class="math inline">\(L=1=\lfloor N/2\rfloor\)</span> que
+<code>lmg.entanglement_entropy</code> (<em>Cómo evoluciona el
+entrelazamiento</em>)– y su entropía <span class="math inline">\(S=-\sum_i\lambda_i\log_2\lambda_i\)</span> sobre
+los autovalores de <span class="math inline">\(\rho_0\)</span>. Como
+<span class="math inline">\(\ket{\psi_0}=\ket{111}\)</span> es producto
+tensorial trivial, <span class="math display">\[\rho_0(0)=\ket1\bra1=\begin{pmatrix}0&amp;0\\0&amp;1\end{pmatrix},\qquad
+S(0)=0,\]</span> rango 1, sin entrelazamiento: el punto de partida.</p>
+</div></div>
+
+</div><div class="mini">
+<div class="centro">
+<p><span><strong>Etapa 1 — Capa lineal <span class="math inline">\(\hat
+R_z\)</span>: término <span class="math inline">\(H_z\)</span></strong></span><br/>
+El primer término real de <span class="math inline">\(H_{LMG}\)</span>
+aparece con la capa <span class="math inline">\(\hat R_z\)</span>
+(Ec. <em>rz-layer</em>): tres rotaciones de un solo qubit, todas con el
+mismo ángulo. Con <span class="math inline">\(h=1\)</span>, <span class="math inline">\(T=1\)</span>, <span class="math inline">\(n_{\text{steps}}=1\)</span>: <span class="math inline">\(\Delta t=T=1\)</span>.</p>
+</div>
+<div class="fila"><div class="mini">
+<p><strong>A. Trotterización</strong><br/>
+<span class="math inline">\(H_z=-\frac{h}{2}\sum_iZ_i\)</span>. Los tres
+<span class="math inline">\(Z_i\)</span> conmutan (qubits distintos),
+factorización <strong>exacta</strong>: <span class="math display">\[e^{-i\Delta
+tH_z}=\bigotimes_{i=0}^{2}R_Z(-h\Delta t)_i.\]</span> <span class="math inline">\(\theta_{RZ}=-h\Delta t=-1\)</span> rad.</p>
+</div><div class="mini">
+<p><strong>B. Rabi / operación física</strong><br/>
+<span class="math inline">\(\Omega=0\)</span> en <span class="math inline">\(H_R=\frac{\hbar\Omega}{2}(\cos\phi X+\sin\phi
+Y)+\frac{\hbar\delta}{2}Z\)</span>: queda <span class="math inline">\(H_R=\frac{\hbar\delta}{2}Z\)</span>, <span class="math inline">\(U_R(\tau)=R_Z(\delta\tau)\)</span>. Con <span class="math inline">\(\delta\tau=-1\)</span>: <strong>evolución libre
+bajo desintonía pura</strong>, sin arrastre en <span class="math inline">\(XY\)</span>.</p>
+</div><div class="mini">
+<p><strong>C. Qiskit</strong><br/>
+<img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_triple_01_linear_jz.png"/><br/>
+<code>qc.rz(-1.0, q)</code>. depth<span class="math inline">\(=2\)</span>, size<span class="math inline">\(=6\)</span>.</p>
+</div></div>
+
+
+<p class="leyenda">
+<strong>Figura 4.3.</strong> Etapa 1: capa <span class="math inline">\(\hat R_z(-1)\)</span> en los tres qubits, término
+<span class="math inline">\(H_z\)</span>.
+</p>
+<p><span id="fig:triple-lmg-1"></span></p>
+<div class="fila"><div class="mini">
+<p><strong>Interpretación adicional.</strong> La matriz explícita de
+esta compuerta, con los números de esta demostración, es <span class="math display">\[R_Z(-1)=\begin{pmatrix}e^{i/2}&amp;0\\0&amp;e^{-i/2}\end{pmatrix}\approx\begin{pmatrix}0{,}8776+0{,}4794i&amp;0\\0&amp;0{,}8776-0{,}4794i\end{pmatrix},\]</span>
+una fase pura en cada elemento diagonal (<span class="math inline">\(|e^{\pm i/2}|=1\)</span>): <span class="math inline">\(R_Z\)</span> nunca cambia las probabilidades de
+medir <span class="math inline">\(\ket0\)</span> o <span class="math inline">\(\ket1\)</span> en la base computacional, solo la
+fase relativa entre ambas –por eso, como se predice más abajo, la
+entropía de entrelazamiento no cambia tras esta capa: una fase local no
+puede crear ni destruir correlación entre qubits–. O, en la práctica de
+muchas plataformas, esta capa se implementa como una actualización de
+fase <em>virtual</em> de duración física nula, absorbida en la fase de
+los pulsos siguientes, sin necesidad de un pulso físico real.</p>
+</div><div class="mini">
+<p><strong>Evolución de la matriz densidad reducida.</strong> <span class="math inline">\(\ket1\)</span> es autoestado de <span class="math inline">\(Z\)</span>, así que <span class="math inline">\(R_Z(\theta)\ket1=e^{i\theta/2}\ket1\)</span> es
+solo fase global: <span class="math inline">\(\rho_0(1)=\rho_0(0)=\mathrm{diag}(0,1)\)</span>,
+<span class="math inline">\(S(1)=0\)</span> (diferencia numérica <span class="math inline">\(\sim10^{-16}\)</span>) –confirmación, ya con
+números, de que <span class="math inline">\(\hat R_z\)</span> no puede
+cambiar <span class="math inline">\(S\)</span>.</p>
+</div></div>
+
+</div><div class="mini">
+<div class="centro">
+<p><span><strong>Etapa 2 — Primer par colectivo: <span class="math inline">\(X_0X_1\)</span></strong></span><br/>
+Sigue el primer par de la capa <span class="math inline">\(R_{xx}\)</span> colectiva
+(Ec. <em>ms-factorization</em>), par <span class="math inline">\((0,1)\)</span>: <code>phi_rxx</code><span class="math inline">\(=-\lambda\Delta
+t/N=-1/3\approx-0{,}333\)</span>.</p>
+</div>
+<div class="fila"><div class="mini">
+<p><strong>A. Trotterización</strong><br/>
+Primer término <span class="math inline">\(i&lt;j\)</span> de <span class="math inline">\(H_{xx}=-\frac{\lambda}{2N}\sum_{i&lt;j}X_iX_j\)</span>
+(Ec. <em>jx2-expansion</em>, Cap. 1), par <span class="math inline">\((0,1)\)</span>: <span class="math display">\[\exp\!\Big(i\tfrac{\lambda\Delta
+t}{2N}X_0X_1\Big)=R_{XX}\!\Big(\!-\tfrac{\lambda\Delta
+t}{N}\Big)_{01}.\]</span></p>
+</div><div class="mini">
+<p><strong>B. Rabi / operación física</strong><br/>
+<strong>No aplica en esta capa</strong> como pulso físico aislado (ver
+§<em>Realización física</em> arriba). No existe, en iones atrapados, un
+modo motriz que acople <em>solo</em> los iones 0 y 1 sin también
+desplazar al ion 2: paso <em>lógico</em>, no pulso independiente.</p>
+</div><div class="mini">
+<p><strong>C. Qiskit</strong><br/>
+<img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_triple_02_xx_pair_01.png"/><br/>
+<code>qc.rxx(-0.333, 0, 1)</code>. depth<span class="math inline">\(=3\)</span>, size<span class="math inline">\(=7\)</span>.</p>
+</div></div>
+
+
+<p class="leyenda">
+<strong>Figura 4.4.</strong> Etapa 2: <span class="math inline">\(R_{xx}(-0{,}333)\)</span> entre qubits <span class="math inline">\((0,1)\)</span> –primer tercio del pulso MS.
+</p>
+<p><span id="fig:triple-lmg-2"></span></p>
+<div class="fila"><div class="mini">
+<p><strong>Interpretación adicional.</strong> Con <span class="math inline">\(\theta/2=-1/6\approx-0{,}1667\)</span> rad, <span class="math inline">\(\cos(\theta/2)\approx0{,}9861\)</span>, <span class="math inline">\(\sin(\theta/2)\approx-0{,}1659\)</span>, la matriz
+<span class="math inline">\(4\times4\)</span> explícita (base <span class="math inline">\(\ket{00},\ket{01},\ket{10},\ket{11}\)</span>) es
+<span class="math display">\[R_{XX}(-0{,}333)=\begin{pmatrix}0{,}9861&amp;0&amp;0&amp;0{,}1659i\\0&amp;0{,}9861&amp;0{,}1659i&amp;0\\0&amp;0{,}1659i&amp;0{,}9861&amp;0\\0{,}1659i&amp;0&amp;0&amp;0{,}9861\end{pmatrix}.\]</span>
+A diferencia de <span class="math inline">\(R_Z\)</span>, esta matriz
+<strong>no</strong> es diagonal: mezcla <span class="math inline">\(\ket{01}\)</span> con <span class="math inline">\(\ket{10}\)</span> y <span class="math inline">\(\ket{00}\)</span> con <span class="math inline">\(\ket{11}\)</span> (elementos fuera de la diagonal
+no nulos), la firma algebraica de una compuerta entrelazante –a partir
+de aquí, y no antes, <span class="math inline">\(S&gt;0\)</span> es
+posible–.</p>
+</div><div class="mini">
+<p><strong>Evolución de la matriz densidad reducida.</strong> Con <span class="math inline">\(\theta/2=-1/6\)</span>, el estado conjunto de los
+qubits <span class="math inline">\((0,1)\)</span> tras esta compuerta es
+<span class="math inline">\(\ket{\psi_{01}}=\cos(\theta/2)\ket{11}+i\sin(\theta/2)\ket{00}\)</span>
+(columna <span class="math inline">\(\ket{11}\)</span> de la matriz
+<span class="math inline">\(4\times4\)</span> de arriba), ya escrito en
+su propia base de Schmidt –la base computacional misma–, así que <span class="math inline">\(\rho_0\)</span> sale diagonal sin necesidad de
+diagonalizar nada: <span class="math display">\[\rho_0(2)=\begin{pmatrix}\sin^2(\theta/2)&amp;0\\0&amp;\cos^2(\theta/2)\end{pmatrix}\approx\begin{pmatrix}0{,}0275&amp;0\\0&amp;0{,}9725\end{pmatrix},\qquad
+S(2)=-\!\sum_i\lambda_i\log_2\lambda_i\approx0{,}1818\text{
+bits}.\]</span> Es la primera etapa con <span class="math inline">\(S&gt;0\)</span>, tal como anticipó la
+interpretación de arriba: aquí <span class="math inline">\(\rho_0\)</span> se calcula trazando los qubits
+<span class="math inline">\(1\)</span> <em>y</em> <span class="math inline">\(2\)</span> –no el qubit <span class="math inline">\(2\)</span> solo, que es lo que la convención por
+<em>reshape</em> de <code>lmg.entanglement_entropy</code> calcula
+realmente (Marco Teórico, orden <em>little-endian</em> de Qiskit); ambas
+coinciden bit a bit únicamente cuando el estado ya es simétrico bajo
+permutación de qubits, algo que recién vuelve a ocurrir en la Etapa
+4–.</p>
+</div></div>
+
+</div><div class="mini">
+<div class="centro">
+<p><span><strong>Etapa 3 — Segundo par colectivo: <span class="math inline">\(X_0X_2\)</span></strong></span><br/>
+Segundo par, <span class="math inline">\((0,2)\)</span>, mismo ángulo
+por simetría del Hamiltoniano bajo permutación de iones.</p>
+</div>
+<div class="fila"><div class="mini">
+<p><strong>A. Trotterización</strong><br/>
+Segundo término <span class="math inline">\(i&lt;j\)</span> de <span class="math inline">\(H_{xx}\)</span>, par <span class="math inline">\((0,2)\)</span>: <span class="math display">\[\exp\!\Big(i\tfrac{\lambda\Delta
+t}{2N}X_0X_2\Big)=R_{XX}\!\Big(\!-\tfrac{\lambda\Delta
+t}{N}\Big)_{02}.\]</span> Mismo ángulo numérico que la Etapa 2 (<span class="math inline">\(-0{,}333\)</span>), misma matriz <span class="math inline">\(4\times4\)</span>.</p>
+</div><div class="mini">
+<p><strong>B. Rabi / operación física</strong><br/>
+<strong>No aplica en esta capa</strong> (idem Etapa 2): fracción lógica
+del mismo pulso MS colectivo, no un segundo pulso físico
+independiente.</p>
+</div><div class="mini">
+<p><strong>C. Qiskit</strong><br/>
+<img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_triple_03_xx_pair_02.png"/><br/>
+<code>qc.rxx(-0.333, 0, 2)</code>. depth<span class="math inline">\(=4\)</span>, size<span class="math inline">\(=8\)</span>.</p>
+</div></div>
+
+
+<p class="leyenda">
+<strong>Figura 4.5.</strong> Etapa 3: <span class="math inline">\(R_{xx}(-0{,}333)\)</span> entre qubits <span class="math inline">\((0,2)\)</span> –segundo tercio del pulso MS.
+</p>
+<p><span id="fig:triple-lmg-3"></span></p>
+<div class="fila"><div class="mini">
+<p><strong>Interpretación adicional.</strong> <span class="math inline">\(H_{xx}\)</span> es simétrico bajo el intercambio
+de cualquier par de índices <span class="math inline">\((i,j)\)</span>:
+ningún par de iones juega un papel distinguido, consistencia directa con
+que <span class="math inline">\(J_x^2\)</span> se definió sin ninguna
+noción de distancia o vecindad entre iones (Cap. 1). Esto contrasta
+directamente con <span class="math inline">\(H_{\text{Ising}}=-J\sum_{\langle
+i,j\rangle}\sigma_i^z\sigma_j^z\)</span> del Cap. 4, donde <span class="math inline">\(\langle i,j\rangle\)</span> sí distingue primeros
+vecinos de pares lejanos: el LMG es <em>todos-contra-todos</em>
+(<em>all-to-all</em>), el Ising de ese capítulo es a primeros vecinos
+–dos estructuras de interacción físicamente distintas, aunque ambas se
+trotterizan con el mismo formalismo general–.</p>
+</div><div class="mini">
+<p><strong>Evolución de la matriz densidad reducida.</strong> Ahora el
+qubit 0 queda correlacionado con <em>ambos</em> qubits 1 y 2 a la vez,
+por dos pulsos lógicos consecutivos que no conmutan entre sí (<span class="math inline">\([X_0X_1,X_0X_2]\neq0\)</span>): ya no alcanza la
+fórmula cerrada de la Etapa 2, y <span class="math inline">\(\rho_0\)</span> se recalcula sobre el estado
+completo de los 3 qubits: <span class="math display">\[\rho_0(3)=\begin{pmatrix}0{,}0535&amp;0\\0&amp;0{,}9465\end{pmatrix},\qquad
+S(3)\approx0{,}3012\text{ bits},\]</span> mayor que <span class="math inline">\(S(2)\approx0{,}1818\)</span>: el segundo pulso
+lógico añade más correlación entre el qubit 0 y el resto, aunque no
+exactamente el doble –consistente con que <span class="math inline">\(H_{xx}\)</span> entrelaza de a pares, no de forma
+aditiva simple sobre un mismo qubit compartido–.</p>
+</div></div>
+
+</div><div class="mini">
+<div class="centro">
+<p><span><strong>Etapa 4 — Bloque <span class="math inline">\(H_{xx}\)</span> completo = paso de Trotter
+completo</strong></span><br/>
+Con el tercer par, <span class="math inline">\((1,2)\)</span>, se
+cierran los <span class="math inline">\(\binom32=3\)</span> términos de
+<span class="math inline">\(H_{xx}\)</span>: el circuito de la
+Ec. <em>trotter-step</em> para <span class="math inline">\(n_{\text{steps}}=1\)</span> queda completo. Capa
+<span class="math inline">\(R_{yy}\)</span>: <strong>no aplica</strong>,
+<span class="math inline">\(\gamma=0\)</span> (Parte 6).</p>
+</div>
+<div class="fila"><div class="mini">
+<p><strong>A. Trotterización</strong><br/>
+Tercer y último término de <span class="math inline">\(H_{xx}\)</span>,
+par <span class="math inline">\((1,2)\)</span>. Con esto, <span class="math inline">\(e^{-i\Delta tH_z}e^{-i\Delta tH_{xx}}\)</span>
+(Ec. <em>trotter-step</em>, <span class="math inline">\(n_{\text{steps}}=1\)</span>) está completo: un
+paso entero de Trotter de primer orden, error global <span class="math inline">\(O(t^2/r)\)</span>.</p>
+</div><div class="mini">
+<p><strong>B. Rabi / operación física</strong><br/>
+<strong>Aquí sí aplica un pulso físico único.</strong> Un pulso
+Mølmer–Sørensen dirigido <em>simultáneamente</em> a los 3 iones produce
+<span class="math inline">\(H_{\mathrm{MS}}\propto J_x^2\)</span>: los 3
+términos <span class="math inline">\(X_iX_j\)</span> en un único
+disparo. Las tres <span class="math inline">\(R_{xx}\)</span> lógicas
+(Etapas 2–4) son su representación compuerta por compuerta.</p>
+</div><div class="mini">
+<p><strong>C. Qiskit</strong><br/>
+<img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_triple_04_xx_block_complete.png"/><br/>
+<code>qc.rxx(-0.333, 1, 2)</code>. depth<span class="math inline">\(=5\)</span>, size<span class="math inline">\(=9\)</span>.</p>
+</div></div>
+
+
+<p class="leyenda">
+<strong>Figura 4.6.</strong> Etapa 4: bloque <span class="math inline">\(H_{xx}\)</span> completo = paso de Trotter
+completo, <span class="math inline">\(n_{\text{steps}}=1\)</span>.
+</p>
+<p><span id="fig:triple-lmg-4"></span></p>
+<div class="fila"><div class="mini">
+<p><strong>Interpretación adicional.</strong> Para <span class="math inline">\(r=1\)</span>, <span class="math inline">\(t=1\)</span>, este circuito completo es
+precisamente el peor caso del barrido de la Tabla <a href="resultados.html#tab:fidelidad-ulmg">5.2</a> (<span class="math inline">\(0{,}9397\)</span> de fidelidad de estado) –el
+punto de partida antes de cualquier refinamiento en <span class="math inline">\(r\)</span>–. Si <span class="math inline">\(\gamma\neq0\)</span> hiciera falta una capa <span class="math inline">\(R_{yy}\)</span> adicional, requeriría una segunda
+Trotterización <em>dentro</em> del propio paso, porque <span class="math inline">\(J_x^2\)</span> y <span class="math inline">\(J_y^2\)</span> no conmutan entre sí (nota del
+Marco Teórico sobre <span class="math inline">\(\gamma\neq0\)</span>);
+al fijar <span class="math inline">\(\gamma=0\)</span> (Parte 6,
+justificado por el acoplamiento Mølmer–Sørensen real de iones atrapados,
+que es puro <span class="math inline">\(\sigma^x\sigma^x\)</span>), este
+trabajo evita esa complicación adicional por una razón física, no por
+conveniencia numérica.</p>
+</div><div class="mini">
+<p><strong>Evolución de la matriz densidad reducida.</strong> El tercer
+pulso, <span class="math inline">\(R_{xx}\)</span> entre los qubits
+<span class="math inline">\((1,2)\)</span>, <strong>no involucra al
+qubit 0</strong>, así que por un hecho general de la mecánica cuántica
+–si <span class="math inline">\(U\)</span> actúa solo sobre el
+complemento <span class="math inline">\(B\)</span> de un subsistema
+<span class="math inline">\(A\)</span>, <span class="math inline">\(\rho_A=\mathrm{Tr}_B\big[(\mathbb I_A\otimes
+U_B)\rho(\mathbb I_A\otimes
+U_B)^\dagger\big]=\mathrm{Tr}_B[\rho]\)</span> no cambia, porque la
+traza parcial es cíclica bajo unitarios que actúan enteramente dentro de
+<span class="math inline">\(B\)</span>– <span class="math inline">\(\rho_0\)</span> queda exactamente igual que en la
+Etapa 3: <span class="math display">\[\rho_0(4)=\rho_0(3)=\begin{pmatrix}0{,}0535&amp;0\\0&amp;0{,}9465\end{pmatrix},\qquad
+S(4)=S(3)\approx0{,}3012\text{ bits (diferencia numérica
+}\sim10^{-16}\text{)},\]</span> aunque el estado <em>global</em> de los
+3 qubits sí cambió (ahora es genuinamente tripartito, no solo “qubit 0
+contra el resto”). Con el paso de Trotter completo, y con la simetría de
+permutación entre los tres qubits ya restaurada, esta <span class="math inline">\(S(4)\)</span> es también la que devolvería
+<code>lmg.entanglement_entropy</code> sobre este mismo estado –sin la
+ambigüedad de qué qubit se traza, señalada en la Etapa 2–.</p>
+</div></div>
+
+</div><div class="mini">
+<div class="centro">
+<p><span><strong>Etapa 5 — Repetición del paso: <span class="math inline">\(n_{\text{steps}}=2\)</span></strong></span><br/>
+Repetir este mismo bloque es exactamente lo que hace el circuito con
+<span class="math inline">\(n_{\text{steps}}=2\)</span>: <span class="math inline">\(\Delta t'=T/2=0{,}5\)</span>, y la fidelidad
+de estado sube de <span class="math inline">\(0{,}9397\)</span> a <span class="math inline">\(0{,}9873\)</span> (Tabla <a href="resultados.html#tab:fidelidad-ulmg">5.2</a>).</p>
+</div>
+<div class="fila"><div class="mini">
+<p><strong>A. Trotterización</strong><br/>
+<span class="math display">\[U(T)\approx\left[e^{-i\Delta
+t'H_z}e^{-i\Delta t'H_{xx}}\right]^2,\ \Delta
+t'=0{,}5.\]</span> <code>theta_rz</code><span class="math inline">\(=-0{,}5\)</span>, <code>phi_rxx</code><span class="math inline">\(=-1/6\approx-0{,}167\)</span>: ángulos escalados
+por <span class="math inline">\(\Delta t'/\Delta t=1/2\)</span>.</p>
+</div><div class="mini">
+<p><strong>B. Rabi / operación física</strong><br/>
+Dos aplicaciones consecutivas de la misma física –desintonía pura
+seguida del pulso MS colectivo–, cada una de área proporcionalmente
+menor: la misma física, repetida con pasos más finos.</p>
+</div><div class="mini">
+<p><strong>C. Qiskit</strong><br/>
+<img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_triple_05_trotter_r2.png"/><br/>
+<code>for _ in range(2)</code>. depth<span class="math inline">\(=9\)</span>, size<span class="math inline">\(=15\)</span>.</p>
+</div></div>
+
+
+<p class="leyenda">
+<strong>Figura 4.7.</strong> Etapa 5: dos pasos de Trotter completos,
+<span class="math inline">\(n_{\text{steps}}=2\)</span> –sin abreviar,
+tal como Qiskit lo ejecutaría–.
+</p>
+<p><span id="fig:triple-lmg-5"></span></p>
+<div class="fila"><div class="mini">
+<p><strong>Interpretación adicional.</strong> El error global de Trotter
+de primer orden escala como <span class="math inline">\(O(t^2/r)\)</span>: al pasar de <span class="math inline">\(r=1\)</span> a <span class="math inline">\(r=2\)</span> con <span class="math inline">\(t=1\)</span> fijo, el error se reduce
+aproximadamente a la mitad –consistente con que la infidelidad <span class="math inline">\(1-F\)</span> baje de <span class="math inline">\(0{,}0603\)</span> (<span class="math inline">\(r=1\)</span>) a <span class="math inline">\(0{,}0127\)</span> (<span class="math inline">\(r=2\)</span>), una reducción de casi <span class="math inline">\(5\times\)</span>, mayor que el factor <span class="math inline">\(2\)</span> ingenuo porque <span class="math inline">\(1-F\)</span> es, a su vez, aproximadamente
+cuadrática en el error de operador para infidelidades pequeñas–. El
+circuito duplica su tamaño (depth <span class="math inline">\(5\to9\)</span>, size <span class="math inline">\(9\to15\)</span>): el costo de la precisión
+adicional es lineal en <span class="math inline">\(r\)</span>, mientras
+que la ganancia en fidelidad es superlineal para infidelidades pequeñas
+–el régimen en que conviene aumentar <span class="math inline">\(r\)</span> en vez de aceptar un error mayor–.</p>
+</div><div class="mini">
+<p><strong>Evolución de la matriz densidad reducida.</strong> Repitiendo
+el cálculo de <span class="math inline">\(\rho_0\)</span> para el
+circuito completo con <span class="math inline">\(n_{\text{steps}}=2\)</span> (mismo <span class="math inline">\(T=1\)</span>, ángulos escalados por <span class="math inline">\(\Delta t'/\Delta t=1/2\)</span>): <span class="math display">\[\rho_0^{(r=2)}=\begin{pmatrix}0{,}0375&amp;0\\0&amp;0{,}9625\end{pmatrix},\qquad
+S^{(r=2)}\approx0{,}2308\text{ bits},\]</span> <strong>menor</strong>,
+no mayor, que <span class="math inline">\(S^{(r=1)}\approx0{,}3012\)</span> bits de la Etapa
+4 –a pesar de que <span class="math inline">\(r=2\)</span> es la
+aproximación <em>más fiel</em> a <span class="math inline">\(U_{LMG}(T)\)</span> (Tabla <a href="resultados.html#tab:fidelidad-ulmg">5.2</a>)–. Esto no es una contradicción: la
+fidelidad mide qué tan cerca está el estado <em>completo</em> del
+objetivo exacto, mientras que <span class="math inline">\(S\)</span>
+mide una propiedad –el entrelazamiento del qubit 0 con el resto– que no
+tiene por qué crecer monótonamente con <span class="math inline">\(r\)</span> a lo largo del camino de Trotter, aun
+cuando el circuito converja monótonamente en fidelidad. Es un
+recordatorio útil, no anticipado antes de calcularlo: ni la fidelidad ni
+la entropía por sí solas cuentan toda la historia de cómo se construye
+<span class="math inline">\(U_{LMG}\)</span>.</p>
+</div></div>
+
+</div></div>
+
+
+
+
+
+<div class="centro">
+<p><span><strong>Etapa 6 — Medición</strong></span><br/>
+Las dos últimas modificaciones no añaden ningún término a <span class="math inline">\(H_{LMG}\)</span>: son la lectura del resultado y
+su traducción a compuertas nativas de un backend concreto.</p>
+</div>
+<div class="fila"><div class="mini">
+<p><strong>A. Trotterización</strong><br/>
+No pertenece a <span class="math inline">\(U(t)\)</span>: extracción de
+un observable clásico sobre el estado ya evolucionado <span class="math inline">\(\ket{\psi(T)}=U(T)\ket{J,-J}\)</span>. Proyectores
+<span class="math inline">\(\{P_z=\ket{z}\bra{z}\}_{z\in\{0,1\}^3}\)</span>
+(Cap. 1), regla de Born <span class="math inline">\(p(z)=|\braket{z}{\psi(T)}|^2\)</span>.</p>
+</div><div class="mini">
+<p><strong>B. Rabi / operación física</strong><br/>
+<strong>No aplica</strong> como pulso coherente: medición proyectiva
+(colapso), distinta de toda rotación unitaria anterior –<em>aparato con
+pantalla</em> vs. <em>aparato modificado</em>, Marco Teórico,
+Stern–Gerlach–.</p>
+</div><div class="mini">
+<p><strong>C. Qiskit</strong><br/>
+<img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_triple_06_measurement_added.png"/><br/>
+<code>qc.measure_all()</code>. depth<span class="math inline">\(=6\)</span>, size<span class="math inline">\(=12\)</span>. La barrera que precede a los
+medidores la inserta <code>measure_all()</code> por su cuenta, no es de
+lectura.</p>
+</div></div>
+
+
+<p class="leyenda">
+<strong>Figura 4.8.</strong> Etapa 6: medición añadida sobre el paso
+<span class="math inline">\(n_{\text{steps}}=1\)</span>.
+</p>
+<p><span id="fig:triple-lmg-6"></span></p>
+<div class="fila"><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-bd30a13940.svg"/><br/>
+Medición real de <span class="math inline">\(U_{LMG}(T{=}1)\ket{111}\)</span>: <span class="math inline">\(10\,000\)</span> disparos,
+<code>AerSimulator</code>, semilla <span class="math inline">\(1234\)</span>
+(<code>gen_lmg_etapas_cap4.py</code>).</p>
+</div><div class="mini">
+<p><strong>El histograma exhibe dos simetrías exactas.</strong> Los
+<span class="math inline">\(2^3=8\)</span> resultados posibles no son
+equiprobables, pero el dato relevante no es cuál domina sino
+<strong>cuáles no aparecen nunca</strong>. Comparando los conteos
+medidos con <span class="math inline">\(|\braket{z}{\psi(T)}|^2\)</span>
+calculado del vector de estado exacto:</p>
+<div class="tabla"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(\ket{z}\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(n_{\text{unos}}\)</span></th>
+<th style="text-align: right;">conteos</th>
+<th style="text-align: right;"><span class="math inline">\(|\braket{z}{\psi(T)}|^2\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\ket{111}\)</span></td>
+<td style="text-align: right;">3 (impar)</td>
+<td style="text-align: right;"><span class="math inline">\(9188\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0{,}919708\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\ket{001}\)</span></td>
+<td style="text-align: right;">1 (impar)</td>
+<td style="text-align: right;"><span class="math inline">\(276\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0{,}026764\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\ket{010}\)</span></td>
+<td style="text-align: right;">1 (impar)</td>
+<td style="text-align: right;"><span class="math inline">\(253\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0{,}026764\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\ket{100}\)</span></td>
+<td style="text-align: right;">1 (impar)</td>
+<td style="text-align: right;"><span class="math inline">\(283\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0{,}026764\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\ket{000},\ket{011},\ket{101},\ket{110}\)</span></td>
+<td style="text-align: right;">par</td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div></div>
+
+<p><strong>(i) Paridad.</strong> Los cuatro resultados con un número
+<em>par</em> de unos tienen probabilidad exactamente cero –no “pequeña”:
+<span class="math inline">\(0{,}0\)</span> en punto flotante, y la suma
+del sector impar da <span class="math inline">\(1{,}0\)</span>–. Es la
+conservación de la paridad <span class="math inline">\(\Pi=e^{i\pi(J_z+N/2)}\)</span> demostrada en el
+Marco Teórico (Parte 5): cada <span class="math inline">\(R_{xx}\)</span> voltea espines <em>de a dos</em>,
+de modo que jamás puede sacar al estado del sector de paridad en que
+nació <span class="math inline">\(\ket{111}\)</span>. Esta es la misma
+simetría que permite diagonalizar <span class="math inline">\(H_{LMG}\)</span> por bloques –y de la que depende
+<code>lmg.select_physical_ground_state</code> para elegir el estado
+fundamental físico–, aquí visible directamente en un histograma en vez
+de como un argumento algebraico. <strong>(ii) Permutación.</strong> Los
+tres resultados accesibles con un solo uno tienen probabilidad
+<em>idéntica</em> hasta el último dígito, <span class="math inline">\(0{,}026764\)</span>, porque el acoplamiento del
+LMG es “todos contra todos”: ningún par de qubits está privilegiado, así
+que las tres formas de voltear dos de los tres espines son
+indistinguibles. Las diferencias medidas (<span class="math inline">\(276\)</span>, <span class="math inline">\(253\)</span>, <span class="math inline">\(283\)</span>) son ruido de muestreo del orden de
+<span class="math inline">\(\sqrt{268}\approx16\)</span>, no física.
+<strong>(iii) Consistencia con <span class="math inline">\(\rho_0\)</span>.</strong> Las dos lecturas
+anteriores se cruzan con la matriz densidad reducida ya calculada en la
+Etapa 4, <span class="math inline">\(\rho_0=\mathrm{diag}(0{,}053528;\,0{,}946472)\)</span>:
+sus elementos diagonales son las probabilidades marginales de Born del
+qubit 0, <span class="math inline">\(\bra{z_0}\rho_0\ket{z_0}=\sum_{z_1,z_2}p(z_0,z_1,z_2)\)</span>,
+que el histograma reproduce al sumar columnas –recordando que Qiskit
+ordena la cadena como <span class="math inline">\(z_2z_1z_0\)</span>, de
+modo que <span class="math inline">\(q_0\)</span> es el dígito
+<em>derecho</em>–: <span class="math inline">\(P(q_0{=}0)=(253+283)/10\,000=0{,}0536\)</span>
+sumando <span class="math inline">\(\ket{010}\)</span> y <span class="math inline">\(\ket{100}\)</span>, y <span class="math inline">\(P(q_0{=}1)=(276+9188)/10\,000=0{,}9464\)</span>
+sumando <span class="math inline">\(\ket{001}\)</span> y <span class="math inline">\(\ket{111}\)</span>. Ambas coinciden con la
+diagonal teórica en tres cifras. La medición, por tanto, no introduce
+ninguna probabilidad nueva: solo colapsa el registro a uno de los
+resultados cuya distribución ya estaba codificada en <span class="math inline">\(\rho_0\)</span> desde antes de que existiera
+ningún <code>qc.measure_all()</code>.</p>
+
+<div class="centro">
+<p><span><strong>Etapa 7 — Transpilación a
+<code>AerSimulator</code></strong></span><br/>
+Recompilación del circuito de la Etapa 4 al conjunto de compuertas
+nativas de un backend concreto –sin cambiar la física que
+representa–.</p>
+</div>
+<div class="fila"><div class="mini">
+<p><strong>A. Trotterización</strong><br/>
+Mismo generador físico que la Etapa 4: no introduce ningún término nuevo
+de <span class="math inline">\(H_{LMG}\)</span>, es una recompilación
+del <em>mismo</em> operador a otro conjunto de instrucciones elementales
+–cambia la representación, no la física–.</p>
+</div><div class="mini">
+<p><strong>B. Rabi / operación física</strong><br/>
+<strong>No aplica un nuevo pulso</strong>: traducción lógico–hardware.
+Backend: <code>AerSimulator()</code> (simulador local, no hardware real;
+<code>optimization_level=1</code>).</p>
+</div><div class="mini">
+<p><strong>C. Qiskit</strong><br/>
+<img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_triple_07_transpiled_backend.png"/><br/>
+<code>transpile(...,opt_level=1)</code>. depth<span class="math inline">\(=4\)</span>, size<span class="math inline">\(=6\)</span>.</p>
+</div></div>
+
+
+<p class="leyenda">
+<strong>Figura 4.9.</strong> Etapa 7: circuito de la Etapa 4
+transpilado contra <code>AerSimulator</code>.
+</p>
+<p><span id="fig:triple-lmg-7"></span></p>
+<div class="fila"><div class="mini">
+<p><strong>Interpretación adicional.</strong> Compuertas nativas
+resultantes: <span class="math inline">\(\{u3{:}3,\ rxx{:}3\}\)</span>
+–<span class="math inline">\(X\)</span> y <span class="math inline">\(R_z\)</span> se fusionan en una única <span class="math inline">\(u3\)</span> por qubit (una rotación general de un
+qubit ya incluye a <span class="math inline">\(X\)</span> y a <span class="math inline">\(R_z\)</span> como casos particulares), mientras
+que las tres <span class="math inline">\(R_{xx}\)</span> permanecen
+intactas–. El <code>target</code> de <code>AerSimulator</code> ya
+incluye <code>rxx</code> nativamente (es un simulador general, no una
+arquitectura restringida); esto <strong>no</strong> implica que <span class="math inline">\(R_{xx}\)</span> sea nativa en iones atrapados o
+superconductores reales –es una propiedad de este simulador, no una
+afirmación sobre hardware físico–.</p>
+</div><div class="mini">
+<p><strong>Evolución de la matriz densidad reducida.</strong> La
+transpilación reescribe las instrucciones, no el operador: <span class="math inline">\(U_{\text{transpilado}}=U_{\text{Etapa 4}}\)</span>
+salvo fase global, así que <span class="math inline">\(\rho_0\)</span> y
+<span class="math inline">\(S\)</span> –al ser cantidades definidas
+sobre el estado físico, no sobre su representación en compuertas– son
+exactamente las de la Etapa 4, <span class="math inline">\(\rho_0=\mathrm{diag}(0{,}0535,\,0{,}9465)\)</span>,
+<span class="math inline">\(S\approx0{,}3012\)</span> bits, bit a bit.
+Con esto se cierra la trayectoria completa de <span class="math inline">\(\rho_0\)</span> y <span class="math inline">\(S\)</span> a lo largo de las ocho etapas de este
+ejemplo: <span class="math inline">\(0\to0\to0{,}1818\to0{,}3012\to0{,}3012\to0{,}2308\
+(r{=}2)\to0{,}3012\to0{,}3012\)</span> bits –creciendo únicamente en las
+capas <span class="math inline">\(R_{xx}\)</span>, exactamente como
+predice, ya con estos números concretos por delante, la subsección
+<em>Cómo evoluciona el entrelazamiento</em> más abajo–.</p>
+</div></div>
+
+
+</section>
+</section>
+<section id="cuánto-cuesta-ese-orden-el-conmutador-que-genera-el-error-de-trotter">
+<h4 class="unnumbered">Cuánto cuesta ese orden: el conmutador que genera
+el error de Trotter</h4>
+<p>La primera de las tres observaciones hechas al leer el código –que el
+orden de las capas importa porque <span class="math inline">\([H_z,H_{xx}]\neq0\)</span>– merece un cálculo, no
+solo una mención. Hasta aquí el error de Trotter se ha citado como <span class="math inline">\(\mathcal O(\Delta t^2)\)</span> por paso invocando
+la Ec. (<a href="circuito-lmg.html#eq:trotter-general">2.57</a>), pero esa ecuación no da
+una cota genérica: identifica <em>exactamente</em> el operador que se
+descarta, <span class="math inline">\(\frac{\Delta
+t^2}{2}[H_1,H_2]\)</span>. Para el Hamiltoniano de esta tesis ese
+operador puede escribirse en forma cerrada, y vale la pena hacerlo
+porque lo que se obtiene no es un número abstracto sino un objeto con
+significado físico.</p>
+<p>Partiendo de las dos piezas ya fijadas (Parte 2 del Marco Teórico),
+<span class="math inline">\(H_z=-\frac{h}{2}\sum_iZ_i\)</span> y <span class="math inline">\(H_{xx}=-\frac{\lambda}{2N}\sum_{i&lt;j}X_iX_j\)</span>,
+el único ingrediente necesario es el conmutador de un qubit <span class="math inline">\([Z,X]=2iY\)</span>, que aplicado al sitio
+compartido da <span class="math inline">\([Z_i,X_iX_j]=[Z_i,X_i]X_j=2i\,Y_iX_j\)</span>.
+Sumando sobre todos los sitios y todos los pares –y notando que cada par
+<span class="math inline">\((i,j)\)</span> recibe contribución de sus
+dos extremos–: <span id="eq:conmutador-lmg"></span><span class="math display">\[=i\,\frac{h\lambda}{2N}\sum_{i&lt;j}\big(Y_iX_j+X_iY_j\big).
+\tag{4.1}\]</span> Esta identidad no se deja como ejercicio de
+confianza: <code>gen_lmg_etapas_cap4.py</code> construye ambos lados
+como matrices densas de <span class="math inline">\(2^N\times2^N\)</span> y los resta, para <span class="math inline">\(N=3\)</span> hasta <span class="math inline">\(8\)</span>. La diferencia máxima elemento a
+elemento es exactamente <span class="math inline">\(0\)</span> (cero de
+máquina) en todos los casos salvo <span class="math inline">\(N=6\)</span>, donde vale <span class="math inline">\(2{,}8\times10^{-17}\)</span>.</p>
+<p>Tres lecturas se siguen de la Ec. (<a href="#eq:conmutador-lmg">4.1</a>), y conviene enunciarlas por
+separado.</p>
+<p><strong>La primera es una simetría que se conserva pese al
+error.</strong> Cada término del conmutador, <span class="math inline">\(Y_iX_j\)</span> o <span class="math inline">\(X_iY_j\)</span>, voltea <em>dos</em> espines:
+tanto <span class="math inline">\(X\)</span> como <span class="math inline">\(Y\)</span> son operadores de volteo. Por lo tanto
+el operador de error conmuta con la paridad <span class="math inline">\(\Pi=e^{i\pi(J_z+N/2)}\)</span>, igual que <span class="math inline">\(H_{LMG}\)</span> mismo. Esto explica algo que de
+otro modo sería sorprendente en la Etapa 6: el circuito Trotterizado es
+solo una <em>aproximación</em> de <span class="math inline">\(U_{LMG}(T)\)</span> y, sin embargo, la
+probabilidad medida en el sector de paridad par es exactamente cero, no
+aproximadamente cero. La aproximación de Trotter degrada la fidelidad,
+pero <strong>no rompe la simetría</strong>: ningún valor de <span class="math inline">\(\Delta t\)</span>, por grande que sea, puede sacar
+al estado de su sector de paridad. Es un ejemplo concreto de una
+propiedad general y útil de esta clase de descomposiciones: si todos los
+factores respetan una simetría, el producto también, sea cual sea el
+error de truncamiento.</p>
+<p><strong>La segunda es cómo escala con el tamaño del sistema.</strong>
+Aplicando la desigualdad triangular a la Ec. (<a href="#eq:conmutador-lmg">4.1</a>), y usando que <span class="math inline">\(\lVert Y_iX_j\rVert_2=1\)</span> y que hay <span class="math inline">\(\binom N2\)</span> pares, se obtiene la cota <span class="math inline">\(\lVert[H_z,H_{xx}]\rVert_2\le
+\frac{h\lambda(N-1)}{2}\)</span>, lineal en <span class="math inline">\(N\)</span>. La norma real queda bastante por
+debajo de esa cota, porque los términos no se suman coherentemente:</p>
+<div class="centro">
+<div class="tabla"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(N\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(3\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(4\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(5\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(6\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(7\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(8\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\lVert[H_z,H_{xx}]\rVert_2\)</span>
+(calculado)</td>
+<td style="text-align: center;"><span class="math inline">\(0{,}5774\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}8660\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}0583\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}3165\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}5518\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}8028\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">cota <span class="math inline">\(h\lambda(N-1)/2\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}5\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(2{,}0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(2{,}5\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(3{,}0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(3{,}5\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>Con <span class="math inline">\(\lambda=h=1\)</span>, la norma crece
+aproximadamente de forma lineal, de <span class="math inline">\(0{,}58\)</span> a <span class="math inline">\(1{,}80\)</span> al pasar de <span class="math inline">\(3\)</span> a <span class="math inline">\(8\)</span> qubits. Como el error total tras <span class="math inline">\(r\)</span> pasos es del orden de <span class="math inline">\(r\cdot\frac{\Delta
+t^2}{2}\lVert[H_z,H_{xx}]\rVert=\frac{T\Delta
+t}{2}\lVert[H_z,H_{xx}]\rVert\)</span>, mantener una fidelidad fija al
+aumentar <span class="math inline">\(N\)</span> exige reducir <span class="math inline">\(\Delta t\)</span> –es decir, aumentar la
+profundidad del circuito–. Esta es una de las razones cuantitativas, y
+no solo de tiempo de cómputo, por las que el Cap. 1 acotó el alcance de
+este trabajo a <span class="math inline">\(N\le8\)</span>.</p>
+<p><strong>La tercera es que el error no es “ruido”.</strong> El
+operador de la Ec. (<a href="#eq:conmutador-lmg">4.1</a>) es hermítico
+salvo el factor <span class="math inline">\(i\)</span> –es decir, <span class="math inline">\(i[H_z,H_{xx}]\)</span> es hermítico– y por tanto
+genera una evolución unitaria bien definida, no una decoherencia. El
+circuito Trotterizado no produce una versión “sucia” del estado
+correcto: produce, exactamente, el estado correcto de un Hamiltoniano
+ligeramente distinto, <span class="math inline">\(H_{LMG}+\frac{\Delta
+t}{2}i[H_z,H_{xx}]+\mathcal O(\Delta t^2)\)</span>. La distinción
+importa al interpretar los resultados del Cap. 5: la infidelidad medida
+allí es un desplazamiento sistemático y reproducible, no una fluctuación
+estadística, y por eso disminuye monótonamente al aumentar <span class="math inline">\(n_{\text{pasos}}\)</span> en lugar de promediarse
+a cero con más repeticiones.</p>
+</section>
+<section data-num="4.1.1" id="solución-analítica-cerrada-del-circuito">
+<h3><span class="num">4.1.1</span>Solución analítica cerrada del circuito</h3>
+<p>Todo lo anterior construye el circuito y mide su error
+<em>numéricamente</em>. Cabe preguntarse si hace falta: ¿no se puede
+resolver <span class="math inline">\(U_{LMG}(T)\)</span> exactamente y
+comparar contra la fórmula, en vez de contra una diagonalización? La
+respuesta es que sí, y para el tamaño que esta tesis usa en sus
+validaciones (<span class="math inline">\(N=3\)</span>) la solución
+cerrada es sorprendentemente corta. Esta subsección la deriva. El
+desarrollo simbólico completo, con cada paso evaluado, está en el
+cuaderno de Wolfram Mathematica
+<code>Wolfram/02_DisenoAlgoritmo.nb</code> que acompaña a este trabajo;
+aquí se recogen el razonamiento y los resultados, y se indica en cada
+caso qué celda del cuaderno lo demuestra.</p>
+<section id="primer-resultado-la-capa-entrelazante-completa-es-una-sola-exponencial">
+<h4 class="unnumbered">Primer resultado: la capa entrelazante completa
+es una sola exponencial</h4>
+<p>El circuito aplica <span class="math inline">\(\binom{N}{2}\)</span>
+compuertas <span class="math inline">\(R_{xx}\)</span>, una por cada
+par. Parecería que hay que multiplicarlas una a una, pero no:
+<strong>todas conmutan entre sí</strong>. Dos términos <span class="math inline">\(\Cua{X_iX_j}\)</span> y <span class="math inline">\(\Cua{X_kX_l}\)</span> conmutan siempre, compartan
+o no un qubit, porque cada factor de Pauli individual conmuta consigo
+mismo y los factores sobre qubits distintos actúan en espacios
+separados. Por lo tanto el producto de exponenciales es la exponencial
+de la suma: <span class="math display">\[\prod_{i&lt;j}
+R_{xx}^{(i,j)}(\phi) \;=\;
+\exp\!\Big(\Cua{\tfrac{i\phi}{2}\textstyle\sum_{i&lt;j}X_iX_j}\Big).\]</span>
+Y aquí entra la identidad ya demostrada en el Marco Teórico, <span class="math inline">\(\sum_{i&lt;j}X_iX_j = 2J_x^2 - \tfrac N2\)</span>,
+que convierte esa suma sobre pares en un único operador colectivo: <span id="eq:capa-rxx-cerrada"></span><span class="math display">\[\boxed{\;\prod_{i&lt;j} R_{xx}^{(i,j)}(\phi)
+\;=\; \Clave{\exp\!\Big(\tfrac{i\phi}{2}\big(2J_x^{2}-\tfrac
+N2\big)\Big)}\;}
+\tag{4.2}\]</span></p>
+<div class="caja hallazgo">
+<p class="caja-t">El pulso colectivo no “equivale” al bloque de compuertas: es el mismo
+operador</p>
+<p>La Ec. (<a href="#eq:capa-rxx-cerrada">4.2</a>) cierra una cuestión
+que el Cap. 1 dejó planteada. Allí se dijo que un pulso Mølmer–Sørensen
+genera de forma nativa los <span class="math inline">\(\binom
+N2\)</span> términos <span class="math inline">\(X_iX_j\)</span> <em>a
+la vez</em>, y que el bloque de compuertas del circuito lógico lo
+“representa”. Ahora puede decirse algo más fuerte: <span class="c-oro"><strong>no se trata de una equivalencia
+aproximada ni de una representación, sino de una igualdad exacta entre
+operadores</strong></span>. El bloque completo de <span class="math inline">\(\binom N2\)</span> compuertas <span class="math inline">\(R_{xx}\)</span> y el pulso colectivo único son,
+matemáticamente, el mismo elemento unitario –y por eso el circuito no
+paga ningún precio por descomponerlo–.</p>
+<p>Verificado simbólicamente para <span class="math inline">\(N=3\)</span> y numéricamente para <span class="math inline">\(N=3,4,5\)</span>: la discrepancia máxima elemento
+a elemento es <span class="math inline">\(1{,}1\times10^{-16}\)</span>
+(celda de la Sección 2 del cuaderno).</p>
+</div>
+</section>
+<section id="segundo-resultado-para-n3-el-hamiltoniano-se-parte-en-dos-bloques-2times2">
+<h4 class="unnumbered">Segundo resultado: para <span class="math inline">\(N=3\)</span> el Hamiltoniano se parte en dos
+bloques <span class="math inline">\(2\times2\)</span></h4>
+<p>En la base de Dicke con <span class="math inline">\(m\)</span>
+ascendente, <span class="math inline">\(H_{LMG}\)</span> para <span class="math inline">\(N=3\)</span> (<span class="math inline">\(j=3/2\)</span>) es una matriz <span class="math inline">\(4\times4\)</span> cuyos únicos elementos fuera de
+la diagonal conectan <span class="math inline">\(m\)</span> con <span class="math inline">\(m\pm2\)</span> –consecuencia directa de la
+conservación de la paridad–. Los elementos que conectarían paridades
+distintas son <em>exactamente</em> cero, de modo que la matriz se separa
+en dos bloques independientes de tamaño <span class="math inline">\(2\times2\)</span>: <span class="math display">\[\underbrace{\begin{pmatrix}
+-\tfrac{\lambda}{4}+\tfrac{3h}{2} &amp; -\tfrac{\lambda\sqrt3}{6}\\[2pt]
+-\tfrac{\lambda\sqrt3}{6} &amp;
+-\tfrac{7\lambda}{12}-\tfrac{h}{2}\end{pmatrix}}_{\text{paridad par: }
+m=-\frac32,\ +\frac12}
+\qquad
+\underbrace{\begin{pmatrix} -\tfrac{7\lambda}{12}+\tfrac{h}{2} &amp;
+-\tfrac{\lambda\sqrt3}{6}\\[2pt] -\tfrac{\lambda\sqrt3}{6} &amp;
+-\tfrac{\lambda}{4}-\tfrac{3h}{2}\end{pmatrix}}_{\text{paridad impar: }
+m=-\frac12,\ +\frac32}\]</span> El bloque par es el que contiene el
+estado inicial físico <span class="math inline">\(\ket{J,-J}\)</span>, y
+por tanto el único que interviene en toda la evolución del circuito.</p>
+</section>
+<section id="tercer-resultado-autovalores-en-forma-cerrada">
+<h4 class="unnumbered">Tercer resultado: autovalores en forma
+cerrada</h4>
+<p>Un bloque <span class="math inline">\(2\times2\)</span> se
+diagonaliza con la fórmula cuadrática. Escribiendo el bloque par como
+<span class="math inline">\(\begin{psmallmatrix}a&amp;b\\b&amp;d\end{psmallmatrix}\)</span>:
+<span id="eq:autovalores-cerrados"></span><span class="math display">\[E_\pm = \frac{a+d}{2} \pm
+\sqrt{\Big(\frac{a-d}{2}\Big)^{2}+b^{2}}
+= \Clave{\frac{\Lin{h}-\tfrac56\Cua{\lambda}}{2} \pm
+\sqrt{\Big(\frac{\tfrac13\Cua{\lambda}+2\Lin{h}}{2}\Big)^{2}+\frac{\Cua{\lambda}^{2}}{12}}}
+.
+\tag{4.3}\]</span> Con los parámetros de las validaciones (<span class="math inline">\(\lambda=h=1\)</span>) esto da <span class="math inline">\(E_-=-1{,}11851709\)</span> y <span class="math inline">\(E_+=1{,}28518376\)</span>, que coinciden con la
+diagonalización numérica en las dieciséis cifras disponibles (Sección 4
+del cuaderno).</p>
+<p>Con los autovalores y autovectores cerrados, el operador de evolución
+<span class="math inline">\(U_{LMG}(T)=e^{-iH_{LMG}T}\)</span> se
+escribe explícitamente y sin aproximación alguna, y con él el estado
+exacto <span class="math inline">\(\ket{\psi(T)}\)</span> contra el que
+el Cap. 5 mide la fidelidad del circuito. <strong>Éste es el sentido
+preciso en que el circuito tiene solución analítica</strong>: para <span class="math inline">\(N=3\)</span> no hace falta diagonalizar nada
+numéricamente, ni para la evolución exacta ni para la Trotterizada.</p>
+</section>
+<section id="cuarto-resultado-el-orden-del-error-en-las-dos-variables">
+<h4 class="unnumbered">Cuarto resultado: el orden del error, en las dos
+variables</h4>
+<p>Con la fidelidad <span class="math inline">\(F(T,r)=|\braket{\psi_{\text{exacto}}(T)}{\psi_{\text{circuito}}(T,r)}|^2\)</span>
+en forma cerrada se puede desarrollar en serie, y conviene hacerlo
+porque hay dos desarrollos distintos que se confunden con facilidad:</p>
+<div class="caja criterio">
+<p class="caja-t">Dos órdenes que no son el mismo</p>
+<ul>
+<li><p>A <strong>número de pasos fijo</strong> (<span class="math inline">\(r=1\)</span>), desarrollando en el tiempo total:
+<span class="math inline">\(1-F=\mathcal O(T^{4})\)</span>. El
+coeficiente numérico es <span class="math inline">\(0{,}0833\)</span>.</p></li>
+<li><p>A <strong>tiempo total fijo</strong> (<span class="math inline">\(T=1\)</span>), desarrollando en el paso <span class="math inline">\(\Delta t=T/r\)</span>: <span class="math inline">\(1-F=\mathcal O(\Delta t^{2})\)</span>, con
+coeficiente <span class="math inline">\(0{,}0477\)</span>.</p></li>
+</ul>
+<p>No son afirmaciones contradictorias sino la misma, vista desde
+variables distintas: el error del <em>estado</em> es <span class="math inline">\(\mathcal O(\Delta t)\)</span> acumulado, y la
+infidelidad, al ser el módulo al cuadrado de un solapamiento, eleva ese
+error al cuadrado.</p>
+</div>
+<p>La segunda forma es la que importa en la práctica, porque es la que
+predice la Tabla <a href="resultados.html#tab:fidelidad-ulmg">5.2</a>: multiplicando la
+infidelidad medida por <span class="math inline">\(r^2\)</span> se
+obtiene <span class="math inline">\(0{,}0604\)</span>, <span class="math inline">\(0{,}0509\)</span>, <span class="math inline">\(0{,}0486\)</span>, <span class="math inline">\(0{,}0480\)</span> y <span class="math inline">\(0{,}0478\)</span> para <span class="math inline">\(r=1,2,4,8,16\)</span> –una constante, como debe
+ser si el escalamiento es exactamente cuadrático–.</p>
+<div class="caja hallazgo">
+<p class="caja-t">Qué añade la solución cerrada a lo que ya había</p>
+<p>No cambia ningún resultado: los números coinciden con los que el
+Cap. 5 obtuvo numéricamente. Lo que añade es de otra naturaleza.
+Primero, <span class="c-oro"><strong>independencia de
+método</strong></span>: la fidelidad deja de depender de una
+diagonalización numérica y pasa a ser una expresión evaluable, de modo
+que la validación del circuito ya no se apoya en la misma biblioteca que
+lo construye. Segundo, <span class="c-oro"><strong>explica
+los exponentes</strong></span> en vez de medirlos: el <span class="math inline">\(\mathcal O(\Delta t^2)\)</span> de la infidelidad
+deja de ser una regresión sobre cinco puntos para ser el primer término
+no nulo de una serie. Y tercero, deja claro el límite: esta solución
+cerrada existe porque <span class="math inline">\(N=3\)</span> da
+bloques de paridad de tamaño <span class="math inline">\(2\)</span>.
+Para <span class="math inline">\(N=4\)</span> los bloques son de tamaño
+<span class="math inline">\(3\)</span> y <span class="math inline">\(2\)</span> –todavía resoluble, vía la fórmula
+cúbica–, y a partir de <span class="math inline">\(N=5\)</span> el
+bloque par tiene dimensión <span class="math inline">\(3\)</span> o más
+sin estructura adicional que explotar, de modo que la vía numérica del
+Cap. 5 deja de ser una comodidad y pasa a ser la única disponible.</p>
+</div>
+<div aria-hidden="true" class="ornamento"></div>
+<div class="caja roja">
+<p class="caja-t">Verificación cruzada e independiente de la Tabla <a href="resultados.html#tab:fidelidad-ulmg">5.2</a></p>
+<p>Con estos mismos parámetros (<span class="math inline">\(N=3\)</span>, <span class="math inline">\(\lambda=1\)</span>, <span class="math inline">\(\gamma=0\)</span>, <span class="math inline">\(h=1\)</span>, <span class="math inline">\(T=1\)</span>) se recalculó, de forma completamente
+independiente (<code>lmg_trotter_stages.py</code>, no
+<code>quantum_circuit.py</code>), la fidelidad de estado <span class="math inline">\(|\langle\psi_{\text{circuito}}|\psi_{\text{exacto}}\rangle|^2\)</span>
+para <span class="math inline">\(n_{\text{pasos}}\in\{1,2,4,8,16\}\)</span>: <span class="math inline">\(0{,}9397\)</span>, <span class="math inline">\(0{,}9873\)</span>, <span class="math inline">\(0{,}9970\)</span>, <span class="math inline">\(0{,}999250\)</span>, <span class="math inline">\(0{,}9998\)</span>. En <span class="math inline">\(n_{\text{pasos}}=8\)</span> el valor exacto, <span class="math inline">\(0{,}999250\)</span>, se redondeaba en la Tabla <a href="resultados.html#tab:fidelidad-ulmg">5.2</a> a <span class="math inline">\(0{,}9993\)</span> (redondeo convencional “hacia
+arriba” de un caso límite), mientras que el redondeo estándar de Python
+(<em>banker’s rounding</em>, hacia el dígito par) da <span class="math inline">\(0{,}9992\)</span>; la celda ya fue corregida a
+<span class="math inline">\(0{,}9992\)</span> para que la tabla sea
+consistente con el número que efectivamente produce el código. No hubo
+ningún desacuerdo de física ni de Trotter –se ejecutó también el código
+fuente exacto que origina la tabla
+(<code>quantum_circuit.build_u_lmg_circuit</code> +
+<code>lmg.exact_time_evolved_state_full</code>) y devuelve el mismo
+número, <span class="math inline">\(0{,}9992498229\ldots\)</span>, bit a
+bit–: fue únicamente una diferencia de convención de redondeo en un caso
+límite.</p>
+</div>
+</section>
+</section>
+</section></div>
+      </article>
+      
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="laboratorio.html"><small>Anterior</small><span>Laboratorio de juguete</span></a><a class="sig" href="diseno-rabi.html"><small>Siguiente</small><span>Del Hamiltoniano al pulso de Rabi</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#sec:cap4-lmg"><b>4.1</b>Solución del modelo LMG y construcción de \(U_{\text{LMG}}\)</a></li><li class="t3"><a href="#solución-analítica-cerrada-del-circuito"><b>4.1.1</b>Solución analítica cerrada del circuito</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

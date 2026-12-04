@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modelo LMG: física estadística — Mecánica cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Modelo LMG: física estadística — Parte 4c: estados fundamentales y termodinámica con estados coherentes."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Mecánica cuántica">
+      <a class="ts-curso-t" href="../mecanica-cuantica.html">Mecánica cuántica</a>
+      <ol><li><a href="fundamentos.html"><b>2.1</b><span>Fundamentos de mecánica cuántica</span></a></li><li><a href="ising.html"><b>2.2</b><span>Modelo de Ising clásico y cuántico</span></a></li><li><a href="entrelazamiento.html"><b>2.3</b><span>Entrelazamiento y su cuantificación</span></a></li><li><a href="lmg-hamiltoniano.html"><b>2.4.1–3</b><span>Modelo LMG: origen, Hamiltoniano y estados de Dicke</span></a></li><li><a href="lmg-campo-medio.html"><b>2.4.4–5</b><span>Modelo LMG: campo medio y puntos críticos</span></a></li><li aria-current="page"><a href="lmg-termodinamica.html"><b>2.4.6</b><span>Modelo LMG: física estadística</span></a></li><li><a href="lmg-solucion-exacta.html"><b>2.4.7–8</b><span>Modelo LMG: solución exacta y bipartición</span></a></li><li><a href="lmg-parametros.html"><b>2.4.9</b><span>Modelo LMG: elección de parámetros</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Mecánica cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../mecanica-cuantica.html">Mecánica cuántica</a><i>·</i><span>2.4.6</span></p>
+        <h1>Modelo LMG: física estadística</h1>
+        <p class="ts-lema">Parte 4c: estados fundamentales y termodinámica con estados coherentes.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="2.4.6" id="sec:lmg-termo">
+
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-b7f774c1d1.svg"/></p>
+</div>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Las Partes 4 y 4b
+resolvieron un problema de mecánica: dónde está el mínimo del paisaje
+<span class="math inline">\(\varepsilon(\theta,\varphi)\)</span> y qué
+curvatura tiene. La física estadística hace otras dos preguntas sobre el
+mismo modelo, y ésta es la parte que las responde con <em>la misma
+herramienta</em>, el estado coherente de espín, sin introducir ninguna
+otra:</p>
+<ol>
+<li><p><strong>A <span class="math inline">\(T=0\)</span>:</strong> el
+estado fundamental, ¿es realmente un estado coherente, o solo su energía
+coincide? ¿Qué significa exactamente que la simetría “se rompa” en un
+sistema finito cuyo fundamental es, por la Parte 2, un autoestado de la
+paridad?</p></li>
+<li><p><strong>A <span class="math inline">\(T&gt;0\)</span>:</strong>
+¿existe también una transición de fase <em>térmica</em>? ¿Dónde está,
+cuál es su parámetro de orden, y qué hace el calor específico <span class="math inline">\(C_v\)</span> al cruzarla?</p></li>
+</ol>
+<div class="caja analogia">
+<p class="caja-t">La analogía: una brújula colectiva</p>
+<p>Piénsese en los <span class="math inline">\(N\)</span> espines como
+en <span class="math inline">\(N\)</span> brújulas atadas entre sí por
+la interacción <span class="math inline">\(\Cua{\lambda}\)</span>, de
+modo que todas apuntan igual: el estado coherente <em>es</em> esa aguja
+común. El campo <span class="math inline">\(\Lin{h}\)</span> empuja la
+aguja hacia el polo <span class="math inline">\(z\)</span>; la
+interacción, hacia el plano <span class="math inline">\(xy\)</span>. A
+temperatura cero la aguja tiene longitud completa y solo hay que decidir
+su <em>inclinación</em> –eso hicieron las Partes 4 y 4b–. Al calentar,
+cada brújula tiembla y la aguja <em>promedio</em> se acorta. Toda esta
+parte se resume en una frase que se demostrará: <strong>la temperatura
+acorta la aguja y el campo la inclina</strong>, y la fase ordenada
+existe mientras la aguja sea lo bastante larga como para tener una
+componente en el plano.</p>
+</div>
+<section id="a.-el-estado-fundamental-como-problema-de-física-estadística-a-t0">
+<h2 class="unnumbered">A. El estado fundamental como problema de física
+estadística a <span class="math inline">\(T=0\)</span></h2>
+<section id="paso-1-el-parámetro-de-orden-y-su-exponente.">
+<h3>Paso 1 — el parámetro de orden y su exponente.</h3>
+<p>La Parte 4 dejó el parámetro de orden en <span class="math inline">\(m\equiv\langle
+J_x\rangle/J=\sin\theta^\ast\)</span>, con <span class="math inline">\(\cos\theta^\ast=\Lin{h}/\Cua{\lambda}\)</span>.
+Factorizando la diferencia de cuadrados cerca de la transición: <span id="eq:termo-beta"></span><span class="math display">\[m=\sqrt{1-\frac{\Lin{h}^2}{\Cua{\lambda}^2}}=\sqrt{\Big(1-\frac{\Lin{h}}{\Cua{\lambda}}\Big)\Big(1+\frac{\Lin{h}}{\Cua{\lambda}}\Big)}
+\;\xrightarrow[h\to\lambda^-]{}\;\sqrt2\,\Big(1-\frac{h}{\lambda}\Big)^{\Clave{1/2}}
+.
+\tag{2.29}\]</span> El exponente <span class="math inline">\(\beta=\tfrac12\)</span> con el que el parámetro de
+orden se anula es el primer dato “universal” del modelo: no depende de
+<span class="math inline">\(\lambda\)</span>, ni de <span class="math inline">\(h\)</span>, ni de las unidades.</p>
+</section>
+<section id="paso-2-a-t0-la-energía-libre-es-la-energía-del-fundamental.">
+<h3>Paso 2 — a <span class="math inline">\(T=0\)</span> la energía libre
+es la energía del fundamental.</h3>
+<p>Como <span class="math inline">\(F=-T\ln Z\to E_0\)</span> cuando
+<span class="math inline">\(T\to0\)</span>, la clasificación de
+Ehrenfest de la Ec. (<a href="ising.html#eq:cv-chi-termodinamicos">2.10</a>) se
+aplica a <span class="math inline">\(\varepsilon_0(h)=E_0/N\)</span> con
+el campo en el papel de la temperatura. La derivada primera tiene un
+significado físico directo por el teorema de
+<strong>Hellmann–Feynman</strong> –la derivada de un autovalor respecto
+de un parámetro es el valor esperado de la derivada del Hamiltoniano–:
+<span id="eq:termo-hf"></span><span class="math display">\[\frac{d\varepsilon_0}{dh}=\frac1N\Big\langle\frac{\partial
+H_{LMG}}{\partial h}\Big\rangle=-\frac{\langle J_z\rangle}{N}
+=\begin{cases}-\dfrac{\Lin{h}}{2\Cua{\lambda}}, &amp;
+h&lt;\lambda,\\[6pt] -\dfrac12, &amp; h\ge\lambda,\end{cases}
+\tag{2.30}\]</span> usando <span class="math inline">\(\langle
+J_z\rangle/J=\cos\theta^\ast\)</span> de la Parte 4. Las dos ramas valen
+<span class="math inline">\(-\tfrac12\)</span> en <span class="math inline">\(h=\lambda\)</span>: <strong>la derivada primera es
+continua</strong>.</p>
+</section>
+<section id="paso-3-la-derivada-segunda-salta.">
+<h3>Paso 3 — la derivada segunda salta.</h3>
+<p>Derivando otra vez se obtiene la susceptibilidad longitudinal, <span class="math inline">\(\chi\equiv-d^2\varepsilon_0/dh^2=d(\langle
+J_z\rangle/N)/dh\)</span>: <span id="eq:termo-chi"></span><span class="math display">\[\chi(h)=\begin{cases}\dfrac{1}{2\Cua{\lambda}},
+&amp; h&lt;\lambda,\\[6pt] 0, &amp; h&gt;\lambda,\end{cases}
+\qquad\Longrightarrow\qquad
+\Delta\chi=\Clave{\frac{1}{2\lambda}}\ \text{en }h_c .
+\tag{2.31}\]</span></p>
+<div class="caja hallazgo">
+<p class="caja-t">La transición cuántica es de segundo orden en el sentido estricto de
+Ehrenfest</p>
+<p><span class="math inline">\(\varepsilon_0\)</span> y su derivada
+primera son continuas en <span class="math inline">\(h_c=\lambda\)</span>; la derivada segunda tiene un
+<span class="c-oro"><strong>salto finito</strong></span>. Es
+exactamente la firma del Ising en campo medio de la Fig. <a href="ising.html#fig:meanfield-jump">2.8</a> –un salto, no una divergencia–, solo
+que aquí el parámetro que se barre es el campo y no la temperatura, y la
+cantidad que salta es <span class="math inline">\(\chi\)</span> y no
+<span class="math inline">\(C_v\)</span>. La coincidencia no es casual:
+ambos son modelos en los que cada espín siente el promedio de todos los
+demás, y la Sección B mostrará que el LMG a temperatura finita cae
+exactamente en la misma clase.</p>
+<p>Comprobación contra la diagonalización exacta del bloque par
+(derivada segunda por diferencias finitas, paso <span class="math inline">\(10^{-3}\)</span>): con <span class="math inline">\(N=8,20,100,400\)</span>, <span class="math inline">\(\chi(h=0{,}5\lambda)\)</span> vale <span class="math inline">\(0{,}7890\)</span>, <span class="math inline">\(0{,}5555\)</span>, <span class="math inline">\(0{,}5080\)</span> y <span class="math inline">\(0{,}5019\)</span> (campo medio: <span class="math inline">\(0{,}5\)</span>), y <span class="math inline">\(\chi(h=1{,}5\lambda)\)</span> vale <span class="math inline">\(0{,}0100\)</span>, <span class="math inline">\(0{,}0063\)</span>, <span class="math inline">\(0{,}0017\)</span> y <span class="math inline">\(0{,}0005\)</span> (campo medio: <span class="math inline">\(0\)</span>). El salto se forma al crecer <span class="math inline">\(N\)</span>, y en la misma secuencia <span class="math inline">\(\max_h|E_0/N-\varepsilon_0|\)</span> baja de <span class="math inline">\(0{,}0428\)</span> a <span class="math inline">\(0{,}0011\)</span>.</p>
+</div>
+</section>
+<section id="paso-4-la-simetría-rota-dos-estados-coherentes-casi-ortogonales.">
+<h3>Paso 4 — la simetría rota: dos estados coherentes casi
+ortogonales.</h3>
+<p>En la fase rota el paisaje tiene dos mínimos degenerados, <span class="math inline">\(\varphi=0\)</span> y <span class="math inline">\(\varphi=\pi\)</span> (Parte 4). Su solapamiento se
+calcula factor por factor, porque ambos son productos: <span id="eq:termo-solape"></span><span class="math display">\[\braket{\theta^\ast,0}{\theta^\ast,\pi}=\prod_{i=1}^N\Big(\cos^2\tfrac{\theta^\ast}{2}-\sin^2\tfrac{\theta^\ast}{2}\Big)=\cos^N\theta^\ast=\Big(\frac{\Lin{h}}{\Cua{\lambda}}\Big)^{N}
+.
+\tag{2.32}\]</span> Con <span class="math inline">\(h=\lambda/2\)</span>: <span class="math inline">\(3{,}906\times10^{-3}\)</span> para <span class="math inline">\(N=8\)</span> y <span class="math inline">\(9{,}537\times10^{-7}\)</span> para <span class="math inline">\(N=20\)</span>, idénticos a <span class="math inline">\((1/2)^N\)</span> en todas las cifras impresas
+(para <span class="math inline">\(N=100\)</span> el valor exacto, <span class="math inline">\(7{,}9\times10^{-31}\)</span>, queda por debajo del
+redondeo de máquina). Los dos mínimos se vuelven
+<strong>exponencialmente ortogonales</strong>: eso es,
+cuantitativamente, lo que significa que la simetría “se rompe” al crecer
+<span class="math inline">\(N\)</span>.</p>
+</section>
+<section id="paso-5-pero-el-fundamental-exacto-no-rompe-nada-es-un-gato.">
+<h3>Paso 5 — pero el fundamental exacto no rompe nada: es un gato.</h3>
+<p>La Parte 2 demostró que <span class="math inline">\(H_{LMG}\)</span>
+conmuta con la paridad, de modo que su fundamental exacto tiene paridad
+definida y <em>no puede</em> ser ninguno de los dos estados coherentes,
+que no la tienen. El ansatz compatible con la simetría es el estado
+coherente proyectado sobre el sector de paridad del fundamental, que
+resulta ser una superposición de los dos mínimos: <span id="eq:termo-gato"></span><span class="math display">\[\ket{\Psi_{\text{gato}}}=\frac{\ket{\theta^\ast,0}+\ket{\theta^\ast,\pi}}{\sqrt{2\big(1+\cos^N\theta^\ast\big)}}
+,
+\tag{2.33}\]</span> porque la paridad invierte el signo de la componente
+<span class="math inline">\(\ket\downarrow\)</span> de cada factor y
+convierte <span class="math inline">\(\ket{\theta,0}\)</span> en <span class="math inline">\(\ket{\theta,\pi}\)</span>. La Fig. <a href="#fig:termo-fundamental">2.21</a>(c) compara ambos ansatz con el
+fundamental exacto: el estado coherente solo tiene fidelidad <span class="math inline">\(0{,}4740\)</span>, <span class="math inline">\(0{,}4944\)</span> y <span class="math inline">\(0{,}4980\)</span> en <span class="math inline">\(h=\lambda/2\)</span> para <span class="math inline">\(N=8,20,100\)</span> –tiende a <span class="math inline">\(\tfrac12\)</span>, exactamente el peso de una de
+las dos ramas del gato–, mientras que el proyectado tiene <span class="math inline">\(0{,}9442\)</span>, <span class="math inline">\(0{,}9889\)</span> y <span class="math inline">\(0{,}9961\)</span>, tendiendo a <span class="math inline">\(1\)</span>.</p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> El ansatz falla en un
+solo lugar: cerca de <span class="math inline">\(h_c\)</span>. La
+fidelidad mínima del estado proyectado es <span class="math inline">\(0{,}912\)</span> (<span class="math inline">\(N=8\)</span>, en <span class="math inline">\(h=0{,}62\lambda\)</span>), <span class="math inline">\(0{,}846\)</span> (<span class="math inline">\(N=20\)</span>, en <span class="math inline">\(h=0{,}78\lambda\)</span>) y <span class="math inline">\(0{,}706\)</span> (<span class="math inline">\(N=100\)</span>, en <span class="math inline">\(h=0{,}92\lambda\)</span>): la ventana de fallo se
+estrecha hacia <span class="math inline">\(h_c\)</span> pero se hace más
+profunda. Ése es el <em>squeezing</em> crítico de la Parte 4b –la
+dirección blanda del Hessiano–, que un estado producto no puede
+representar y cuyo efecto sobre la fidelidad de <span class="math inline">\(N\)</span> espines se acumula con <span class="math inline">\(N\)</span>.</p>
+<div class="caja hallazgo">
+<p class="caja-t">El bit de entrelazamiento de la fase rota es el bit del gato</p>
+<p>La Parte 4b cerró diciendo que el campo medio es <em>ciego</em> al
+entrelazamiento, porque todo estado coherente es un producto. Esta parte
+precisa esa afirmación: el estado coherente es ciego porque
+<strong>rompe la simetría</strong>, y al restaurarla se recupera casi
+todo el entrelazamiento del fundamental. Con <span class="math inline">\(h=\lambda/2\)</span>, la entropía de medio sistema
+vale:</p>
+<div class="centro">
+<div class="tabla"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><span class="math inline">\(S(N/2)\)</span> [bits]</th>
+<th style="text-align: center;"><span class="math inline">\(N=8\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(N=20\)</span></th>
+<th style="text-align: center;"><span class="math inline">\(N=100\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">estado coherente solo</td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">estado coherente proyectado, Ec. (<a href="#eq:termo-gato">2.33</a>)</td>
+<td style="text-align: center;"><span class="math inline">\(0{,}988787\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}999997\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}000000\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fundamental exacto (Parte 5b)</td>
+<td style="text-align: center;"><span class="math inline">\(0{,}947108\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}025415\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}015708\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p>El gato de dos estados producto casi ortogonales tiene <span class="c-oro"><strong>exactamente <span class="math inline">\(1\)</span> bit</strong></span> para cualquier
+corte, y ése es el entrelazamiento dominante del fundamental en la fase
+rota; lo que el gato no captura –entre <span class="math inline">\(0{,}016\)</span> y <span class="math inline">\(0{,}025\)</span> bits por encima de <span class="math inline">\(1\)</span> con <span class="math inline">\(N=100\)</span> y <span class="math inline">\(N=20\)</span>– es precisamente el
+<em>squeezing</em> de Holstein–Primakoff. (Con <span class="math inline">\(N=8\)</span> el orden se invierte, <span class="math inline">\(0{,}947\)</span> frente a <span class="math inline">\(0{,}989\)</span>: a ese tamaño la fidelidad del
+gato con el fundamental es solo <span class="math inline">\(0{,}944\)</span> y la diferencia deja de ser una
+corrección pequeña.) El entrelazamiento del LMG tiene, así, <strong>dos
+orígenes separables</strong>: la simetría restaurada (el bit) y las
+fluctuaciones cuánticas (el resto).</p>
+</div>
+<figure id="fig:termo-fundamental">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_termo_lmg_termo_fundamental.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>(a) campo <span class="math inline">\(h/\lambda\)</span>
+vs. parámetro de orden; (b) <span class="math inline">\(h/\lambda\)</span> vs. <span class="math inline">\(\chi=-d^2(E_0/N)/dh^2\)</span>; (c) <span class="math inline">\(h/\lambda\)</span> vs. fidelidad con el
+fundamental exacto.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Comprobar que el estado coherente describe el <em>estado</em> y no
+solo la energía, y ver la transición cuántica con la clasificación de
+Ehrenfest.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>En (b), el escalón de <span class="math inline">\(0{,}5\)</span> a
+<span class="math inline">\(0\)</span> en <span class="math inline">\(h=\lambda\)</span>: la transición es de segundo
+orden. En (c), que la curva discontinua se queda en <span class="math inline">\(\tfrac12\)</span> y la continua sube a <span class="math inline">\(1\)</span>: el fundamental es un gato de dos
+estados coherentes.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p><code>gen_lmg_termo.py</code>, funciones
+<code>e1_parametro_orden</code>, <code>e2_susceptibilidad</code> y
+<code>e3_fidelidad</code>; diagonalización directa del bloque par (Parte
+3) con <code>eigh</code>.</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(\cos\theta^\ast=h/\lambda\)</span> (Parte
+4); <span class="math inline">\(\chi\)</span> de la Ec. (<a href="#eq:termo-chi">2.31</a>); el ansatz proyectado es la Ec. (<a href="#eq:termo-gato">2.33</a>).</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.20.</strong> El estado fundamental visto
+con el ansatz de estados coherentes, frente a la diagonalización exacta
+del bloque par para <span class="math inline">\(N=8\)</span>, <span class="math inline">\(20\)</span>, <span class="math inline">\(100\)</span> y <span class="math inline">\(400\)</span>. <strong>(a)</strong> Los dos
+parámetros de orden: <span class="math inline">\(\langle
+J_z\rangle/J\)</span> (discontinuas) tiende a <span class="math inline">\(\cos\theta^\ast=h/\lambda\)</span> y <span class="math inline">\(\sqrt{\langle J_x^2\rangle}/J\)</span> (continuas)
+a <span class="math inline">\(\sin\theta^\ast\)</span>. En la fase
+simétrica <span class="math inline">\(\sqrt{\langle
+J_x^2\rangle}/J\)</span> no llega a cero con <span class="math inline">\(N\)</span> finito: son las fluctuaciones cuánticas
+del polo, que decrecen como <span class="math inline">\(1/\sqrt
+N\)</span>. <strong>(b)</strong> La derivada segunda de la energía por
+espín: un escalón de altura <span class="math inline">\(1/2\lambda\)</span> que se afila al crecer <span class="math inline">\(N\)</span>; el pico junto a <span class="math inline">\(h_c\)</span> es la corrección de tamaño finito.
+<strong>(c)</strong> Fidelidad con el fundamental exacto del estado
+coherente solo (discontinuas, <span class="math inline">\(\approx\tfrac12\)</span> en la fase rota) y del
+proyectado sobre la paridad (continuas, <span class="math inline">\(\approx1\)</span> salvo en la ventana
+crítica).</figcaption>
+</figure>
+</section>
+</section>
+<section id="b.-temperatura-finita-el-estado-coherente-térmico">
+<h2 class="unnumbered">B. Temperatura finita: el estado coherente
+térmico</h2>
+<section id="paso-1-la-función-de-partición-y-un-principio-variacional.">
+<h3>Paso 1 — la función de partición y un principio variacional.</h3>
+<p>A temperatura <span class="math inline">\(T\)</span> (en unidades con
+<span class="math inline">\(k_B=1\)</span>) el estado de equilibrio es
+<span class="math inline">\(\rho_\beta=e^{-\beta H}/Z\)</span>, con
+<span class="math inline">\(Z=\mathrm{Tr}\,e^{-\beta H}\)</span> y <span class="math inline">\(F=-T\ln Z\)</span>. Calcular <span class="math inline">\(Z\)</span> exactamente exige todo el espectro; el
+atajo es variacional. Para <em>cualquier</em> matriz densidad de prueba
+<span class="math inline">\(\rho_t\)</span> se define <span class="math display">\[F_t\equiv\mathrm{Tr}(\rho_tH)+T\,\mathrm{Tr}(\rho_t\ln\rho_t).\]</span>
+Como <span class="math inline">\(\ln\rho_\beta=-\beta H-\ln Z\)</span>,
+se tiene <span class="math inline">\(\mathrm{Tr}(\rho_t\ln\rho_\beta)=-\beta\,\mathrm{Tr}(\rho_tH)-\ln
+Z\)</span>, y restando: <span id="eq:termo-gb"></span><span class="math display">\[F_t-F=T\Big[\mathrm{Tr}(\rho_t\ln\rho_t)-\mathrm{Tr}(\rho_t\ln\rho_\beta)\Big]=T\,D(\rho_t\,\|\,\rho_\beta)\;\ge\;0
+,
+\tag{2.34}\]</span> donde <span class="math inline">\(D\)</span> es la
+entropía relativa, no negativa por la desigualdad de Klein. Ésta es la
+<strong>desigualdad de Gibbs–Bogoliubov</strong>: <span class="c-oro"><strong>la energía libre de cualquier ansatz es
+una cota superior de la verdadera</strong></span>, y el mejor ansatz
+dentro de una familia es el que minimiza <span class="math inline">\(F_t\)</span> –exactamente como el mejor estado
+coherente a <span class="math inline">\(T=0\)</span> era el que
+minimizaba la energía–.</p>
+</section>
+<section id="paso-2-el-ansatz-la-brújula-que-se-acorta.">
+<h3>Paso 2 — el ansatz: la brújula que se acorta.</h3>
+<p>Se toma como familia de prueba el producto de <span class="math inline">\(N\)</span> estados de un espín <em>idénticos</em>,
+cada uno con vector de Bloch <span class="math inline">\(\vec r\)</span>
+de longitud <span class="math inline">\(r=|\vec r|\le1\)</span>: <span id="eq:termo-ansatz"></span><span class="math display">\[\rho_t=\bigotimes_{i=1}^{N}\tfrac12\big(\mathbb{I}+\vec
+r\cdot\vec\sigma_i\big).
+\tag{2.35}\]</span> Con <span class="math inline">\(r=1\)</span> cada
+factor es puro y <span class="math inline">\(\rho_t=\ket{\theta,\varphi}\bra{\theta,\varphi}\)</span>
+con <span class="math inline">\(\vec r=\hat n(\theta,\varphi)\)</span>:
+<strong>es el estado coherente de la Parte 4</strong>. Con <span class="math inline">\(r&lt;1\)</span> todas las agujas siguen apuntando
+en la misma dirección, pero cada una está parcialmente mezclada: un
+<em>estado coherente térmico</em>.</p>
+</section>
+<section id="paso-3-evaluar-la-energía-libre-del-ansatz.">
+<h3>Paso 3 — evaluar la energía libre del ansatz.</h3>
+<p>Al orden dominante en <span class="math inline">\(N\)</span> (el
+mismo de la Parte 4), los valores esperados factorizan, <span class="math inline">\(\langle J_x^2\rangle\to\frac{N^2}{4}r_x^2\)</span>
+y <span class="math inline">\(\langle J_z\rangle=\frac N2r_z\)</span>;
+la entropía de un espín con autovalores <span class="math inline">\(p_\pm=\frac{1\pm r}{2}\)</span> es <span class="math inline">\(s(r)=-p_+\ln p_+-p_-\ln p_-\)</span>. Por espín, y
+con <span class="math inline">\(r_y=0\)</span> sin pérdida de
+generalidad: <span id="eq:termo-ft"></span><span class="math display">\[f_t(r_x,r_z)=\Cua{-\frac{\lambda}{4}r_x^2}\;\Lin{-\frac{h}{2}r_z}\;-\;T\,s(r)
+.
+\tag{2.36}\]</span> Con <span class="math inline">\(r=1\)</span> y <span class="math inline">\(T=0\)</span> se recupera la Ec. (<a href="lmg-campo-medio.html#eq:mf-energy">2.18</a>) con <span class="math inline">\(\varphi=0\)</span>, como debe ser.</p>
+</section>
+<section id="paso-4-minimizar.">
+<h3>Paso 4 — minimizar.</h3>
+<p>La única derivada no trivial es la de la entropía, <span class="math inline">\(ds/dr=-\mathrm{artanh}\,r\)</span>. Las dos
+condiciones de mínimo son <span class="math display">\[\frac{\partial
+f_t}{\partial
+r_x}=r_x\Big(\frac{T\,\mathrm{artanh}\,r}{r}-\frac{\Cua{\lambda}}{2}\Big)=0,
+\qquad
+\frac{\partial f_t}{\partial
+r_z}=\frac{r_z}{r}\,T\,\mathrm{artanh}\,r-\frac{\Lin{h}}{2}=0 ,\]</span>
+y tienen dos familias de soluciones:</p>
+<ul>
+<li><p><strong>Simétrica</strong> (<span class="math inline">\(r_x=0\)</span>): entonces <span class="math inline">\(r=r_z\)</span> y la segunda da <span class="math inline">\(r_z=\tanh\!\big(\Lin{h}/2T\big)\)</span>. La aguja
+apunta a lo largo del campo y se acorta como la de un espín
+libre.</p></li>
+<li><p><strong>Rota</strong> (<span class="math inline">\(r_x\neq0\)</span>): la primera obliga a <span class="math inline">\(T\,\mathrm{artanh}\,r=\frac{\lambda}{2}r\)</span>,
+es decir <span id="eq:termo-cw"></span><span class="math display">\[\Clave{\tanh\!\Big(\frac{\lambda r}{2T}\Big)=r},
+\tag{2.37}\]</span> <em>que no contiene a <span class="math inline">\(h\)</span></em>, y sustituyendo en la segunda,
+<span class="math inline">\(r_z=\frac{h}{2}\cdot\frac{2}{\lambda}=\Lin{h}/\Cua{\lambda}\)</span>.
+La magnetización transversal es lo que sobra: <span class="math inline">\(m=r_x=\sqrt{r^2-h^2/\lambda^2}\)</span>.</p></li>
+</ul>
+<div class="caja hallazgo">
+<p class="caja-t">La temperatura acorta la aguja; el campo solo la inclina</p>
+<p>En toda la fase rota, la <span class="c-oro"><strong>longitud</strong></span> del vector de
+Bloch obedece la ecuación de Curie–Weiss de campo nulo, Ec. (<a href="#eq:termo-cw">2.37</a>), sea cual sea el campo, y la <span class="c-oro"><strong>componente</strong></span> <span class="math inline">\(r_z\)</span> queda clavada en <span class="math inline">\(h/\lambda\)</span> a cualquier temperatura.
+Comprobado: la longitud <span class="math inline">\(|\vec r|\)</span>
+calculada para <span class="math inline">\(h=0\)</span>, <span class="math inline">\(0{,}3\)</span>, <span class="math inline">\(0{,}6\)</span> y <span class="math inline">\(0{,}9\lambda\)</span> difiere de la solución de la
+Ec. (<a href="#eq:termo-cw">2.37</a>) en a lo sumo <span class="math inline">\(6\times10^{-13}\)</span>, y con <span class="math inline">\(h=\lambda/2\)</span> se obtiene <span class="math inline">\(r_z=0{,}5000000000\)</span> en <span class="math inline">\(T=0{,}05\)</span>, <span class="math inline">\(0{,}20\)</span> y <span class="math inline">\(0{,}41\lambda\)</span>. Es la analogía del
+comienzo, ahora demostrada: el calor no hace girar la aguja, la acorta;
+y el orden transversal desaparece en el instante en que la aguja se
+vuelve demasiado corta para tener una componente fuera del eje <span class="math inline">\(z\)</span>.</p>
+</div>
+</section>
+<section id="paso-5-la-temperatura-crítica.">
+<h3>Paso 5 — la temperatura crítica.</h3>
+<p>La fase rota existe mientras <span class="math inline">\(r(T)&gt;h/\lambda\)</span>. En la frontera <span class="math inline">\(r=h/\lambda\)</span>, y sustituyendo en la Ec. (<a href="#eq:termo-cw">2.37</a>): <span id="eq:termo-tc"></span><span class="math display">\[\tanh\frac{\Lin{h}}{2T_c}=\frac{\Lin{h}}{\Cua{\lambda}}
+\qquad\Longrightarrow\qquad
+\Clave{T_c(h)=\frac{h}{2\,\mathrm{artanh}(h/\lambda)}} .
+\tag{2.38}\]</span> Sus dos límites se leen sin cálculo. Con <span class="math inline">\(h\to0\)</span>, <span class="math inline">\(\mathrm{artanh}\,x\approx x\)</span> y <span class="math inline">\(T_c\to\lambda/2\)</span>: la temperatura de
+Curie–Weiss, porque la Ec. (<a href="#eq:termo-cw">2.37</a>) tiene
+solución <span class="math inline">\(r\neq0\)</span> solo si su
+pendiente en el origen, <span class="math inline">\(\lambda/2T\)</span>,
+supera a <span class="math inline">\(1\)</span>. Con <span class="math inline">\(h\to\lambda\)</span>, usando <span class="math inline">\(\mathrm{artanh}\,x\approx\frac12\ln\frac{2}{1-x}\)</span>:
+<span id="eq:termo-tc-log"></span><span class="math display">\[T_c(h)\;\approx\;\frac{\lambda}{\ln\!\big(2\lambda/(\lambda-h)\big)}\;\xrightarrow[h\to\lambda]{}\;0
+,
+\tag{2.39}\]</span> una anulación <strong>logarítmica</strong>, muy
+lenta: la línea de transición térmica desciende casi vertical y termina
+exactamente en el punto crítico cuántico <span class="math inline">\((h,T)=(\lambda,0)\)</span> de la Parte 4. Valores
+comprobados: <span class="math inline">\(T_c/\lambda=0{,}500000\)</span>, <span class="math inline">\(0{,}484622\)</span>, <span class="math inline">\(0{,}455120\)</span>, <span class="math inline">\(0{,}364096\)</span>, <span class="math inline">\(0{,}259310\)</span> y <span class="math inline">\(0{,}187029\)</span> para <span class="math inline">\(h/\lambda=0\)</span>, <span class="math inline">\(0{,}3\)</span>, <span class="math inline">\(0{,}5\)</span>, <span class="math inline">\(0{,}8\)</span>, <span class="math inline">\(0{,}95\)</span> y <span class="math inline">\(0{,}99\)</span>; y para <span class="math inline">\(h=\lambda(1-10^{-4})\)</span>, <span class="math inline">\(T_c=0{,}10096\lambda\)</span> frente a <span class="math inline">\(0{,}10097\lambda\)</span> de la Ec. (<a href="#eq:termo-tc-log">2.39</a>). Justo debajo de <span class="math inline">\(T_c\)</span>, además, <span class="math inline">\(m\propto(1-T/T_c)^{\beta}\)</span> con <span class="math inline">\(\beta=0{,}49996\)</span> para <span class="math inline">\(h=0\)</span> y <span class="math inline">\(h=\lambda/2\)</span>, y <span class="math inline">\(0{,}49994\)</span> para <span class="math inline">\(h=0{,}9\lambda\)</span>: el mismo <span class="math inline">\(\beta=\tfrac12\)</span> de la Ec. (<a href="#eq:termo-beta">2.29</a>), ahora como función de la
+temperatura.</p>
+<figure id="fig:termo-diagrama">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_termo_lmg_termo_diagrama.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>(a) campo <span class="math inline">\(h/\lambda\)</span>
+vs. temperatura <span class="math inline">\(T/\lambda\)</span>, color
+<span class="math inline">\(=m\)</span>; (b) temperatura <span class="math inline">\(T/\lambda\)</span> vs. magnetización transversal
+<span class="math inline">\(m\)</span>.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Mostrar que la transición cuántica y la térmica son la misma frontera
+vista desde dos ejes, y que ambas tienen el mismo exponente.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>En (a), que la frontera toca el eje <span class="math inline">\(h\)</span> solo en <span class="math inline">\(h=\lambda\)</span>. En (b), que todas las curvas
+caen verticalmente al llegar a su <span class="math inline">\(T_c\)</span>: ésa es la forma de <span class="math inline">\(\sqrt{T_c-T}\)</span>.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p><code>gen_lmg_termo.py</code>, funciones
+<code>m_autoconsistente</code> (raíz de las condiciones del Paso 4 con
+<code>brentq</code>) y <code>fig_diagrama</code>.</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(\tanh(\lambda r/2T)=r\)</span>, <span class="math inline">\(r_z=h/\lambda\)</span>, <span class="math inline">\(m=\sqrt{r^2-h^2/\lambda^2}\)</span> y <span class="math inline">\(T_c(h)\)</span> de la Ec. (<a href="#eq:termo-tc">2.38</a>).</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.21.</strong> <strong>(a)</strong> Diagrama
+de fases del LMG en el plano campo–temperatura, con el color dando la
+magnetización transversal <span class="math inline">\(m\)</span> del
+estado coherente térmico. La línea blanca es la Ec. (<a href="#eq:termo-tc">2.38</a>); se anula logarítmicamente (tramo
+punteado) y termina en el punto crítico cuántico, de modo que la
+transición cuántica de la Parte 4 es el extremo de una línea de
+transiciones térmicas. <strong>(b)</strong> El parámetro de orden en
+función de <span class="math inline">\(T\)</span> para cuatro campos: a
+<span class="math inline">\(T=0\)</span> arranca en <span class="math inline">\(\sin\theta^\ast=\sqrt{1-h^2/\lambda^2}\)</span> y
+se anula en su <span class="math inline">\(T_c\)</span> como <span class="math inline">\(\sqrt{T_c-T}\)</span>.</figcaption>
+</figure>
+</section>
+<section id="paso-6-el-calor-específico.">
+<h3>Paso 6 — el calor específico.</h3>
+<p>La energía interna por espín es la Ec. (<a href="#eq:termo-ft">2.36</a>) evaluada en el mínimo, sin el término
+entrópico, y el calor específico por espín es <span class="math inline">\(c=du/dT\)</span>. En cada fase:</p>
+<ul>
+<li><p><strong>Fase simétrica</strong>: <span class="math inline">\(u=-\frac{h}{2}\tanh\frac{h}{2T}\)</span>, y
+derivando, <span id="eq:termo-schottky"></span><span class="math display">\[c_{\text{sim}}(T)=\Big(\frac{\Lin{h}}{2T}\Big)^2\,\mathrm{sech}^2\frac{\Lin{h}}{2T}
+.
+\tag{2.40}\]</span> Es la <strong>anomalía de Schottky</strong> de un
+sistema de dos niveles separados por <span class="math inline">\(h\)</span>: por encima de <span class="math inline">\(T_c\)</span> los espines responden al campo como
+si estuvieran solos.</p></li>
+<li><p><strong>Fase rota</strong>: con <span class="math inline">\(r_x^2=r^2-h^2/\lambda^2\)</span> y <span class="math inline">\(r_z=h/\lambda\)</span>, <span class="math display">\[u=\Cua{-\frac{\lambda}{4}}\Big(r^2-\frac{h^2}{\lambda^2}\Big)\Lin{-\frac{h^2}{2\lambda}}=-\frac{\lambda}{4}r^2-\frac{h^2}{4\lambda}
+\quad\Longrightarrow\quad
+c_{\text{rota}}(T)=-\frac{\lambda}{2}\,r\,\frac{dr}{dT},\]</span>
+<strong>que no depende de <span class="math inline">\(h\)</span></strong>: el término del campo es una
+constante y <span class="math inline">\(r(T)\)</span> es la misma para
+todo <span class="math inline">\(h\)</span>. Derivando implícitamente la
+Ec. (<a href="#eq:termo-cw">2.37</a>), <span id="eq:termo-crota"></span><span class="math display">\[c_{\text{rota}}(T)=\frac{\dfrac{\lambda^2r^2(1-r^2)}{4T^2}}{1-\dfrac{\lambda(1-r^2)}{2T}}
+.
+\tag{2.41}\]</span></p></li>
+</ul>
+</section>
+<section id="paso-7-el-salto-en-t_c.">
+<h3>Paso 7 — el salto en <span class="math inline">\(T_c\)</span>.</h3>
+<p>En <span class="math inline">\(T_c\)</span> se cumplen a la vez <span class="math inline">\(r=t\equiv h/\lambda\)</span> y, por la Ec. (<a href="#eq:termo-tc">2.38</a>), <span class="math inline">\(\frac{h}{2T_c}=b_0\equiv\mathrm{artanh}\,t\)</span>,
+es decir <span class="math inline">\(\frac{\lambda}{2T_c}=\frac{b_0}{t}\)</span>.
+Sustituyendo en las Ecs. (<a href="#eq:termo-schottky">2.40</a>) y (<a href="#eq:termo-crota">2.41</a>) y usando <span class="math inline">\(\mathrm{sech}^2b_0=1-t^2\)</span>: <span class="math display">\[c(T_c^+)=b_0^2(1-t^2),
+\qquad
+c(T_c^-)=\frac{b_0^2\,t\,(1-t^2)}{t-b_0(1-t^2)},\]</span> y restando,
+<span id="eq:termo-salto"></span><span class="math display">\[\Clave{\Delta
+c(h)=\frac{b_0^3\,(1-t^2)^2}{t-b_0\,(1-t^2)}},
+\qquad t=\frac{h}{\lambda},\quad b_0=\mathrm{artanh}\,t .
+\tag{2.42}\]</span> <strong>Límite <span class="math inline">\(h\to0\)</span></strong>: con <span class="math inline">\(b_0\approx t+t^3/3\)</span>, el denominador vale
+<span class="math inline">\(t-(t+\tfrac{t^3}{3})(1-t^2)\approx\tfrac23t^3\)</span>
+y el numerador <span class="math inline">\(\approx t^3\)</span>, así que
+<span class="math inline">\(\Delta c\to\Clave{3/2}\)</span> –el mismo
+salto del Ising en campo medio de la Fig. <a href="ising.html#fig:meanfield-jump">2.8</a>–. <strong>Límite <span class="math inline">\(h\to\lambda\)</span></strong>: <span class="math inline">\(1-t^2\to0\)</span> exponencialmente en <span class="math inline">\(b_0\)</span> y <span class="math inline">\(\Delta
+c\to0\)</span>.</p>
+<div class="caja hallazgo">
+<p class="caja-t">El salto de <span class="math inline">\(C_v\)</span> se apaga al
+llegar al punto crítico cuántico</p>
+<p>La Ec. (<a href="#eq:termo-salto">2.42</a>) se comprobó contra la
+derivada numérica de <span class="math inline">\(u(T)\)</span> a ambos
+lados de <span class="math inline">\(T_c\)</span> en <span class="math inline">\(20\)</span> campos entre <span class="math inline">\(0\)</span> y <span class="math inline">\(0{,}95\lambda\)</span>, con discrepancia máxima de
+<span class="math inline">\(5\times10^{-4}\)</span> (el error de la
+diferencia finita): <span class="math inline">\(\Delta
+c=1{,}4995\)</span> en <span class="math inline">\(h=0\)</span> frente a
+<span class="math inline">\(3/2\)</span>, <span class="math inline">\(1{,}0588\)</span> frente a <span class="math inline">\(1{,}0592\)</span> en <span class="math inline">\(h=\lambda/2\)</span>, y <span class="math inline">\(0{,}1854\)</span> frente a <span class="math inline">\(0{,}1857\)</span> en <span class="math inline">\(h=0{,}9\lambda\)</span>. Con <span class="math inline">\(h=\lambda/2\)</span>, <span class="math inline">\(c\)</span> cae de <span class="math inline">\(1{,}2853\)</span> a <span class="math inline">\(0{,}2263\)</span> al cruzar <span class="math inline">\(T_c=0{,}4551\lambda\)</span>. La lectura física: a
+campo nulo la transición térmica es un Curie–Weiss puro con su salto de
+<span class="math inline">\(\tfrac32\)</span>; al subir el campo el
+salto se reduce porque la fase simétrica ya no es un paramagneto
+“muerto” sino un sistema de dos niveles con su propio calor específico,
+y en <span class="math inline">\(h=\lambda\)</span> –donde <span class="math inline">\(T_c=0\)</span>– <span class="c-oro"><strong>la transición térmica se desvanece y
+solo queda la cuántica</strong></span>.</p>
+</div>
+</section>
+</section>
+<section id="c.-la-termodinámica-exacta-por-qué-no-basta-el-sector-jn2">
+<h2 class="unnumbered">C. La termodinámica exacta: por qué no basta el
+sector <span class="math inline">\(J=N/2\)</span></h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Todo lo anterior es un
+ansatz, y la Ec. (<a href="#eq:termo-gb">2.34</a>) garantiza que es una
+cota, no que sea exacto. Para comprobarlo hace falta la función de
+partición verdadera, y aquí aparece una sutileza que la Parte 3 no
+necesitó. Como <span class="math inline">\(H_{LMG}\)</span> conmuta con
+<span class="math inline">\(\vec J^{\,2}\)</span> (Parte 2), el espacio
+de <span class="math inline">\(N\)</span> espines se descompone en
+sectores de espín total <span class="math inline">\(J=\frac N2,\frac
+N2-1,\dots\)</span>, cada uno repetido <span class="math inline">\(d_J\)</span> veces: <span id="eq:termo-zexacta"></span><span class="math display">\[Z=\sum_{J}d_J\sum_{k}e^{-E_{J,k}/T},
+\qquad
+d_J=\binom{N}{\frac N2-J}-\binom{N}{\frac N2-J-1},
+\tag{2.43}\]</span> donde <span class="math inline">\(E_{J,k}\)</span>
+son los autovalores del bloque de espín <span class="math inline">\(J\)</span>, que tiene la misma estructura
+tridiagonal de la Parte 3 con el mismo <span class="math inline">\(N\)</span> físico. La cuenta <span class="math inline">\(\sum_Jd_J(2J+1)=2^N\)</span> se verificó
+exactamente para <span class="math inline">\(N=10,40,160,400\)</span>, y
+el bloque <span class="math inline">\(J=N/2\)</span> reproduce el
+espectro de <code>lmg.py</code> con discrepancia <span class="math inline">\(\le3\times10^{-15}\)</span>. El calor específico
+sale de las fluctuaciones de la energía, <span class="math inline">\(c=\big(\langle E^2\rangle-\langle
+E\rangle^2\big)/(NT^2)\)</span>, la misma fórmula de la Ec. (<a href="ising.html#eq:cv-chi-termodinamicos">2.10</a>).</p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La sutileza es ésta. El
+fundamental vive en <span class="math inline">\(J=N/2\)</span> (Parte
+3), pero el sector <span class="math inline">\(J=N/2\)</span> tiene solo
+<span class="math inline">\(N+1\)</span> estados, mientras que los
+sectores de <span class="math inline">\(J\)</span> pequeño tienen
+degeneraciones astronómicas. <strong>La entropía térmica vive
+ahí</strong>, no en el sector simétrico. La Fig. <a href="#fig:termo-cv">2.23</a>(b) lo muestra: con todos los sectores, el
+pico de <span class="math inline">\(c\)</span> en <span class="math inline">\(h=\lambda/2\)</span> crece de <span class="math inline">\(0{,}487\)</span> a <span class="math inline">\(0{,}770\)</span>, <span class="math inline">\(1{,}025\)</span> y <span class="math inline">\(1{,}145\)</span> para <span class="math inline">\(N=10,40,160,400\)</span>, y su posición avanza de
+<span class="math inline">\(T=0{,}310\)</span> a <span class="math inline">\(0{,}405\lambda\)</span>, acercándose al valor de
+campo medio <span class="math inline">\(c(T_c^-)=1{,}2853\)</span> en
+<span class="math inline">\(T_c=0{,}4551\lambda\)</span>. Si en cambio
+se usa <em>solo</em> el sector <span class="math inline">\(J=N/2\)</span>, el máximo de <span class="math inline">\(c\)</span> vale <span class="math inline">\(0{,}064\)</span>, <span class="math inline">\(0{,}025\)</span>, <span class="math inline">\(0{,}0055\)</span> y <span class="math inline">\(0{,}0021\)</span>: tiende a cero como <span class="math inline">\(1/N\)</span>, y <strong>no hay transición térmica
+en absoluto</strong>.</p>
+<div class="caja hallazgo">
+<p class="caja-t">Lo que la reducción de Dicke permite y lo que no</p>
+<p>La reducción al sector <span class="math inline">\(J=N/2\)</span> de
+la Parte 3 es exacta para el estado fundamental y para <em>toda
+evolución unitaria</em> que parta de <span class="math inline">\(\ket{J,-J}\)</span>, porque <span class="math inline">\(\vec J^{\,2}\)</span> se conserva: los circuitos
+de esta tesis nunca salen de ese sector. Pero <span class="c-oro"><strong>no es válida para la
+termodinámica</strong></span>: el equilibrio térmico reparte el peso
+según la degeneración, y la degeneración está en los sectores de <span class="math inline">\(J\)</span> bajo. Es también la razón física de que
+el ansatz de la Ec. (<a href="#eq:termo-ansatz">2.35</a>) funcione: un
+producto de estados <em>mixtos</em> idénticos no está confinado a <span class="math inline">\(J=N/2\)</span> –su entropía por espín, <span class="math inline">\(s(r)\)</span>, es extensiva–, mientras que
+cualquier estado del sector simétrico tiene a lo sumo <span class="math inline">\(\ln(N+1)\)</span> de entropía. Finalmente, la
+desigualdad (<a href="#eq:termo-gb">2.34</a>) se comprobó sobre <span class="math inline">\(12\)</span> temperaturas entre <span class="math inline">\(0{,}05\)</span> y <span class="math inline">\(0{,}6\lambda\)</span> con <span class="math inline">\(N=40\)</span> y <span class="math inline">\(h=\lambda/2\)</span>, minimizando <span class="math inline">\(F_t\)</span> con su energía de <span class="math inline">\(N\)</span> finito: <span class="math inline">\(F_{\text{exacta}}-F_t\le-1{,}0\times10^{-3}\,N\)</span>
+en todas.</p>
+</div>
+<figure id="fig:termo-cv">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_termo_lmg_termo_cv.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>(a) y (b): temperatura <span class="math inline">\(T/\lambda\)</span>
+vs. <span class="math inline">\(C_v/N\)</span> en unidades de <span class="math inline">\(k_B\)</span>; (c) campo <span class="math inline">\(h/\lambda\)</span> vs. salto <span class="math inline">\(\Delta c\)</span> en <span class="math inline">\(T_c\)</span>.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Calcular el calor específico del LMG, verificar el ansatz contra la
+función de partición exacta y mostrar cómo la transición térmica se
+conecta con la cuántica.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>En (a), la curva única de la fase rota. En (b), que la curva dorada
+es plana: sin los sectores de <span class="math inline">\(J\)</span>
+bajo no hay termodinámica. En (c), el valor <span class="math inline">\(3/2\)</span> en <span class="math inline">\(h=0\)</span> y el cero en <span class="math inline">\(h=\lambda\)</span>.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p><code>gen_lmg_termo.py</code>: <code>c_cm</code> (derivada de <span class="math inline">\(u\)</span> del estado coherente térmico),
+<code>termo_exacta</code> (suma con <code>log-sum-exp</code> sobre todos
+los sectores con su degeneración, <span class="math inline">\(115\)</span> temperaturas) y
+<code>e5_salto</code>.</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(c_{\text{sim}}\)</span> y <span class="math inline">\(c_{\text{rota}}\)</span>, Ecs. (<a href="#eq:termo-schottky">2.40</a>)–(<a href="#eq:termo-crota">2.41</a>); <span class="math inline">\(\Delta
+c(h)\)</span>, Ec. (<a href="#eq:termo-salto">2.42</a>); <span class="math inline">\(Z\)</span> exacta, Ec. (<a href="#eq:termo-zexacta">2.43</a>).</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.22.</strong> El calor específico del LMG.
+<strong>(a)</strong> Campo medio para cuatro campos: por debajo de <span class="math inline">\(T_c\)</span> las cuatro curvas son <em>la
+misma</em> (Ec. (<a href="#eq:termo-crota">2.41</a>), independiente de
+<span class="math inline">\(h\)</span>), y cada una se separa en su
+propia <span class="math inline">\(T_c\)</span> con un salto hacia la
+anomalía de Schottky de la Ec. (<a href="#eq:termo-schottky">2.40</a>).
+<strong>(b)</strong> El cálculo exacto con todos los sectores de espín,
+Ec. (<a href="#eq:termo-zexacta">2.43</a>), se acerca al ansatz al
+crecer <span class="math inline">\(N\)</span> y su pico avanza hacia
+<span class="math inline">\(T_c\)</span>; la curva discontinua dorada es
+lo que se obtendría usando solo el sector <span class="math inline">\(J=N/2\)</span>: plana, sin transición.
+<strong>(c)</strong> El salto <span class="math inline">\(\Delta
+c\)</span> en función del campo: la fórmula de la Ec. (<a href="#eq:termo-salto">2.42</a>) y la derivada numérica coinciden;
+arranca en el <span class="math inline">\(3/2\)</span> del Ising en
+campo medio y se anula en el punto crítico cuántico.</figcaption>
+</figure>
+</section>
+<section id="d.-resumen-la-misma-transición-vista-desde-dos-ejes">
+<h2 class="unnumbered">D. Resumen: la misma transición, vista desde dos
+ejes</h2>
+<div class="centro">
+<div class="tabla"><table>
+<tbody>
+<tr class="odd cabeza">
+<td style="text-align: left;"><span class="c-blanco"><strong>Cantidad</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>A <span class="math inline">\(T=0\)</span>, barriendo <span class="math inline">\(h\)</span></strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>A <span class="math inline">\(h\)</span> fijo, barriendo <span class="math inline">\(T\)</span></strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Exponente</strong></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">punto crítico</td>
+<td style="text-align: left;"><span class="math inline">\(h_c=\lambda\)</span>, Ec. (<a href="lmg-campo-medio.html#eq:mf-critical">2.19</a>)</td>
+<td style="text-align: left;"><span class="math inline">\(T_c(h)\)</span>, Ec. (<a href="#eq:termo-tc">2.38</a>)</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">parámetro de orden</td>
+<td style="text-align: left;"><span class="math inline">\(m\propto(1-h/\lambda)^{1/2}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(m\propto(1-T/T_c)^{1/2}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\beta=\tfrac12\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">derivada 2.ª de <span class="math inline">\(F\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\chi\)</span>
+salta <span class="math inline">\(\tfrac{1}{2\lambda}\to0\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(c\)</span>
+salta <span class="math inline">\(\Delta c(h)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\alpha=0\)</span> (salto)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fundamental / estado</td>
+<td style="text-align: left;">gato de dos coherentes</td>
+<td style="text-align: left;">coherente térmico, Ec. (<a href="#eq:termo-ansatz">2.35</a>)</td>
+<td style="text-align: left;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">entrelazamiento</td>
+<td style="text-align: left;"><span class="math inline">\(\approx1\)</span> bit (gato) <span class="math inline">\(+\)</span> <em>squeezing</em></td>
+<td style="text-align: left;">(estado mixto)</td>
+<td style="text-align: left;">—</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Los dos exponentes,
+<span class="math inline">\(\beta=\tfrac12\)</span> y <span class="math inline">\(\alpha=0\)</span> con salto, son los de la
+<strong>clase de campo medio</strong>, y para el LMG no son una
+aproximación sino el resultado exacto en el límite termodinámico: cuando
+cada espín interactúa con todos los demás con el mismo peso, el campo
+que siente es el promedio de <span class="math inline">\(N\)</span>
+contribuciones y sus fluctuaciones relativas se anulan como <span class="math inline">\(1/\sqrt N\)</span>. Esto lo distingue del Ising 2D
+que la tesis simula con Monte Carlo: tiene la misma simetría <span class="math inline">\(\mathbb Z_2\)</span> pero interacciones de
+primeros vecinos, y por eso su calor específico no salta sino que
+diverge (Ec. (<a href="ising.html#eq:tc-onsager">2.11</a>) y <a href="#ref-Goldenfeld1992">Goldenfeld</a>, 1992). <strong>Los dos
+modelos de la tesis rompen la misma simetría y pertenecen a clases de
+universalidad distintas</strong>, y la diferencia es exactamente la que
+separa el alcance infinito del alcance corto.</p>
+<div class="caja hallazgo">
+<p class="caja-t">Qué se lleva el resto de la tesis de esta parte</p>
+<p><strong>(1)</strong> El ansatz de estados coherentes no solo da la
+energía: da el <em>estado</em>, siempre que se restaure la simetría, y
+con él el bit de entrelazamiento que domina la fase rota.
+<strong>(2)</strong> Falla exactamente cerca de <span class="math inline">\(h_c\)</span>, donde la fidelidad del ansatz cae a
+<span class="math inline">\(0{,}71\)</span> ya con <span class="math inline">\(N=100\)</span>: es la región de la Parte 6 y la
+razón por la que ahí la tesis usa diagonalización exacta y circuitos, no
+campo medio. <strong>(3)</strong> La transición cuántica es el extremo
+<span class="math inline">\(T=0\)</span> de una línea de transiciones
+térmicas, con <span class="math inline">\(T_c(0)=\lambda/2\)</span> y un
+salto de <span class="math inline">\(C_v\)</span> que se apaga al llegar
+a <span class="math inline">\(h_c\)</span>. <strong>(4)</strong> La
+reducción de Dicke vale para los circuitos pero no para el equilibrio
+térmico: el sector simétrico, por sí solo, no tiene termodinámica.</p>
+</div>
+<div aria-hidden="true" class="ornamento"></div>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Goldenfeld1992" role="listitem">
+Goldenfeld, Nigel. 1992. <em>Lectures on Phase Transitions and the
+Renormalization Group</em>. Frontiers en Physics. Reading, MA:
+Addison-Wesley.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="lmg-campo-medio.html"><small>Anterior</small><span>Modelo LMG: campo medio y puntos críticos</span></a><a class="sig" href="lmg-solucion-exacta.html"><small>Siguiente</small><span>Modelo LMG: solución exacta y bipartición</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#a.-el-estado-fundamental-como-problema-de-física-estadística-a-t0">A. El estado fundamental como problema de física
+estadística a \(T=0\)</a></li><li class="t3"><a href="#paso-1-el-parámetro-de-orden-y-su-exponente.">Paso 1 — el parámetro de orden y su exponente.</a></li><li class="t3"><a href="#paso-2-a-t0-la-energía-libre-es-la-energía-del-fundamental.">Paso 2 — a \(T=0\) la energía libre
+es la energía del fundamental.</a></li><li class="t3"><a href="#paso-3-la-derivada-segunda-salta.">Paso 3 — la derivada segunda salta.</a></li><li class="t3"><a href="#paso-4-la-simetría-rota-dos-estados-coherentes-casi-ortogonales.">Paso 4 — la simetría rota: dos estados coherentes casi
+ortogonales.</a></li><li class="t3"><a href="#paso-5-pero-el-fundamental-exacto-no-rompe-nada-es-un-gato.">Paso 5 — pero el fundamental exacto no rompe nada: es un gato.</a></li><li class="t2"><a href="#b.-temperatura-finita-el-estado-coherente-térmico">B. Temperatura finita: el estado coherente
+térmico</a></li><li class="t3"><a href="#paso-1-la-función-de-partición-y-un-principio-variacional.">Paso 1 — la función de partición y un principio variacional.</a></li><li class="t3"><a href="#paso-2-el-ansatz-la-brújula-que-se-acorta.">Paso 2 — el ansatz: la brújula que se acorta.</a></li><li class="t3"><a href="#paso-3-evaluar-la-energía-libre-del-ansatz.">Paso 3 — evaluar la energía libre del ansatz.</a></li><li class="t3"><a href="#paso-4-minimizar.">Paso 4 — minimizar.</a></li><li class="t3"><a href="#paso-5-la-temperatura-crítica.">Paso 5 — la temperatura crítica.</a></li><li class="t3"><a href="#paso-6-el-calor-específico.">Paso 6 — el calor específico.</a></li><li class="t3"><a href="#paso-7-el-salto-en-t_c.">Paso 7 — el salto en \(T_c\) .</a></li><li class="t2"><a href="#c.-la-termodinámica-exacta-por-qué-no-basta-el-sector-jn2">C. La termodinámica exacta: por qué no basta el
+sector \(J=N/2\)</a></li><li class="t2"><a href="#d.-resumen-la-misma-transición-vista-desde-dos-ejes">D. Resumen: la misma transición, vista desde dos
+ejes</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

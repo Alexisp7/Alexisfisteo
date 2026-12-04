@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Circuito cuántico generado por el Hamiltoniano LMG — Computación cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Circuito cuántico generado por el Hamiltoniano LMG — Parte 7 del modelo LMG: qué compuertas genera la evolución temporal bajo el Hamiltoniano LMG."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Computación cuántica">
+      <a class="ts-curso-t" href="../computacion-cuantica.html">Computación cuántica</a>
+      <ol><li><a href="planteamiento.html"><b>1</b><span>Planteamiento del problema</span></a></li><li aria-current="page"><a href="circuito-lmg.html"><b>2.4.10</b><span>Circuito cuántico generado por el Hamiltoniano LMG</span></a></li><li><a href="algoritmos.html"><b>2.5</b><span>Software y algoritmos cuánticos</span></a></li><li><a href="annealing.html"><b>2.6</b><span>Quantum annealing y Monte Carlo</span></a></li><li><a href="metodologia.html"><b>3</b><span>Metodología</span></a></li><li><a href="laboratorio.html"><b>3.10</b><span>Laboratorio de juguete</span></a></li><li><a href="diseno-ulmg.html"><b>4.1</b><span>Solución del modelo LMG y construcción de U_LMG</span></a></li><li><a href="diseno-rabi.html"><b>4.2</b><span>Del Hamiltoniano al pulso de Rabi</span></a></li><li><a href="diseno-hilo.html"><b>4.3</b><span>El hilo del estado</span></a></li><li><a href="diseno-annealing.html"><b>4.4</b><span>Trotterización del protocolo de annealing</span></a></li><li><a href="diseno-montecarlo.html"><b>4.5</b><span>Suzuki–Trotter, Monte Carlo y métricas</span></a></li><li><a href="resultados.html"><b>5</b><span>Resultados y validación</span></a></li><li><a href="codigo.html"><b>A</b><span>Documentación del código fuente</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Computación cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../computacion-cuantica.html">Computación cuántica</a><i>·</i><span>2.4.10</span></p>
+        <h1>Circuito cuántico generado por el Hamiltoniano LMG</h1>
+        <p class="ts-lema">Parte 7 del modelo LMG: qué compuertas genera la evolución temporal bajo el Hamiltoniano LMG.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="2.4.10" id="parte-7-caracterización-del-circuito-cuántico-generado-por-h_lmg">
+
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-b3d44282af.svg"/></p>
+</div>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Esta última parte no añade
+física nueva: traduce, término por término, el Hamiltoniano ya fijado en
+la Parte 6 al lenguaje de compuertas cuánticas y circuitos, usando
+exactamente la misma notación de la sección <em>Software</em> de este
+trabajo. El resultado central es que <span class="math inline">\(H_{LMG}\)</span> no describe una única compuerta
+aislada, sino <strong>una familia completa de circuitos
+posibles</strong>, y que esa familia resulta ser <em>universal</em>.</p>
+<section id="la-fórmula-de-trotter-de-dónde-sale-y-por-qué-el-error-es-exactamente-mathcal-odelta-t2">
+<h2 class="unnumbered">La fórmula de Trotter: de dónde sale, y por qué
+el error es exactamente <span class="math inline">\(\mathcal O(\Delta
+t^2)\)</span></h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Antes de aplicarla a <span class="math inline">\(H_{LMG}\)</span> conviene derivar, una única vez
+para todo este trabajo –se reutilizará sin repetir la demostración en el
+circuito de <em>annealing</em> y en el mapeo de Suzuki–Trotter, Cap. 4–,
+la herramienta que hace posible convertir <em>cualquier</em>
+Hamiltoniano con dos piezas que no conmutan en un circuito de compuertas
+realizables. Sean <span class="math inline">\(H_1\)</span>, <span class="math inline">\(H_2\)</span> dos operadores hermíticos
+cualesquiera con <span class="math inline">\([H_1,H_2]\neq0\)</span>, y
+<span class="math inline">\(\Delta t\)</span> un parámetro pequeño.
+Definiendo los operadores pequeños <span class="math inline">\(A\equiv-iH_1\Delta t\)</span>, <span class="math inline">\(B\equiv-iH_2\Delta t\)</span> (de orden <span class="math inline">\(\Delta t\)</span>), la serie de Taylor de ambos
+lados de la igualdad que se quiere comparar da, hasta orden <span class="math inline">\(\Delta t^2\)</span>: <span class="math display">\[e^{A+B} = \mathbb I + (A+B) +
+\tfrac12(A+B)^2+\mathcal O(\Delta t^3) = \mathbb
+I+A+B+\tfrac12A^2+\tfrac12(AB+BA)+\tfrac12B^2+\mathcal O(\Delta
+t^3),\]</span> <span class="math display">\[e^{A}e^{B} = \left(\mathbb
+I+A+\tfrac12A^2+\dots\right)\left(\mathbb I+B+\tfrac12B^2+\dots\right) =
+\mathbb I+A+B+\tfrac12A^2+AB+\tfrac12B^2+\mathcal O(\Delta
+t^3).\]</span> Restando término a término, todo se cancela salvo la
+diferencia entre <span class="math inline">\(\frac12(AB+BA)\)</span> y
+<span class="math inline">\(AB\)</span>: <span class="math display">\[e^{A+B}-e^{A}e^{B} = \tfrac12(BA-AB)+\mathcal
+O(\Delta t^3) = -\tfrac12[A,B]+\mathcal O(\Delta t^3).\]</span>
+Sustituyendo <span class="math inline">\(A=-iH_1\Delta t\)</span>, <span class="math inline">\(B=-iH_2\Delta t\)</span>, y usando que <span class="math inline">\([A,B]=(-i\Delta t)^2[H_1,H_2]=-\Delta
+t^2[H_1,H_2]\)</span>: <span id="eq:trotter-general"></span><span class="math display">\[e^{-i(H_1+H_2)\Delta t} \;=\; e^{-iH_1\Delta
+t}\,e^{-iH_2\Delta t} \;+\; \frac{\Delta t^2}{2}\,[H_1,H_2]
+\;+\;\mathcal O(\Delta t^3).
+\tag{2.57}\]</span> Tres consecuencias, todas usadas repetidamente en el
+resto de este trabajo sin volver a demostrarse: <strong>(1)</strong> el
+error de factorizar la exponencial de una suma como el producto de las
+exponenciales <strong>no es un artefacto numérico ni una elección de
+conveniencia</strong>: es, literal y exclusivamente, el conmutador <span class="math inline">\([H_1,H_2]\)</span> multiplicado por <span class="math inline">\(\Delta t^2/2\)</span> –la Ec. (<a href="#eq:trotter-general">2.57</a>) lo hace explícito en vez de solo
+nombrarlo–. <strong>(2)</strong> Si <span class="math inline">\([H_1,H_2]=0\)</span>, la factorización es
+<strong>exacta</strong> para cualquier <span class="math inline">\(\Delta t\)</span>, sin ningún término de error:
+esta es, precisamente, la razón por la que más abajo (Paso 2) el pulso
+colectivo de <span class="math inline">\(H_{LMG}\)</span> <em>no</em>
+necesita Trotterizarse de nuevo internamente. <strong>(3)</strong>
+Repitiendo la Ec. (<a href="#eq:trotter-general">2.57</a>) en <span class="math inline">\(M=\tau/\Delta t\)</span> pasos sucesivos para
+cubrir un tiempo total <span class="math inline">\(\tau\)</span>, cada
+paso aporta un error de orden <span class="math inline">\(\Delta
+t^2\)</span>; sumando los <span class="math inline">\(M\)</span> errores
+(cada uno pequeño, pero hay <span class="math inline">\(M\)</span> de
+ellos) el error <strong>total</strong> acumulado a lo largo de todo el
+intervalo <span class="math inline">\(\tau\)</span> escala como <span class="math inline">\(M\cdot\mathcal O(\Delta t^2)=\mathcal O(\Delta
+t)=\mathcal O(\tau/M)\)</span>: se anula linealmente al aumentar el
+número de pasos <span class="math inline">\(M\)</span>, nunca de golpe,
+y por eso <span class="math inline">\(M\)</span> (o su análogo <span class="math inline">\(n_{\text{steps}}\)</span>, <span class="math inline">\(P\)</span>) aparece en todo este trabajo como un
+parámetro de control explícito, verificado numéricamente, no como un
+detalle de implementación.</p>
+</section>
+<section id="una-analogía-por-qué-el-orden-de-dos-rotaciones-importa">
+<h2 class="unnumbered">Una analogía: por qué el orden de dos rotaciones
+importa</h2>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> El conmutador <span class="math inline">\([H_1,H_2]\)</span> puede parecer un objeto
+puramente algebraico, pero tiene un significado geométrico directo e
+intuitivo en este trabajo, porque <span class="math inline">\(H_1\)</span> y <span class="math inline">\(H_2\)</span> son –literalmente, no en sentido
+figurado– generadores de rotaciones (Ec. (<a href="../cuantica/fundamentos.html#eq:su2-rotation-operator">2.7</a>), <em>Grupo SU(2)</em>). Tómese
+un libro cerrado sobre una mesa: rotarlo <span class="math inline">\(90°\)</span> alrededor de un eje vertical y luego
+<span class="math inline">\(90°\)</span> alrededor de un eje horizontal
+<strong>no</strong> deja al libro en la misma orientación que rotarlo
+primero alrededor del eje horizontal y luego del vertical –cualquiera
+puede verificarlo físicamente con un libro real–. Esa diferencia de
+orientación final, para dos rotaciones <em>finitas</em> que no comparten
+eje, es precisamente lo que en el lenguaje de operadores se llama no
+conmutatividad, y es grande (del orden de la rotación completa) porque
+los ángulos –<span class="math inline">\(90°\)</span>– son grandes.</p>
+<p>La fórmula de Trotter describe la misma física, pero para rotaciones
+<em>infinitesimales</em> –generadas por <span class="math inline">\(H_1\Delta t\)</span> y <span class="math inline">\(H_2\Delta t\)</span>, con <span class="math inline">\(\Delta t\)</span> pequeño en vez de un ángulo de
+<span class="math inline">\(90°\)</span>–. La Ec. (<a href="#eq:trotter-general">2.57</a>) dice, en este lenguaje, que aplicar
+primero la rotación <span class="math inline">\(H_1\)</span> y luego
+<span class="math inline">\(H_2\)</span> deja al sistema en una
+orientación que difiere de la rotación “verdadera” simultánea <span class="math inline">\(H_1+H_2\)</span> por una cantidad proporcional al
+propio conmutador <span class="math inline">\([H_1,H_2]\)</span> –la
+misma discrepancia de orden del libro, ahora <strong>pequeña</strong>
+(<span class="math inline">\(\mathcal O(\Delta t^2)\)</span>)
+precisamente porque las rotaciones involucradas también lo son (<span class="math inline">\(\mathcal O(\Delta t)\)</span> cada una)–.
+Trotterizar es, en este sentido geométrico, la misma operación que
+aproximar cualquier curva suave por muchos segmentos rectos cortos: cada
+segmento individual “se equivoca” de dirección solo un poco, y ese poco
+se hace despreciable a medida que los segmentos se acortan –exactamente
+el argumento de la consecuencia (3) de arriba.</p>
+<figure id="fig:trotter-zigzag">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_marco_trotter_esfera_pauli.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Esfera de Bloch de un qubit, con coordenadas <span class="math inline">\((\langle\sigma_x\rangle,\langle\sigma_y\rangle,\langle\sigma_z\rangle)\)</span>.
+Cada curva es el recorrido del estado desde <span class="math inline">\(\ket0\)</span> (polo norte) durante un tiempo
+total <span class="math inline">\(t=1{,}2\)</span>.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Ver el error de Trotter como lo que es geométricamente: dos giros
+alternados que no reproducen un giro alrededor de un eje inclinado.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>La evolución exacta (negra) es un arco de círculo alrededor del eje
+<span class="math inline">\(\hat n=(\hat x+\hat z)/\sqrt2\)</span>
+(dorado). Con <span class="math inline">\(M=3\)</span> pasos (a), el
+zigzag de giros en <span class="math inline">\(x\)</span> y en <span class="math inline">\(z\)</span> termina a una distancia <span class="math inline">\(0{,}381\)</span> del punto exacto (<span class="math inline">\(1-F=0{,}036\)</span>). Con <span class="math inline">\(M=10\)</span> (b), a <span class="math inline">\(0{,}118\)</span> (<span class="math inline">\(1-F=0{,}0035\)</span>). Con <span class="math inline">\(10/3\)</span> veces más pasos, la infidelidad baja
+<span class="math inline">\(10{,}4\)</span> veces, cerca de <span class="math inline">\((10/3)^2=11{,}1\)</span>: infidelidad <span class="math inline">\(\propto M^{-2}\)</span>.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Productos exactos de exponenciales de matrices <span class="math inline">\(2\times2\)</span>
+(<code>scipy.linalg.expm</code>); cada giro se subdivide en 10 tramos
+solo para dibujarlo (<code>gen_lmg_marco_figuras.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p>Cada paso es <span class="math inline">\(e^{-i\sigma_z\Delta
+t}e^{-i\sigma_x\Delta t}\)</span> con <span class="math inline">\(\Delta
+t=t/M\)</span>; su error es <span class="math inline">\(\frac{\Delta
+t^2}{2}[\sigma_z,\sigma_x]=i\Delta t^2\sigma_y\)</span>, Ec. (<a href="#eq:trotter-general">2.57</a>).</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.28.</strong> La analogía del libro,
+calculada: la evolución exacta de un qubit con <span class="math inline">\(H=\sigma_z+\sigma_x\)</span> frente a su versión
+de Trotter.</figcaption>
+</figure>
+</section>
+<section id="un-ejemplo-numérico-cuantificando-el-error-con-las-propias-matrices-de-pauli">
+<h2 class="unnumbered">Un ejemplo numérico: cuantificando el error con
+las propias matrices de Pauli</h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Para no dejar la Ec. (<a href="#eq:trotter-general">2.57</a>) solo en símbolos, conviene verla
+actuar sobre un caso mínimo y ya completamente conocido en este trabajo:
+<span class="math inline">\(H_1=\sigma_z\)</span>, <span class="math inline">\(H_2=\sigma_x\)</span>, las mismas matrices de
+Pauli usadas en cada sección de este capítulo. Su conmutador es una
+identidad estándar del álgebra de Pauli, <span class="math inline">\([\sigma_z,\sigma_x]=2i\sigma_y\)</span>, así que
+la Ec. (<a href="#eq:trotter-general">2.57</a>) predice un error de
+<span class="math inline">\(i\Delta t^2\sigma_y+\mathcal O(\Delta
+t^3)\)</span> por paso. La Tabla <a href="#tab:trotter-pauli">2.5</a>
+compara, para varios valores de <span class="math inline">\(\Delta
+t\)</span>, la evolución exacta <span class="math inline">\(e^{-i(\sigma_z+\sigma_x)\Delta t}\)</span> contra
+la Trotterizada <span class="math inline">\(e^{-i\sigma_z\Delta
+t}e^{-i\sigma_x\Delta t}\)</span>, calculadas numéricamente (sin
+aproximación) y reportando la norma de Frobenius de su diferencia:</p>
+<div id="tab:trotter-pauli">
+<div class="tabla"><table>
+<caption><strong>Tabla 2.5.</strong> Error de un paso de Trotter para
+<span class="math inline">\(H_1=\sigma_z\)</span>, <span class="math inline">\(H_2=\sigma_x\)</span>; la última columna converge
+a <span class="math inline">\(\sqrt2\)</span>.</caption>
+<tbody>
+<tr class="odd cabeza">
+<td style="text-align: center;"><span class="c-blanco"><span class="math inline">\(\Delta t\)</span></span></td>
+<td style="text-align: center;"><span class="c-blanco"><span class="math inline">\(\|e^{-i(\sigma_z+\sigma_x)\Delta
+t}-e^{-i\sigma_z\Delta t}e^{-i\sigma_x\Delta t}\|_F\)</span></span></td>
+<td style="text-align: center;"><span class="c-blanco">error<span class="math inline">\(/\Delta t^2\)</span></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(0{,}400\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}2184\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}365\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(0{,}200\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}0561\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}402\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(0{,}100\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}0141\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}411\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;"><span class="math inline">\(0{,}050\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}0035\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}413\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;"><span class="math inline">\(0{,}025\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(0{,}0009\)</span></td>
+<td style="text-align: center;"><span class="math inline">\(1{,}414\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La última columna –el
+error dividido entre <span class="math inline">\(\Delta t^2\)</span>–
+converge, al achicar <span class="math inline">\(\Delta t\)</span>,
+exactamente a <span class="math inline">\(\|i\sigma_y\|_F=\sqrt2\approx1{,}41421\)</span>:
+el valor de <span class="math inline">\(\|\tfrac12[\sigma_z,\sigma_x]\|_F\)</span>
+predicho por la Ec. (<a href="#eq:trotter-general">2.57</a>), sin
+ajustar ningún parámetro. Nótese, además, la firma numérica
+inconfundible del orden <span class="math inline">\(\mathcal O(\Delta
+t^2)\)</span>: cada vez que <span class="math inline">\(\Delta
+t\)</span> se reduce a la mitad, el error se reduce a la cuarta parte
+(<span class="math inline">\(0{,}0561\to0{,}0141\to0{,}0035\)</span>),
+no a la mitad –lo que ocurriría si el error fuese <span class="math inline">\(\mathcal O(\Delta t)\)</span>– ni a la octava
+parte –si fuese <span class="math inline">\(\mathcal O(\Delta
+t^3)\)</span>–.</p>
+<p>La misma conclusión, extendida a un barrido mucho más fino de <span class="math inline">\(\Delta t\)</span> (25 valores en vez de 5) y vista
+en escala logarítmica, se muestra en la Figura <a href="#fig:trotter-error-scaling">2.31</a>: en escala log-log, una ley
+de potencias <span class="math inline">\(\text{error}\propto\Delta
+t^p\)</span> es una línea recta de pendiente <span class="math inline">\(p\)</span>, así que el exponente <span class="math inline">\(p=2\)</span> predicho por la Ec. (<a href="#eq:trotter-general">2.57</a>) puede leerse directamente de la
+gráfica, sin necesidad de dividir columna por columna como en la
+tabla.</p>
+<figure id="fig:trotter-error-scaling">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_marco_trotter_error_escalamiento.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: paso de tiempo <span class="math inline">\(\Delta
+t\)</span> (escala logarítmica). Vertical: error de un paso, en norma de
+Frobenius (escala logarítmica).</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Leer el exponente del error directamente como una pendiente, sin
+dividir columna por columna.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>Los 25 puntos caen sobre la recta <span class="math inline">\(\sqrt2\,\Delta t^2\)</span>, trazada <em>sin
+ajuste</em>; en los ocho <span class="math inline">\(\Delta t\)</span>
+más pequeños la desviación relativa es de <span class="math inline">\(0{,}02\)</span> %. El ajuste libre de mínimos
+cuadrados da pendiente <span class="math inline">\(1{,}988\)</span>.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Exponenciales exactas de matrices <span class="math inline">\(2\times2\)</span> para 25 valores de <span class="math inline">\(\Delta t\)</span> entre <span class="math inline">\(0{,}01\)</span> y <span class="math inline">\(0{,}6\)</span>
+(<code>gen_lmg_marco_figuras.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(\|e^{-i(\sigma_z+\sigma_x)\Delta
+t}-e^{-i\sigma_z\Delta t}e^{-i\sigma_x\Delta t}\|_F\approx\frac{\Delta
+t^2}{2}\|[\sigma_z,\sigma_x]\|_F=\frac{\Delta
+t^2}{2}\,\|2i\sigma_y\|_F=\sqrt2\,\Delta t^2\)</span>.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.29.</strong> Error de un paso de Trotter en
+función de <span class="math inline">\(\Delta t\)</span>, en escala
+log-log, para el ejemplo de la Tabla <a href="#tab:trotter-pauli">2.5</a>.</figcaption>
+</figure>
+</section>
+<section id="demostración-por-qué-conmutar-basta-para-que-la-factorización-sea-exacta">
+<h2 class="unnumbered">Demostración: por qué conmutar basta para que la
+factorización sea exacta</h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Queda pendiente justificar,
+no solo enunciar, la consecuencia (2) de arriba: que <span class="math inline">\([H_1,H_2]=0\)</span> hace <strong>exacta</strong>
+la factorización <span class="math inline">\(e^{-i(H_1+H_2)t}=e^{-iH_1t}e^{-iH_2t}\)</span>
+para <em>cualquier</em> <span class="math inline">\(t\)</span>, no solo
+aproximada a primer orden. La demostración usa un único hecho auxiliar
+sobre la exponencial de un operador, que también se deja establecido
+aquí porque se usa sin comentario en el resto de esta prueba:</p>
+<ul>
+<li><p><strong>Lema.</strong> Para cualquier operador <span class="math inline">\(A\)</span>, <span class="math inline">\(\dfrac{d}{dt}e^{tA}=Ae^{tA}=e^{tA}A\)</span>.
+<em>Demostración:</em> derivando término a término la serie de potencias
+<span class="math inline">\(e^{tA}=\sum_{n\geq0}\frac{(tA)^n}{n!}\)</span>
+–válida porque la serie converge absolutamente para cualquier operador
+de dimensión finita, así que se puede derivar término a término–, <span class="math inline">\(\frac{d}{dt}e^{tA}=\sum_{n\geq1}\frac{nt^{n-1}A^n}{n!}=A\sum_{n\geq1}\frac{(tA)^{n-1}}{(n-1)!}=Ae^{tA}\)</span>;
+que <span class="math inline">\(A\)</span> conmute con cualquier
+potencia de sí mismo da también <span class="math inline">\(Ae^{tA}=e^{tA}A\)</span>. <span class="math inline">\(\blacksquare\)</span></p></li>
+</ul>
+<p>Sean ahora <span class="math inline">\(H_1,H_2\)</span> con <span class="math inline">\([H_1,H_2]=0\)</span>. Defínanse <span class="math inline">\(f(t)\equiv e^{-i(H_1+H_2)t}\)</span> y <span class="math inline">\(g(t)\equiv e^{-iH_1t}e^{-iH_2t}\)</span>; ambas
+cumplen <span class="math inline">\(f(0)=g(0)=\mathbb I\)</span>.
+Derivando <span class="math inline">\(g(t)\)</span> con la regla del
+producto y el Lema anterior: <span class="math display">\[g'(t) =
+\big(-iH_1\big)e^{-iH_1t}e^{-iH_2t} \;+\;
+e^{-iH_1t}\big(-iH_2\big)e^{-iH_2t}.\]</span> En el segundo término,
+como <span class="math inline">\(H_2\)</span> conmuta con <span class="math inline">\(H_1\)</span>, también conmuta con cualquier
+potencia de <span class="math inline">\(H_1\)</span> y por lo tanto con
+<span class="math inline">\(e^{-iH_1t}\)</span> (su serie de potencias):
+<span class="math inline">\(e^{-iH_1t}H_2=H_2e^{-iH_1t}\)</span>.
+Sustituyendo y factorizando <span class="math inline">\(g(t)=e^{-iH_1t}e^{-iH_2t}\)</span> en ambos
+términos: <span class="math display">\[g'(t) = -iH_1\,g(t) \;+\;
+-iH_2\,g(t) \;=\; -i(H_1+H_2)\,g(t).\]</span> Pero esta es exactamente
+la misma ecuación diferencial que satisface <span class="math inline">\(f(t)\)</span>: <span class="math inline">\(f'(t)=-i(H_1+H_2)f(t)\)</span>, con la misma
+condición inicial <span class="math inline">\(f(0)=g(0)=\mathbb
+I\)</span>. Una ecuación diferencial lineal de primer orden con
+condición inicial dada tiene una única solución, así que <span class="math inline">\(f(t)=g(t)\)</span> para todo <span class="math inline">\(t\)</span>: <span class="math display">\[[H_1,H_2]=0 \quad\Longrightarrow\quad
+e^{-i(H_1+H_2)t}=e^{-iH_1t}\,e^{-iH_2t}\quad\text{exactamente, para todo
+}t. \qquad\blacksquare\]</span> Esta es, precisamente, la propiedad que
+la Parte 2 de este capítulo ya explotó –sin demostrarla entonces– al
+afirmar que los términos <span class="math inline">\(\sigma_i^x\sigma_j^x\)</span> de <span class="math inline">\(J_x^2\)</span>, todos construidos únicamente con
+Pauli <span class="math inline">\(X\)</span> y por lo tanto mutuamente
+conmutantes, se factorizan sin necesidad de Trotterizar de nuevo
+(Ec. (<a href="#eq:ms-factorization">2.61</a>) más abajo).</p>
+</section>
+<section id="por-qué-h_lmg-no-es-una-sola-compuerta-sino-una-familia-de-circuitos">
+<h2 class="unnumbered">Por qué <span class="math inline">\(H_{LMG}\)</span> no es una sola compuerta, sino
+una familia de circuitos</h2>
+<p>Con <span class="math inline">\(\gamma=0\)</span> ya fijado (Parte
+6), el Hamiltoniano de trabajo es <span class="math inline">\(H_{LMG}=-\dfrac{\lambda}{N}J_x^2-hJ_z\)</span>.
+Como <span class="math inline">\([J_z,J_x^2]\neq0\)</span> en general
+(Parte 2: <span class="math inline">\(J_x^2\)</span> conecta <span class="math inline">\(\ket{J,m}\)</span> con <span class="math inline">\(\ket{J,m\pm2}\)</span>, mientras <span class="math inline">\(J_z\)</span> es diagonal), la evolución completa
+<span class="math inline">\(e^{-iH_{LMG}t}\)</span> no se factoriza en
+un único paso; debe aproximarse con la fórmula de Trotter recién
+derivada (Ec. (<a href="#eq:trotter-general">2.57</a>), con <span class="math inline">\(H_1=-hJ_z\)</span>, <span class="math inline">\(H_2=-\frac{\lambda}{N}J_x^2\)</span>, y <span class="math inline">\(\Delta t\)</span> en vez de un <span class="math inline">\(t\)</span> finito) en pasos pequeños <span class="math inline">\(\Delta t\)</span>: <span id="eq:trotter-step"></span><span class="math display">\[e^{-iH_{LMG}\Delta t} \;\approx\;
+\underbrace{e^{ih\Delta t\,J_z}}_{\text{paso
+1}}\;\underbrace{e^{i\frac{\lambda\Delta t}{N}J_x^2}}_{\text{paso 2}}
+\;+\;\mathcal O(\Delta t^2), \qquad \mathcal O(\Delta t^2)=\frac{\Delta
+t^2}{2}\big[{-hJ_z},{-\tfrac{\lambda}{N}J_x^2}\big]=\frac{h\lambda\Delta
+t^2}{2N}[J_z,J_x^2],
+\tag{2.58}\]</span> donde el conmutador se evalúa con la regla del
+producto y el álgebra de la Parte 2, <span class="math inline">\([J_z,J_x]=iJ_y\)</span>: <span id="eq:conmutador-jz-jx2"></span><span class="math display">\[=J_x[J_z,J_x]+[J_z,J_x]J_x=i\,(J_xJ_y+J_yJ_x)=i\,\{J_x,J_y\}
+\tag{2.59}\]</span> (comprobado con matrices para <span class="math inline">\(N=3\)</span>, <span class="math inline">\(4\)</span> y <span class="math inline">\(7\)</span>: discrepancia <span class="math inline">\(0\)</span>). Es un operador no nulo que, como
+<span class="math inline">\(\{J_x,J_y\}=(J_+^2-J_-^2)/2i\)</span>,
+cambia <span class="math inline">\(m\)</span> en <span class="math inline">\(\pm2\)</span>: preserva la paridad, así que
+<strong>el error de Trotter nunca saca al estado de su bloque</strong>.
+Su versión en qubits es la Ec. (<a href="diseno-ulmg.html#eq:conmutador-lmg">4.1</a>)
+del Cap. 4. Cada uno de estos dos pasos, por separado, sí corresponde a
+una compuerta física concreta y ya conocida en este trabajo, según
+mostramos a continuación. La familia completa de circuitos que <span class="math inline">\(H_{LMG}\)</span> puede generar es, entonces, el
+conjunto de <em>todas</em> las secuencias posibles de estos dos pasos,
+con duraciones y ángulos arbitrarios: variar <span class="math inline">\(N_{\text{pasos}}\)</span>, <span class="math inline">\(\Delta t\)</span> y cómo se reparte el tiempo
+entre ambos generadores recorre, en principio, todo circuito construible
+a partir de ellos –exactamente lo que se quiere decir al afirmar que
+<span class="math inline">\(H_{LMG}\)</span> “da todas las
+configuraciones posibles” de un circuito en esta plataforma.</p>
+</section>
+<section id="paso-1-rotaciones-individuales-la-compuerta-hat-r_z-ya-conocida">
+<h2 class="unnumbered">Paso 1: rotaciones individuales, la compuerta
+<span class="math inline">\(\hat R_z\)</span> ya conocida</h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Como <span class="math inline">\(J_z=\frac12\sum_i\sigma_i^z\)</span> es una suma
+de operadores que actúan cada uno sobre un solo qubit, su exponencial se
+factoriza exactamente en un producto tensorial: <span id="eq:rz-layer"></span><span class="math display">\[e^{ih\Delta t\,J_z}
+\;=\; \bigotimes_{i=1}^{N} e^{i\frac{h\Delta t}{2}\sigma_i^z} \;=\;
+\bigotimes_{i=1}^{N}\hat R_z(-h\Delta t),
+\tag{2.60}\]</span> usando la compuerta de rotación <span class="math inline">\(\hat R_z(\phi)=e^{-i\phi\sigma_z/2}\)</span> ya
+definida en la sección <em>Rotaciones – Prescripción de Feynman</em> de
+este capítulo. Es decir, el término de campo transverso de <span class="math inline">\(H_{LMG}\)</span> no es más que <strong>la misma
+rotación <span class="math inline">\(\hat R_z\)</span> aplicada
+simultáneamente a los <span class="math inline">\(N\)</span>
+qubits</strong>, con el mismo ángulo en todos –experimentalmente, un
+pulso de láser fuera de resonancia (<em>AC-Stark shift</em>) que ilumina
+toda la cadena de iones por igual, o simplemente un corrimiento de la
+fase de los pulsos siguientes (fase virtual), que no consume tiempo.</p>
+</section>
+<section id="paso-2-el-pulso-colectivo-y-por-qué-se-factoriza-en-compuertas-de-dos-qubits">
+<h2 class="unnumbered">Paso 2: el pulso colectivo, y por qué se
+factoriza en compuertas de dos qubits</h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Para el segundo paso usamos
+la identidad ya derivada en la Parte 2 y reutilizada en la Parte 3,
+<span class="math inline">\(J_x^2=\frac
+N4+\frac12\sum_{i&lt;j}\sigma_i^x\sigma_j^x\)</span>. Como todos los
+términos <span class="math inline">\(\sigma_i^x\sigma_j^x\)</span> están
+construidos únicamente con matrices de Pauli <span class="math inline">\(X\)</span>, dos cualesquiera de ellos conmutan
+entre sí (compartan o no un qubit), así que la exponencial se factoriza
+exactamente, sin necesidad de Trotterizar de nuevo: <span id="eq:ms-factorization"></span><span class="math display">\[e^{i\frac{\lambda\Delta t}{N}J_x^2} \;=\;
+e^{i\frac{\lambda\Delta t}{4}}\;\prod_{i&lt;j}
+\underbrace{e^{i\frac{\lambda\Delta
+t}{2N}\sigma_i^x\sigma_j^x}}_{\displaystyle
+R_{xx}^{(i,j)}\left(\frac{\lambda\Delta t}{N}\right)},
+\tag{2.61}\]</span> donde el primer factor es una fase global sin efecto
+físico, y <span class="math inline">\(R_{xx}^{(i,j)}(\phi)\equiv
+e^{i\frac{\phi}{2}\sigma_i^x\sigma_j^x}\)</span> es la compuerta de dos
+qubits estándar conocida en la literatura de iones atrapados como
+<strong>compuerta Mølmer–S<span>ø</span>rensen</strong><sup>18</sup>.
+La ecuación (<a href="#eq:ms-factorization">2.61</a>) muestra
+explícitamente lo que ya se afirmó en la Parte 6 sin demostrar: un único
+pulso colectivo aplica <strong>la misma compuerta <span class="math inline">\(R_{xx}\)</span>, con el mismo ángulo, a todos los
+pares de iones simultáneamente</strong> –el acoplamiento “todos contra
+todos” del LMG (Parte 1) traducido, literalmente, a un circuito.</p>
+<figure id="fig:circuito-lmg">
+<img class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-82fcf2d0a5.svg"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: orden temporal de las operaciones. Vertical: un cable por
+qubit (<span class="math inline">\(N=4\)</span> en el dibujo).</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Traducir la Ec. (<a href="#eq:trotter-step">2.58</a>) a compuertas,
+una capa por exponencial.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>Cada paso es una capa de cuatro rotaciones <span class="math inline">\(\hat R_z\)</span> idénticas (el campo <span class="math inline">\(h\)</span>) seguida de un único bloque <span class="math inline">\(R_{xx}\)</span> que actúa sobre los <span class="math inline">\(\binom42=6\)</span> pares a la vez (la interacción
+<span class="math inline">\(\lambda\)</span>). Repetir el paso <span class="math inline">\(n\)</span> veces con <span class="math inline">\(\Delta t=T/n\)</span> aproxima <span class="math inline">\(U_{LMG}(T)\)</span> con error <span class="math inline">\(\propto1/n\)</span>; el circuito de
+<em>annealing</em> del Cap. 4 tiene la misma estructura con otros
+ángulos.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Diagrama TikZ con el mismo orden de compuertas que
+<code>quantum_circuit.build_u_lmg_circuit</code> (Cap. 4).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(e^{ih\Delta tJ_z}=\bigotimes_i\hat
+R_z(-h\Delta t)\)</span>, Ec. (<a href="#eq:rz-layer">2.60</a>); <span class="math inline">\(e^{i\frac{\lambda\Delta
+t}{N}J_x^2}=e^{i\lambda\Delta
+t/4}\prod_{i&lt;j}R_{xx}^{(i,j)}(\lambda\Delta t/N)\)</span>, Ec. (<a href="#eq:ms-factorization">2.61</a>).</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.30.</strong> Un paso de Trotter de <span class="math inline">\(e^{-iH_{LMG}\Delta t}\)</span> como circuito
+(<span class="math inline">\(N=4\)</span>), repetido <span class="math inline">\(n\)</span> veces.</figcaption>
+</figure>
+</section>
+<section id="el-caso-general-gammaneq0-la-compuerta-yy-y-dos-razones-para-no-necesitarla">
+<h2 class="unnumbered">El caso general <span class="math inline">\(\gamma\neq0\)</span>: la compuerta <span class="math inline">\(YY\)</span>, y dos razones para no
+necesitarla</h2>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Todo lo anterior usó
+<span class="math inline">\(\gamma=0\)</span> (Parte 6), pero vale la
+pena –antes de cerrar este capítulo– mostrar qué cambiaría si no se
+hubiera fijado así, porque la respuesta no es solo “aparece una
+compuerta más”: es más rica, y termina reforzando por una
+<em>segunda</em> razón, independiente de la primera, la elección ya
+hecha.</p>
+<p>Por la misma álgebra de la Parte 2 –la deducción de <span class="math inline">\(J_x^2=\frac
+N4+\frac12\sum_{i&lt;j}\sigma_i^x\sigma_j^x\)</span> no usó ninguna
+propiedad especial del eje <span class="math inline">\(x\)</span>–,
+intercambiando <span class="math inline">\(x\to y\)</span> se obtiene,
+sin repetir el cálculo, la identidad gemela <span class="math inline">\(J_y^2=\frac
+N4+\frac12\sum_{i&lt;j}\sigma_i^y\sigma_j^y\)</span>. El Paso 2 del
+Hamiltoniano general (Parte 2, antes de fijar <span class="math inline">\(\gamma=0\)</span>) sería entonces <span class="math inline">\(e^{i\frac{\lambda\Delta t}{N}(J_x^2+\gamma
+J_y^2)}\)</span>, y la pregunta inmediata es si este factor se sigue
+factorizando en compuertas de dos qubits tan limpiamente como en la
+Ec. (<a href="#eq:ms-factorization">2.61</a>).</p>
+<p>La respuesta depende de un conmutador que no hizo falta calcular
+mientras <span class="math inline">\(\gamma=0\)</span>. Ya sabemos
+(párrafo anterior a la Ec. (<a href="#eq:ms-factorization">2.61</a>))
+que dos términos <span class="math inline">\(\sigma_i^x\sigma_j^x\)</span> cualesquiera
+conmutan entre sí, compartan o no un qubit; por el mismo argumento
+(Pauli <span class="math inline">\(Y\)</span> en vez de Pauli <span class="math inline">\(X\)</span>), también dos términos <span class="math inline">\(\sigma_i^y\sigma_j^y\)</span> conmutan siempre
+entre sí. Lo que <strong>no</strong> es automático es un término <span class="math inline">\(XX\)</span> contra un término <span class="math inline">\(YY\)</span> que comparten exactamente un qubit.
+Usando la identidad de Pauli <span class="math inline">\(\sigma^x\sigma^y=i\sigma^z=-\sigma^y\sigma^x\)</span>
+sobre el qubit compartido <span class="math inline">\(i\)</span> (con
+<span class="math inline">\(j\neq k\)</span> los otros dos qubits
+involucrados): <span class="math display">\[\big[\sigma_i^x\sigma_j^x,\
+\sigma_i^y\sigma_k^y\big]
+= \big(\sigma_i^x\sigma_i^y\big)\sigma_j^x\sigma_k^y -
+\big(\sigma_i^y\sigma_i^x\big)\sigma_j^x\sigma_k^y
+= \big(i\sigma_i^z-(-i\sigma_i^z)\big)\sigma_j^x\sigma_k^y
+= 2i\,\sigma_i^z\sigma_j^x\sigma_k^y \;\neq\;0,\]</span> mientras que si
+el término <span class="math inline">\(YY\)</span> comparte
+<em>ambos</em> qubits con el término <span class="math inline">\(XX\)</span> (mismo par <span class="math inline">\((i,j)\)</span>), el conmutador <span class="math inline">\([\sigma_i^x\sigma_j^x,\sigma_i^y\sigma_j^y]\)</span>
+sí se anula –se verifica con el mismo tipo de cálculo, usando que <span class="math inline">\((\sigma^x\sigma^y)(\sigma^x\sigma^y)=(i\sigma^z)(i\sigma^z)=-\mathbb
+I\)</span> conmuta consigo mismo en ambos factores–. Es decir: <span class="math inline">\(J_x^2\)</span> y <span class="math inline">\(J_y^2\)</span> <strong>no conmutan</strong> en
+general, para <span class="math inline">\(N\geq3\)</span>, precisamente
+por los pares que comparten un solo qubit con un tercero –exactamente el
+tipo de término que la interacción “todos contra todos” del LMG
+garantiza que existan en abundancia–.</p>
+<p>La consecuencia es directa: para <span class="math inline">\(\gamma\neq0\)</span>, el Paso 2 no se factoriza en
+una sola pasada como en la Ec. (<a href="#eq:ms-factorization">2.61</a>). Hace falta <strong>Trotterizar
+una segunda vez</strong>, ahora <em>dentro</em> del propio Paso 2,
+aplicando la Ec. (<a href="#eq:trotter-general">2.57</a>) (Cap. 1) a
+<span class="math inline">\(H_1=\frac{2\lambda}{N}J_x^2\)</span>, <span class="math inline">\(H_2=\frac{2\lambda\gamma}{N}J_y^2\)</span>: <span id="eq:trotter-step-general"></span><span class="math display">\[e^{i\frac{\lambda\Delta t}{N}(J_x^2+\gamma
+J_y^2)} \;\approx\;
+\underbrace{\prod_{i&lt;j}R_{xx}^{(i,j)}\!\left(\frac{\lambda\Delta
+t}{N}\right)}_{\text{capa }XX,\ \text{Ec.~(2.61)}}
+\;\;\underbrace{\prod_{i&lt;j}R_{yy}^{(i,j)}\!\left(\frac{\gamma\lambda\Delta
+t}{N}\right)}_{\text{capa }YY} \;+\;\mathcal O(\Delta t^2),
+\tag{2.62}\]</span> con <span class="math inline">\(R_{yy}^{(i,j)}(\phi)\equiv
+e^{i\frac\phi2\sigma_i^y\sigma_j^y}\)</span>, y el error de este paso
+<em>adicional</em> generado, otra vez sin ambigüedad, por el conmutador
+recién calculado. El circuito completo para un paso de Trotter con <span class="math inline">\(\gamma\neq0\)</span> tiene entonces
+<strong>tres</strong> capas, no dos: <span class="math inline">\(\hat
+R_z\)</span>, luego <span class="math inline">\(R_{xx}\)</span>
+colectivo, luego <span class="math inline">\(R_{yy}\)</span> colectivo
+–coincidiendo, ahora justificada en vez de solo enunciada, con la
+estructura de tres factores que cualquier tratamiento general de este
+Hamiltoniano (con <span class="math inline">\(\gamma\neq0\)</span>)
+necesariamente escribe.</p>
+<p><span class="math inline">\(R_{yy}(\phi)\)</span> mismo no requiere
+ningún generador nuevo: se obtiene de <span class="math inline">\(R_{xx}(\phi)\)</span>, ya caracterizada,
+conjugando con la compuerta de fase <span class="math inline">\(S=\text{diag}(1,i)\)</span> en cada qubit.
+Verificando directamente sobre las matrices <span class="math inline">\(2\times2\)</span>, <span class="math inline">\(S\sigma_xS^\dagger=\sigma_y\)</span> (y <span class="math inline">\(S^\dagger\sigma_xS=-\sigma_y\)</span>), así que
+<span id="eq:ryy-desde-rxx"></span><span class="math display">\[R_{yy}^{(i,j)}(\phi) = \big(S_i\otimes
+S_j\big)\,R_{xx}^{(i,j)}(\phi)\,\big(S_i\otimes S_j\big)^\dagger,
+\tag{2.63}\]</span> la misma lógica de conjugación por compuertas de un
+qubit que el Cap. 4 usará, con Hadamard en vez de <span class="math inline">\(S\)</span>, para obtener <span class="math inline">\(R_{zz}\)</span> a partir de <span class="math inline">\(R_{xx}\)</span> en el circuito de
+<em>annealing</em> (ecuación <em>rzz-desde-rxx</em>).</p>
+<figure id="fig:circuito-yy">
+<img class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-4ca4f3db1b.svg"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: orden temporal. Vertical: un cable por qubit (<span class="math inline">\(N=4\)</span>).</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Mostrar el costo del caso <span class="math inline">\(\gamma\neq0\)</span>, que la tesis no usa, sin
+introducir ningún pulso nuevo.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>Tras la capa <span class="math inline">\(\hat R_z\)</span> y la capa
+<span class="math inline">\(XX\)</span>, la capa <span class="math inline">\(YY\)</span> es el mismo pulso colectivo rodeado de
+<span class="math inline">\(S^\dagger\)</span> (antes) y <span class="math inline">\(S\)</span> (después) en cada qubit: un paso con
+<span class="math inline">\(\gamma\neq0\)</span> tiene tres capas en vez
+de dos, y un error de Trotter adicional por <span class="math inline">\([J_x^2,J_y^2]\neq0\)</span>.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Diagrama TikZ; la identidad <span class="math inline">\(S\sigma_xS^\dagger=\sigma_y\)</span> se comprueba
+multiplicando las matrices <span class="math inline">\(2\times2\)</span>
+del texto.</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(R_{yy}^{(i,j)}(\phi)=(S_i\otimes
+S_j)\,R_{xx}^{(i,j)}(\phi)\,(S_i\otimes S_j)^\dagger\)</span>, Ec. (<a href="#eq:ryy-desde-rxx">2.63</a>): el producto de la derecha actúa
+primero, por eso <span class="math inline">\(S^\dagger\)</span> va antes
+en el tiempo.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.31.</strong> La capa <span class="math inline">\(YY\)</span> que exigiría el caso general <span class="math inline">\(\gamma\neq0\)</span> (Ec. (<a href="#eq:trotter-step-general">2.62</a>)), construida con el mismo
+pulso <span class="math inline">\(R_{xx}\)</span>.</figcaption>
+</figure>
+<div class="caja hallazgo">
+<p class="caja-t">Dos razones para <span class="math inline">\(\gamma=0\)</span>, no
+solo una</p>
+<p>La Parte 6 ya justificó <span class="math inline">\(\gamma=0\)</span>
+por una razón <strong>física</strong>: el acoplamiento
+Mølmer–S<span>ø</span>rensen real de una cadena de iones atrapados es,
+de forma nativa, puramente <span class="math inline">\(\sigma^x\sigma^x\)</span> –no existe, sin
+conjugación adicional, un pulso que entregue <span class="math inline">\(\sigma^y\sigma^y\)</span> directamente–. Esta
+parte añade una segunda razón, <strong>algorítmica</strong> e
+independiente de la primera: incluso si se dispusiera de compuertas
+<span class="math inline">\(S\)</span> gratuitas (que sí se dispone, son
+pulsos de un solo qubit triviales), activar <span class="math inline">\(\gamma\neq0\)</span> obligaría a Trotterizar el
+Paso 2 internamente en dos capas (<span class="math inline">\(XX\)</span> y <span class="math inline">\(YY\)</span>, Ec. (<a href="#eq:trotter-step-general">2.62</a>)), introduciendo una fuente de
+error adicional que el caso <span class="math inline">\(\gamma=0\)</span> evita por completo, sin más
+motivo que la estructura algebraica de <span class="math inline">\([J_x^2,J_y^2]\neq0\)</span>. Ambas razones apuntan
+en la misma dirección, y ninguna depende de la otra: <span class="math inline">\(\gamma=0\)</span> no es solo lo que el hardware
+entrega de forma nativa, es también el circuito estrictamente más simple
+y con menos error de Trotter para el mismo número de pasos.</p>
+<p>Cabe una precisión final, para no confundir esta plataforma con otra:
+si el conjunto nativo de compuertas de dos qubits fuera, en cambio, un
+CNOT –como en muchas plataformas superconductoras, no en iones
+atrapados–, tanto <span class="math inline">\(R_{xx}(\phi)\)</span> como
+<span class="math inline">\(R_{yy}(\phi)\)</span> se sintetizarían con
+la construcción estándar de la literatura de compuertas
+(<code>CNOT</code>–<span class="math inline">\(\hat
+R_x(\phi)\)</span>–<code>CNOT</code>, con <span class="math inline">\(S\)</span> o <span class="math inline">\(S^\dagger\)</span> adicionales para <span class="math inline">\(YY\)</span>); esta tesis no necesita esa síntesis
+porque <span class="math inline">\(R_{xx}\)</span> ya es, en sí misma,
+la compuerta nativa de la Parte 6 –sintetizarla desde CNOTs sería
+resolver un problema que esta plataforma no tiene–. Del mismo modo,
+Qiskit ofrece herramientas de propósito general
+(<code>PauliEvolutionGate</code> con síntesis
+<code>SuzukiTrotter</code>) capaces de Trotterizar automáticamente el
+Hamiltoniano general con <span class="math inline">\(\gamma\neq0\)</span> sin derivar a mano las
+Ecs. (<a href="#eq:trotter-step-general">2.62</a>)–(<a href="#eq:ryy-desde-rxx">2.63</a>); <code>quantum_circuit.py</code>
+(Cap. 4) no las usa porque, para el caso específico <span class="math inline">\(\gamma=0\)</span> de esta tesis, la construcción
+manual ya verificada –con las convenciones de signo de Qiskit
+comprobadas numéricamente, no supuestas– es más simple y más
+transparente que una síntesis genérica.</p>
+<p>Finalmente, dos preguntas naturales en este punto –cómo se mide el
+entrelazamiento generado por esta evolución, y cómo se conecta con el
+protocolo de <em>quantum annealing</em> sobre el Ising– <strong>ya
+tienen respuesta en este trabajo</strong>, y no dependen de si <span class="math inline">\(\gamma\)</span> es cero o no: la primera es
+exactamente <code>entanglement_entropy</code> (Parte 5 de este capítulo,
+<span class="math inline">\(S=-\text{Tr}(\rho_L\log_2\rho_L)\)</span>
+vía descomposición de Schmidt); la segunda es el contenido completo de
+la Sección <em>Quantum annealing y métodos clásicos de Monte Carlo</em>
+de este capítulo y del Cap. 4, donde <span class="math inline">\(U_{LMG}\)</span> –construida aquí– calibra la capa
+de acoplamiento del circuito de <em>annealing</em>.</p>
+</div>
+</section>
+<section id="universalidad-qué-alcanzan-estas-dos-compuertas-y-qué-les-falta">
+<h2 class="unnumbered">Universalidad: qué alcanzan estas dos compuertas
+y qué les falta</h2>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Un conjunto de compuertas es
+<strong>universal</strong> si sus productos aproximan con precisión
+arbitraria cualquier unitario de <span class="math inline">\(SU(2^N)\)</span>. Un resultado estándar (<a href="#ref-McMahon2007">McMahon y David</a>, 2007; <a href="#ref-Kasirajan2021">Kasirajan y Venkateswaran</a>, 2021) dice que
+las rotaciones <em>arbitrarias</em> de un qubit, junto con cualquier
+compuerta de dos qubits entrelazante, forman un conjunto universal;
+<span class="math inline">\(R_{xx}(\phi)\)</span> es entrelazante para
+todo <span class="math inline">\(\phi\)</span> que no sea múltiplo de
+<span class="math inline">\(\pi\)</span>. La pregunta es si <span class="math inline">\(\hat R_z\)</span> basta como “rotación
+arbitraria”.</p>
+<section id="paso-1-la-paridad-se-conserva.">
+<h3>Paso 1 — la paridad se conserva.</h3>
+<p>El operador <span class="math inline">\(P=Z_1Z_2\cdots Z_N\)</span>
+conmuta con cada <span class="math inline">\(Z_i\)</span>, y también con
+cada <span class="math inline">\(X_iX_j\)</span>, porque <span class="math inline">\(X_i\)</span> y <span class="math inline">\(X_j\)</span> anticonmutan cada uno con un factor
+de <span class="math inline">\(P\)</span> y los dos signos se cancelan.
+Por lo tanto <span class="math inline">\([P,\hat
+R_z]=[P,R_{xx}]=0\)</span>, y todo circuito hecho solo de estas dos
+compuertas deja invariantes los dos subespacios de paridad: no puede,
+por ejemplo, llevar <span class="math inline">\(\ket{0\cdots0}\)</span>
+a <span class="math inline">\(\ket{10\cdots0}\)</span>.</p>
+</section>
+<section id="paso-2-contar-dimensiones.">
+<h3>Paso 2 — contar dimensiones.</h3>
+<p>El álgebra de Lie generada por <span class="math inline">\(\{iZ_i,\,iX_iX_j\}\)</span> tiene dimensión <span class="math inline">\(6\)</span> para <span class="math inline">\(N=2\)</span> y <span class="math inline">\(30\)</span> para <span class="math inline">\(N=3\)</span>, frente a <span class="math inline">\(15\)</span> y <span class="math inline">\(63\)</span> de <span class="math inline">\(\mathfrak{su}(4)\)</span> y <span class="math inline">\(\mathfrak{su}(8)\)</span>. Son exactamente las
+dimensiones de <span class="math inline">\(\mathfrak{su}(2^{N-1})\oplus\mathfrak{su}(2^{N-1})\)</span>,
+el álgebra de los unitarios que no mezclan los dos bloques de paridad.
+Si además se restringe a los dos generadores colectivos que da <span class="math inline">\(H_{LMG}\)</span>, <span class="math inline">\(\{J_z,J_x^2\}\)</span>, la dimensión cae a <span class="math inline">\(4\)</span> y <span class="math inline">\(8\)</span> (cálculo de clausura de conmutadores en
+<code>gen_lmg_marco_figuras.py</code>).</p>
+</section>
+<section id="paso-3-el-ingrediente-que-falta.">
+<h3>Paso 3 — el ingrediente que falta.</h3>
+<p>Añadir una rotación <span class="math inline">\(\hat R_x\)</span> en
+cada qubit rompe la conservación de <span class="math inline">\(P\)</span>, y la dimensión sube a <span class="math inline">\(15\)</span> y <span class="math inline">\(63\)</span>: el conjunto <span class="math inline">\(\{\hat R_z,\hat R_x,R_{xx}\}\)</span> es
+universal. En iones atrapados, <span class="math inline">\(\hat
+R_x\)</span> es el pulso de Rabi resonante (<em>carrier</em>), el mismo
+que realiza el campo transverso del <em>annealing</em> (Cap. 4).</p>
+<div class="caja hallazgo">
+<p class="caja-t">Dos recursos de <span class="math inline">\(H_{LMG}\)</span> y uno
+del láser</p>
+<p><span class="math inline">\(H_{LMG}\)</span> entrega <span class="math inline">\(\hat R_z\)</span> y <span class="math inline">\(R_{xx}\)</span>; el pulso resonante entrega <span class="math inline">\(\hat R_x\)</span>. La familia de circuitos
+generada solo por <span class="math inline">\(H_{LMG}\)</span> queda
+confinada a un sector de paridad, y eso es precisamente lo que se
+necesita para preparar estados del LMG a partir de <span class="math inline">\(\ket{J,-J}\)</span>. Pero la universalidad, y el
+protocolo de <em>annealing</em>, requieren además el pulso resonante. En
+resumen, la tesis usa tres operaciones nativas: <span class="math inline">\(\hat R_z\)</span> (fase virtual o desplazamiento
+Stark), <span class="math inline">\(\hat R_x\)</span> (Rabi resonante) y
+<span class="math inline">\(R_{xx}\)</span> (Mølmer–Sørensen). Los
+ángulos <span class="math inline">\(\theta=h\Delta t\)</span> y <span class="math inline">\(\phi=\lambda\Delta t/N\)</span> juegan aquí el
+mismo papel que <span class="math inline">\((\theta,\phi)\)</span> en la
+esfera de Bloch colectiva de la Parte 4: allí parametrizaban
+<em>estados</em>; aquí parametrizan las <em>compuertas</em> que los
+preparan. Con el Hamiltoniano resuelto (Partes 2–5), los parámetros
+fijados (Parte 6) y el circuito caracterizado, el Cap. 4 puede construir
+<span class="math inline">\(U_{LMG}(T)\)</span> y el protocolo de
+<em>annealing</em> sin pasos conceptuales pendientes.</p>
+</div>
+</section>
+</section>
+<section id="resumen-de-la-sección-qué-quedó-demostrado-y-dónde-se-usa">
+<h2 class="unnumbered">Resumen de la sección: qué quedó demostrado y
+dónde se usa</h2>
+<div class="centro">
+<div class="tabla"><table>
+<tbody>
+<tr class="odd cabeza">
+<td style="text-align: left;"><span class="c-blanco"><strong>Parte</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Resultado</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Comprobación</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Se usa
+en</strong></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2</td>
+<td style="text-align: left;"><span class="math inline">\(H_{LMG}\)</span> conserva <span class="math inline">\(\vec J^{\,2}\)</span> y la paridad</td>
+<td style="text-align: left;">dimensión <span class="math inline">\(2^N\to\lfloor N/2\rfloor+1\)</span></td>
+<td style="text-align: left;">toda diagonalización</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">matriz tridiagonal, Ecs. (<a href="../cuantica/lmg-hamiltoniano.html#eq:Hdiag">2.16</a>)–(<a href="../cuantica/lmg-hamiltoniano.html#eq:Hoffdiag">2.17</a>)</td>
+<td style="text-align: left;"><code>build_lmg_hamiltonian</code></td>
+<td style="text-align: left;"><code>lmg.py</code>, Cap. 4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4</td>
+<td style="text-align: left;"><span class="math inline">\(h_c=\lambda\)</span> y <span class="math inline">\(\varepsilon_0(h)\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(E_0/N\to\varepsilon_0\)</span>, error <span class="math inline">\(\propto1/N\)</span></td>
+<td style="text-align: left;">validación, Cap. 5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">4b</td>
+<td style="text-align: left;"><span class="math inline">\(E_0\)</span>
+por casos, <span class="math inline">\(\Omega=2\sqrt{\lambda_1\lambda_2}\)</span></td>
+<td style="text-align: left;">malla <span class="math inline">\(401\times401\)</span>; brechas con <span class="math inline">\(N=400\)</span></td>
+<td style="text-align: left;">elección de <span class="math inline">\(h\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">5</td>
+<td style="text-align: left;"><span class="math inline">\(S(N/2)\)</span> exacta frente a <span class="math inline">\(h\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(N=8\)</span>:
+<span class="math inline">\(1{,}009\)</span> bits en <span class="math inline">\(0{,}36\lambda\)</span>; <span class="math inline">\(0{,}248\)</span> en <span class="math inline">\(h_c\)</span></td>
+<td style="text-align: left;">variable <span class="math inline">\(S\)</span> (objetivo 1)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">5b</td>
+<td style="text-align: left;"><span class="math inline">\(S\)</span>
+depende solo de <span class="math inline">\(L\)</span>; <span class="math inline">\(L=N/2\)</span> es el máximo; <span class="math inline">\(S(1)\)</span> y <span class="math inline">\(F_Q\)</span> medibles</td>
+<td style="text-align: left;">60 campos, <span class="math inline">\(N=40\)</span>; <span class="math inline">\(F_Q\)</span> con 300 estados</td>
+<td style="text-align: left;">protocolo de reporte</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">6</td>
+<td style="text-align: left;"><span class="math inline">\(\lambda=1\)</span>, <span class="math inline">\(\gamma=0\)</span>, <span class="math inline">\(N=4\)</span>–<span class="math inline">\(8\)</span>, <span class="math inline">\(h\approx\lambda\)</span></td>
+<td style="text-align: left;">región de cruce</td>
+<td style="text-align: left;">Cap. 4 y 5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">7</td>
+<td style="text-align: left;">paso de Trotter <span class="math inline">\(=\hat R_z\)</span> + <span class="math inline">\(R_{xx}\)</span>; error <span class="math inline">\(\propto n^{-1}\)</span></td>
+<td style="text-align: left;">pendiente <span class="math inline">\(1{,}988\)</span>; <span class="math inline">\(1-F\propto M^{-2}\)</span></td>
+<td style="text-align: left;"><code>quantum_circuit.py</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">7</td>
+<td style="text-align: left;"><span class="math inline">\(\{\hat
+R_z,R_{xx}\}\)</span> conserva paridad; con <span class="math inline">\(\hat R_x\)</span> es universal</td>
+<td style="text-align: left;">dimensiones <span class="math inline">\(6,30\to15,63\)</span></td>
+<td style="text-align: left;"><em>annealing</em></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="caja hallazgo">
+<p class="caja-t">Lo importante de la sección, en tres líneas</p>
+<p><strong>(1)</strong> Dos simetrías reducen el LMG a una matriz
+tridiagonal de a lo sumo <span class="math inline">\(5\times5\)</span>
+para <span class="math inline">\(N=8\)</span>, que se diagonaliza
+exactamente. <strong>(2)</strong> Su estado fundamental pasa de un gato
+de 1 bit (<span class="math inline">\(h\ll\lambda\)</span>) a un
+casi-producto (<span class="math inline">\(h\gg\lambda\)</span>) a
+través de una región de cruce alrededor de <span class="math inline">\(h_c=\lambda\)</span>, y el entrelazamiento se
+reporta siempre con su corte. <strong>(3)</strong> El Hamiltoniano se
+ejecuta alternando dos pulsos, <span class="math inline">\(\hat
+R_z\)</span> y <span class="math inline">\(R_{xx}\)</span>, con un error
+de Trotter controlado por <span class="math inline">\([J_z,J_x^2]=i\{J_x,J_y\}\)</span>.</p>
+</div>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Kasirajan2021" role="listitem">
+Kasirajan, y Venkateswaran. 2021. <em>Fundamentals of Quantum Computing:
+Theory and Practice</em>. Springer International Publishing. <a href="https://doi.org/10.1007/978-3-030-63689-0">https://doi.org/10.1007/978-3-030-63689-0</a>.
+</div><div class="csl-entry" id="ref-McMahon2007" role="listitem">
+McMahon, y David. 2007. <em>Quantum Computing Explained</em>. Wiley. <a href="https://doi.org/10.1002/9780470181386">https://doi.org/10.1002/9780470181386</a>.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="planteamiento.html"><small>Anterior</small><span>Planteamiento del problema</span></a><a class="sig" href="algoritmos.html"><small>Siguiente</small><span>Software y algoritmos cuánticos</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#la-fórmula-de-trotter-de-dónde-sale-y-por-qué-el-error-es-exactamente-mathcal-odelta-t2">La fórmula de Trotter: de dónde sale, y por qué
+el error es exactamente \(\mathcal O(\Delta
+t^2)\)</a></li><li class="t2"><a href="#una-analogía-por-qué-el-orden-de-dos-rotaciones-importa">Una analogía: por qué el orden de dos rotaciones
+importa</a></li><li class="t2"><a href="#un-ejemplo-numérico-cuantificando-el-error-con-las-propias-matrices-de-pauli">Un ejemplo numérico: cuantificando el error con
+las propias matrices de Pauli</a></li><li class="t2"><a href="#demostración-por-qué-conmutar-basta-para-que-la-factorización-sea-exacta">Demostración: por qué conmutar basta para que la
+factorización sea exacta</a></li><li class="t2"><a href="#por-qué-h_lmg-no-es-una-sola-compuerta-sino-una-familia-de-circuitos">Por qué \(H_{LMG}\) no es una sola compuerta, sino
+una familia de circuitos</a></li><li class="t2"><a href="#paso-1-rotaciones-individuales-la-compuerta-hat-r_z-ya-conocida">Paso 1: rotaciones individuales, la compuerta \(\hat R_z\) ya conocida</a></li><li class="t2"><a href="#paso-2-el-pulso-colectivo-y-por-qué-se-factoriza-en-compuertas-de-dos-qubits">Paso 2: el pulso colectivo, y por qué se
+factoriza en compuertas de dos qubits</a></li><li class="t2"><a href="#el-caso-general-gammaneq0-la-compuerta-yy-y-dos-razones-para-no-necesitarla">El caso general \(\gamma\neq0\) : la compuerta \(YY\) , y dos razones para no
+necesitarla</a></li><li class="t2"><a href="#universalidad-qué-alcanzan-estas-dos-compuertas-y-qué-les-falta">Universalidad: qué alcanzan estas dos compuertas
+y qué les falta</a></li><li class="t3"><a href="#paso-1-la-paridad-se-conserva.">Paso 1 — la paridad se conserva.</a></li><li class="t3"><a href="#paso-2-contar-dimensiones.">Paso 2 — contar dimensiones.</a></li><li class="t3"><a href="#paso-3-el-ingrediente-que-falta.">Paso 3 — el ingrediente que falta.</a></li><li class="t2"><a href="#resumen-de-la-sección-qué-quedó-demostrado-y-dónde-se-usa">Resumen de la sección: qué quedó demostrado y
+dónde se usa</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

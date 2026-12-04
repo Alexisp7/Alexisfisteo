@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fundamentos de mecánica cuántica — Mecánica cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Fundamentos de mecánica cuántica — Espacio de Hilbert, evolución temporal, la prescripción de Feynman para las rotaciones, el sistema de dos niveles, la esfera de Bloch y la medición."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Mecánica cuántica">
+      <a class="ts-curso-t" href="../mecanica-cuantica.html">Mecánica cuántica</a>
+      <ol><li aria-current="page"><a href="fundamentos.html"><b>2.1</b><span>Fundamentos de mecánica cuántica</span></a></li><li><a href="ising.html"><b>2.2</b><span>Modelo de Ising clásico y cuántico</span></a></li><li><a href="entrelazamiento.html"><b>2.3</b><span>Entrelazamiento y su cuantificación</span></a></li><li><a href="lmg-hamiltoniano.html"><b>2.4.1–3</b><span>Modelo LMG: origen, Hamiltoniano y estados de Dicke</span></a></li><li><a href="lmg-campo-medio.html"><b>2.4.4–5</b><span>Modelo LMG: campo medio y puntos críticos</span></a></li><li><a href="lmg-termodinamica.html"><b>2.4.6</b><span>Modelo LMG: física estadística</span></a></li><li><a href="lmg-solucion-exacta.html"><b>2.4.7–8</b><span>Modelo LMG: solución exacta y bipartición</span></a></li><li><a href="lmg-parametros.html"><b>2.4.9</b><span>Modelo LMG: elección de parámetros</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Mecánica cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../mecanica-cuantica.html">Mecánica cuántica</a><i>·</i><span>2.1</span></p>
+        <h1>Fundamentos de mecánica cuántica</h1>
+        <p class="ts-lema">Espacio de Hilbert, evolución temporal, la prescripción de Feynman para las rotaciones, el sistema de dos niveles, la esfera de Bloch y la medición.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="2.1" id="fundamentos-de-mecánica-cuántica">
+
+<section data-num="2.1.1" id="el-espacio-de-hilbert">
+<h2><span class="num">2.1.1</span>El Espacio de Hilbert</h2>
+<p>Solo para formalizar, de acuerdo a <span class="citation" data-cites="Pena2014">(<a href="#ref-Pena2014" role="doc-biblioref">Peña
+2014</a>)</span>:<br/>
+</p>
+<div class="fila"><div class="mini">
+<p><span style="color:#b3261e">Espacios de Banach</span><br/>
+Un espacio construido por funciones de Onda <span class="math inline">\(\psi(q)\)</span> de cuadrado integrable, es decir,
+aquel cuya integral sobre su dominio de definición <span class="math inline">\(\mathcal{D}\)</span>, <span class="math display">\[(\psi,\psi)\equiv\int_{\mathcal{D}}
+\psi^*(q)\psi(q)dq\equiv||\psi(q)||^2
+,\]</span> existe (donde <span class="math inline">\(\mathrm{q}\)</span>
+designa el conjunto de variables del espacio de configuración u otro
+valor apropiado), es denotado como <span class="math inline">\(\mathcal{L}^2\mathcal{(D)}\)</span>.<br/>
+Y para un espacio constituido por las secuencias (es decir, un conjunto
+discreto) de números reales o complejos <span class="math inline">\(a_n\)</span> tales que la suma de los cuadrados de
+sus términos existe, <span class="math display">\[(a_n,a_n)\equiv\sum^{dim}_{n=1}|a_n|^2\equiv\sum^{dim}_{n=1}a_n^*a_n\equiv\
+\parallel a_n\parallel^2,\]</span> usaremos <span class="math inline">\(\ell^2(d)\)</span>.</p>
+</div><div class="mini">
+<p><span style="color:#b3261e">Espacios de Prehilberianos</span><br/>
+Si equipamos a un espacio vectorial con un producto interno,<br/>
+<span class="math inline">\(\langle\cdot,\cdot\rangle\)</span>: Es una
+fución que asigna a cada par de vectores <span class="math inline">\(\mathbf{u}\)</span>, <span class="math inline">\(\mathbf{v}\)</span> <span class="math inline">\(\in L\)</span> un número escalar, que cumple:</p>
+<ul>
+<li><p>Linealidad en el <span class="math inline">\(1^{er}\)</span>
+argumento: <span class="math display">\[\langle
+a\mathbf{u}+b\mathbf{l},\mathbf{v}\rangle=a\langle
+\mathbf{u},\mathbf{v}\rangle+b\langle\mathbf{l},\mathbf{v}\rangle\]</span></p></li>
+<li><p>Conjugación: <span class="math display">\[\langle
+\mathbf{u},\mathbf{v}\rangle= \langle
+\overline{\mathbf{u},\mathbf{v}}\rangle\]</span></p></li>
+<li><p>Positividad: <span class="math display">\[\langle
+\mathbf{v},\mathbf{v}\rangle\geq0\]</span></p></li>
+</ul>
+<p>y la norma se puede expresar como <span class="math inline">\(\parallel\textbf{v}\parallel=\sqrt{\langle\textbf{v},\textbf{v}\rangle}\)</span>.</p>
+</div></div>
+
+<p><br/>
+</p>
+<div class="fila"><div class="mini">
+<p>Un <span style="color:#1F4E79">Espacio de Hilbert</span> es un espacio
+vectorial lineal normado que es simultáneamente Prehilberiano y de
+Banach.</p>
+</div><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-0adc6566e4.svg"/></p>
+</div></div>
+
+<p><br/>
+En las descripciones matemáticas que utilizaremos, trabajaremos con
+sistemas cuánticos discretos, en los cuales la suma de los módulos al
+cuadrado de las amplitudes es igual a uno, garantizando la normalización
+del estado: <span class="math display">\[\sum^{dim}_{n=1}a_n^*a_n\equiv\
+\parallel a_n\parallel^2=1\]</span> Comenzaremos analizando sistemas de
+dos niveles (qubits), y posteriormente ampliaremos la descripción a
+sistemas más complejos mediante el producto tensorial de espacios de
+Hilbert.</p>
+</section>
+<section data-num="2.1.2" id="nuestra-mesa-de-trabajo">
+<h2><span class="num">2.1.2</span>Nuestra mesa de trabajo</h2>
+<p>Para poder adentrarnos en como manejar los estados y describir las
+operaciones, primero necesitamos diferenciar entre <strong>las
+mediciones</strong> y <strong>las acciones</strong>, es crucial saber
+diferenciar un cambio de base y una rotación.<br/>
+</p>
+<div class="fila"><div class="mini">
+<p>Matrices Herméticas <span style="color:#b3261e"> <span class="math display">\[\hat{H}=
+\begin{pmatrix}
+   H_{11} &amp; H_{12}\\
+   H_{21} &amp; H_{22}
+\end{pmatrix}\]</span> <span class="math display">\[\hat{S}=
+\begin{pmatrix}
+   S_{11} &amp; S_{12}\\
+   S_{21} &amp; S_{22}
+\end{pmatrix}\]</span> </span></p>
+</div><div class="mini">
+<p>Matrices Unitarias <span style="color:#6b3fa0"> <span class="math display">\[U(t)=e^{i\frac{t}{\hbar}{\hat{H}}}\]</span>
+</span> <span style="color:#6b3fa0"> <span class="math display">\[R(\theta)=e^{i\frac{\theta}{\hbar}{\hat{J}}}\]</span>
+</span></p>
+</div></div>
+
+<p>En esta parte nos vamos a concentrar en el Hamiltoneano y en breve
+tocaremos la dinámica de las rotaciones, esto porque la energía asociada
+a un Hamiltoneano no es un concepto que depende de diferentes ejes, es
+algo más "sólido", un solo valor con el que tenemos mucha familiaridad y
+representa una entidad física primordial en el desaroollo de la física
+clásica.<br/>
+Simetría de Noether</p>
+<p>Estás matices representan las medidas en los ejes correspondientes, y
+todas tienen autovalores <span class="math inline">\(+1\)</span> y <span class="math inline">\(-1\)</span></p>
+</section>
+<section data-num="2.1.3" id="evolución-temporal">
+<h2><span class="num">2.1.3</span>Evolución temporal</h2>
+<p>El operador de evolución temporal describe cómo cambia un estado
+cuántico a lo largo del tiempo. En general, este operador depende del
+hamiltoniano <span class="math inline">\(\hat{H}\)</span>, el cual, de
+manera análoga a la energía total en la física clásica, contiene toda la
+información sobre las interacciones y la dinámica del sistema. En
+mecánica clásica, mediante los corchetes de Poisson <span class="math inline">\({\{f(r),H(r)}\}\)</span> (casos conservativos),
+podemos determinar cómo evolucionan las variables dinámicas en el
+tiempo, de forma análoga, en mecánica cuántica, el operador de evolución
+temporal actúa sobre un estado para describir su transformación
+temporal. Dado que su verificación no difiere de su demostración:</p>
+<div class="fila"><div class="mini">
+<div class="caja simple">
+<p class="caja-t">Operador de Evolución Temporal</p>
+<p><span> <span class="math display">\[\hat{U}(t) =
+e^{-\frac{i}{\hbar}\hat{H}t}\]</span> </span></p>
+</div>
+</div><div class="mini">
+<p><span class="math display">\[\begin{aligned}
+\ket{\psi(t)}=&amp;U(t)\ket{\psi(0)}  \\
+\ket{\psi(t)}=&amp;\ e^{-\frac{i}{\hbar}\hat{H}t}\ket{\psi(0)} \\
+\frac{d}{dt}\ket{\psi(t)}=&amp; \
+\frac{d}{dt}\left(e^{-\frac{i}{\hbar}\hat{H}t}\ket{\psi(0)}\right)\\
+\frac{d}{dt}\ket{\psi(t)}=&amp; \
+\frac{d}{dt}\left(e^{-\frac{i}{\hbar}\hat{H}t}\right)\ket{\psi(0)} +
+e^{-\frac{i}{\hbar}\hat{H}t}
+\cancel{\frac{d}{dt}\left(\ket{\psi(0)}\right)}\\
+\frac{d}{dt}\ket{\psi(t)}=&amp;
+-\frac{i}{\hbar}\hat{H}\left(e^{-\frac{i}{\hbar}\hat{H}t}\ket{\psi(0)}\right)\\
+-\frac{\hbar}{i}\frac{d}{dt}\ket{\psi(t)}=&amp; \
+\hat{H}\left(e^{-\frac{i}{\hbar}\hat{H}t}\ket{\psi(0)}\right)
+\end{aligned}\]</span></p>
+</div><div class="mini">
+<div class="caja simple">
+<p><span style="color:#d98c87">Ec. de Schrodinger.</span> <span class="math inline">\(i\hbar\frac{d}{dt}\ket{\psi(t)}=
+\hat{H}\ket{\psi(t)}\)</span> <span class="c-blanco">.</span></p>
+</div>
+</div><div class="mini">
+<p>Un <strong>estado estacionario</strong> es aquel cuya probabilidad de
+encontrarse en un determinado estado no cambia con el tiempo. Aunque su
+fase puede variar, dicha variación no afecta las probabilidades de
+medición. Por ejemplo, si el sistema se encuentra inicialmente en el
+estado propio del hamiltoniano: <span class="math display">\[\ket{\psi(0)}=\ket{E_1},\]</span> entonces, tras
+un tiempo <span class="math inline">\(t_1\)</span>, su evolución
+temporal será: <span class="math display">\[\ket{\psi(t_1)}=e^{-iE_1t_1/\hbar}\ket{E_1},\]</span>
+donde el factor de fase global <span class="math inline">\(e^{-iE_1t_1/\hbar}\)</span> representa una
+rotación en el espacio de fases, pero no modifica el estado físico
+observable.</p>
+</div><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-3502dbb7c9.svg"/></p>
+</div></div>
+
+
+
+
+</section>
+<section data-num="2.1.4" id="evolución---la-fase-de-los-qubits">
+<h2><span class="num">2.1.4</span>Evolución - La fase de los <span class="math inline">\(Qubits\)</span></h2>
+<p>En mecánica cuántica, los estados (a entenderse como las posiciones,
+o direcciones en el caso del spin) no son estacionarios ni constantes.
+De hecho, es precisamente su naturaleza fluctuante y la inherente
+indeterminación propia de los sistemas cuánticos lo que dota a los
+qubits de propiedades nada convencionales.<br/>
+Si tenemos un estado puro inicial que no depende del tiempo: <span class="math display">\[\left|\psi(x,t=0)\right\rangle=\alpha\basun+\beta\basce\]</span>
+Podemos hallar su evolución temporal usando <span class="math inline">\(\hat{U}\)</span>: <span class="math display">\[\ket{\psi(x,t)}
+=\hat{U}(t)\ket{\psi(x,t=0)}\]</span> Y, ¿qué sentido físico tiene esta
+evolución?<br/>
+E&lt;</p>
+<p><span class="math display">\[\ket{\psi(x,t)}
+=\hat{U}(t)(\alpha\basun+\beta\basce)=\alpha\cdot
+e^{-\frac{i}{\hbar}\hat{H_1}t}\basun+\beta\cdot
+e^{-\frac{i}{\hbar}\hat{H_0}t}\basce\]</span> <span class="math display">\[\ket{\psi(x,t)} = \alpha\cdot
+e^{-\frac{i}{\hbar}E_1t}\basun+\beta\cdot
+e^{-\frac{i}{\hbar}E_2t}\basce\]</span> Nótese que aquí ya existe una
+diferencia entre las fases, es decir, hay una fase relativa; entonces
+podemos interpretar la fase relativa como la interferencia que existe
+entre 2 estados estacionarios por sus diferentes evoluciones temporales,
+y naturalmente estas dependen de la energía, y como para cada autoestado
+hay solo una correspondiente autoenergía, entonces siempre tenemos una
+fase relativa entre los estados de un arreglo cuántico.</p>
+<p>Y si usamos la base propia del <span class="math inline">\(\hat{H}\)</span> , entonces tenemos las energías
+de los respectivos estados en los que actúa <span class="math inline">\(\hat{U}(t)\)</span>. Pero podemos expresar <span class="math inline">\(\hat{H}\)</span> como: <span class="math display">\[\hat{H}=\vec{a}\cdot\vec{\sigma}=a_0I+a_x\sigma_x+a_y\sigma_y+a_z\sigma_z\]</span>
+<span class="math inline">\(\sigma_i\)</span> representa medir el espín
+a lo largo de x,y,z (ejes reales de medición en <span class="math inline">\(\mathbb{R}^3\)</span>), el coeficiente <span class="math inline">\(a_i\)</span> es la contribución efectiva a la
+energía de la correspondiente proyección.</p>
+</section>
+<section data-num="2.1.5" id="rotaciones---prescripción-de-feynman">
+<h2><span class="num">2.1.5</span>Rotaciones - Prescripción de Feynman</h2>
+<p>La evolución temporal generada por un Hamiltoniano <span class="math inline">\(\hat H=\vec a\cdot\vec\sigma\)</span>, presentada
+al final de la subsección anterior, es una manera de obtener un operador
+unitario sobre el qubit, pero exige conocer de antemano el Hamiltoniano
+microscópico exacto del sistema. Existe un segundo camino, independiente
+de ese Hamiltoniano, para llegar al mismo tipo de operador: partir de un
+aparato físico de medición (un Stern-Gerlach) y construir la matriz de
+transformación exigiéndole solo que sea consistente con lo que ese
+aparato puede, en principio, medir. Este es el camino que sigue <a href="#ref-Feynman2022">Feynman y Leighton</a> en el Capítulo 6 de sus
+<em>Lecciones de Física</em> (Vol. III, 2022), y es el que se
+reconstruye a continuación para justificar –en vez de simplemente
+enunciar– las matrices de rotación <span class="math inline">\(\hat
+R_x\)</span>, <span class="math inline">\(\hat R_y\)</span>, <span class="math inline">\(\hat R_z\)</span> que se usarán en el resto de
+este capítulo, incluyendo de dónde sale el factor <span class="math inline">\(\theta/2\)</span> que aparecerá una y otra
+vez.</p>
+</section>
+<section id="aparato-stern-gerlach">
+<h2 class="unnumbered">Aparato Stern-Gerlach</h2>
+
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-43138bca88.svg"/></p>
+
+<p>Un haz de átomos sale de la fuente y atraviesa un campo magnético
+inhomogéneo <span class="math inline">\(\mathbf{B}\)</span>, producido
+por un imán con una de las caras afiladas. La fuerza sobre el momento
+magnético de cada átomo es proporcional al gradiente de <span class="math inline">\(\mathbf{B}\)</span> y, cuánticamente, solo puede
+tomar tantos valores discretos como estados de espín tenga la partícula:
+para un espín <span class="math inline">\(\frac12\)</span>, el haz se
+separa en exactamente dos trayectorias, rotuladas <span class="math inline">\(\basce\)</span> y <span class="math inline">\(\basun\)</span> en la figura. Este es el hecho
+experimental que obliga a describir el espín con un espacio de Hilbert
+de dimensión <span class="math inline">\(2\)</span> y no con una
+variable continua –el aparato nunca produce una desviación intermedia,
+solo dos manchas bien separadas en la pantalla–. En el lenguaje de <a href="#ref-Feynman2022">Feynman y Leighton</a> (2022, Cap. 6), este
+aparato es un <strong>filtro</strong>: si se bloquea uno de los dos
+haces con una pantalla, lo que sale por el otro lado es una
+<strong>preparación</strong> del estado <span class="math inline">\(\basce\)</span> o <span class="math inline">\(\basun\)</span> con certeza, y una medición
+posterior con un segundo filtro orientado igual reproduce siempre el
+mismo resultado.</p>
+
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-2450db34f6.svg"/></p>
+
+<p>Este segundo aparato es distinto: los dos haces se separan igual que
+antes, pero antes de llegar a una pantalla que colapse el estado, un
+segundo imán (con el campo invertido) los vuelve a juntar en un único
+haz de salida. Como no hay pantalla ni detector en ninguno de los dos
+brazos intermedios, no se realiza ninguna medición, y el estado que sale
+conserva la coherencia entre sus dos componentes: es, en general, una
+superposición <span class="math inline">\(\alpha\basce+\beta\basun\)</span> distinta de la
+que entró. Este <strong>aparato modificado</strong> es, físicamente, una
+transformación unitaria y reversible del estado, en contraste con el
+primer aparato (con pantalla), que es una medición irreversible. Esta
+distinción –transformación unitaria reversible vs. medición
+irreversible– se retomará explícitamente más adelante en este mismo
+capítulo, en la subsección <em>Rotación de <span class="math inline">\(Qubits\)</span></em>, donde este tipo de
+transformaciones se llamará <strong>compuertas cuánticas</strong>.</p>
+<div class="fila"><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-e9a99d7e5b.svg"/></p>
+</div><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-7cda3aad1d.svg"/></p>
+</div></div>
+
+<p>Las dos últimas figuras reproducen, en esencia, el experimento con el
+que <a href="#ref-Feynman2022">Feynman y Leighton</a> plantea el
+problema: tres aparatos modificados en serie, rotulados <span class="math inline">\(S\)</span>, <span class="math inline">\(T\)</span>
+y <span class="math inline">\(U\)</span>. El aparato <span class="math inline">\(S\)</span> prepara el estado <span class="math inline">\(\basce\)</span>; el aparato <span class="math inline">\(U\)</span>, orientado igual que <span class="math inline">\(S\)</span>, vuelve a filtrar a lo largo del mismo
+eje y solo sirve para <em>leer</em> el resultado; y el aparato <span class="math inline">\(T\)</span>, colocado entre ambos, es el que se
+hace variar: en la primera figura está orientado igual que <span class="math inline">\(S\)</span> y <span class="math inline">\(U\)</span> (rotación nula), y en la segunda está
+girado un ángulo <span class="math inline">\(\theta\)</span> alrededor
+del eje <span class="math inline">\(y\)</span> (indicado por los ejes
+<span class="math inline">\(x,y\)</span> y <span class="math inline">\(x',y'\)</span> dibujados junto a cada
+aparato). La cantidad físicamente medible en este experimento es la
+probabilidad <span class="math inline">\(P_1\)</span>, rotulada en ambas
+figuras, de que un átomo que salió de <span class="math inline">\(S\)</span> en el estado <span class="math inline">\(\basce\)</span> sea detectado por <span class="math inline">\(U\)</span> también en el estado <span class="math inline">\(\basce\)</span>, tras atravesar <span class="math inline">\(T\)</span>.</p>
+<p>Denotemos <span class="math inline">\(\langle j|\hat
+R(\theta)|i\rangle\)</span> a la amplitud de encontrar el sistema en el
+estado <span class="math inline">\(j\in\{\basce,\basun\}\)</span> a la
+salida de <span class="math inline">\(T\)</span> (rotado un ángulo <span class="math inline">\(\theta\)</span>), si entró en el estado <span class="math inline">\(i\)</span>; el conjunto de las cuatro amplitudes
+<span class="math inline">\(\langle j|\hat R(\theta)|i\rangle\)</span>
+es precisamente la matriz <span class="math inline">\(2\times2\)</span>
+que se busca, y <span class="math inline">\(P_1=|\langle 0|\hat
+R(\theta)|0\rangle|^2\)</span> es lo que en principio se lee
+directamente en la pantalla de <span class="math inline">\(U\)</span>.
+La <strong>prescripción de Feynman</strong> consiste en no postular esta
+matriz a partir de un Hamiltoniano particular –como se hizo en la
+subsección anterior–, sino en deducir su forma exigiéndole solo tres
+propiedades que cualquier aparato de este tipo debe satisfacer, sin
+importar los detalles microscópicos del imán:</p>
+<ol>
+<li><p><strong>Continuidad.</strong> Si <span class="math inline">\(T\)</span> no está rotado respecto de <span class="math inline">\(S\)</span> y <span class="math inline">\(U\)</span>, no hace nada: <span class="math inline">\(\hat R(0)=\mathbb I\)</span>.</p></li>
+<li><p><strong>Composición.</strong> Intercalar dos aparatos <span class="math inline">\(T\)</span> consecutivos, rotados <span class="math inline">\(\theta_1\)</span> y <span class="math inline">\(\theta_2\)</span> alrededor del mismo eje, es
+físicamente indistinguible de un único aparato rotado <span class="math inline">\(\theta_1+\theta_2\)</span>: entre ambos filtros no
+hay más que espacio vacío, así que <span class="math inline">\(\hat
+R(\theta_1)\hat R(\theta_2)=\hat R(\theta_1+\theta_2)\)</span>.</p></li>
+<li><p><strong>Unitariedad.</strong> Cualquiera que sea <span class="math inline">\(\theta\)</span>, un átomo que sale de <span class="math inline">\(S\)</span> tiene que aparecer, con certeza, en
+<em>alguno</em> de los dos canales de <span class="math inline">\(T\)</span>: la probabilidad total se conserva,
+<span class="math inline">\(\hat R^\dagger(\theta)\hat R(\theta)=\mathbb
+I\)</span>.</p></li>
+</ol>
+<p>La condición (2) dice que <span class="math inline">\(\{\hat
+R(\theta)\}_{\theta\in\mathbb R}\)</span> forma un grupo continuo de un
+parámetro; junto con (1) y (3), esto garantiza que existe un generador
+hermítico <span class="math inline">\(\hat G\)</span> tal que <span id="eq:generador-rotacion"></span><span class="math display">\[\hat
+R(\theta)=e^{-i\theta\hat G}.
+\tag{2.1}\]</span> Compárese la Ec. (<a href="#eq:generador-rotacion">2.1</a>) con el operador de evolución
+temporal <span class="math inline">\(\hat U(t)=e^{-\frac{i}{\hbar}\hat
+Ht}\)</span> de la subsección <em>Evolución temporal</em>: ambos tienen
+exactamente la misma estructura matemática, un grupo de un parámetro
+generado por un operador hermítico. Allí el generador de las
+traslaciones en el tiempo es el Hamiltoniano <span class="math inline">\(\hat H/\hbar\)</span>; aquí, por simetría de
+rotación (teorema de Noether, ya mencionado en <em>Nuestra mesa de
+trabajo</em>: a cada simetría continua le corresponde una cantidad
+conservada, y esa cantidad genera la transformación), el generador de
+las rotaciones alrededor de un eje es el operador de momento angular a
+lo largo de ese eje, dividido entre <span class="math inline">\(\hbar\)</span>.</p>
+<p>Para un espín <span class="math inline">\(\frac12\)</span>, el
+momento angular a lo largo de <span class="math inline">\(y\)</span> es
+<span class="math inline">\(\hat J_y=\frac{\hbar}{2}\sigma_y\)</span>:
+sus autovalores son <span class="math inline">\(\pm\hbar/2\)</span>, no
+<span class="math inline">\(\pm\hbar\)</span>, y esta es la única
+entrada física –no matemática– de todo el argumento. Sustituyendo <span class="math inline">\(\hat G=\hat J_y/\hbar=\sigma_y/2\)</span> en la
+Ec. (<a href="#eq:generador-rotacion">2.1</a>): <span id="eq:ry-generador"></span><span class="math display">\[\hat
+R_y(\theta)=e^{-i\frac{\theta}{2}\sigma_y}.
+\tag{2.2}\]</span> Como <span class="math inline">\(\sigma_y^2=\mathbb
+I\)</span> (se verifica multiplicando la matriz de Pauli, dada más
+abajo, por sí misma), la serie de Taylor de la exponencial se separa en
+potencias pares e impares exactamente como la de <span class="math inline">\(e^{ix}=\cos x+i\sin x\)</span>, pero con <span class="math inline">\(\sigma_y\)</span> en el papel de <span class="math inline">\(i\)</span>, y la Ec. (<a href="#eq:ry-generador">2.2</a>) colapsa a <span class="math inline">\(\hat R_y(\theta)=\cos(\theta/2)\mathbb
+I-i\sin(\theta/2)\sigma_y\)</span>: la matriz que se usará más abajo. El
+mismo argumento con <span class="math inline">\(\hat
+J_z=\frac{\hbar}{2}\sigma_z\)</span> y <span class="math inline">\(\hat
+J_x=\frac{\hbar}{2}\sigma_x\)</span> da <span class="math inline">\(\hat
+R_z(\phi)\)</span> y <span class="math inline">\(\hat
+R_x(\alpha)\)</span>, y para un eje arbitrario <span class="math inline">\(\hat n\)</span> el generador es <span class="math inline">\(\hat J_{\hat n}/\hbar=\frac12(\hat
+n\cdot\vec\sigma)\)</span>, lo que reproduce la fórmula general:</p>
+<div class="fila"><div class="mini">
+<p><span style="color:#6b3fa0"> <span class="math display">\[R(\theta)=e^{-i\frac{\theta}{2}{\vec{\sigma}\cdot\hat{n}}}\]</span>
+</span></p>
+<p>Donde:</p>
+<ul>
+<li><p><span class="math inline">\(\hat{n}\)</span>: Es el eje de
+rotación (vector unitario).</p></li>
+<li><p><span class="math inline">\(\theta\)</span>: Es el ángulo de
+rotación.</p></li>
+<li><p><span class="math inline">\(\vec{\sigma}=(\sigma_x,\sigma_y,\sigma_z)\)</span>:
+Son las matrices de Pauli.</p></li>
+</ul>
+</div><div class="mini">
+<p><span style="color:#b3261e"> <span class="math display">\[\hat{\sigma}_x=
+\begin{pmatrix}
+   0 &amp; 1\\
+   1 &amp; 0
+\end{pmatrix},\quad
+\hat{\sigma}_y=
+\begin{pmatrix}
+   i &amp; 0\\
+   0 &amp; -i
+\end{pmatrix},\quad
+\hat{\sigma}_z=
+\begin{pmatrix}
+   1 &amp; 0\\
+   0 &amp; -1
+\end{pmatrix}\]</span> </span> <span style="color:#b3261e"> <span class="math display">\[\hat{S}=
+\begin{pmatrix}
+   S_{11} &amp; S_{12}\\
+   S_{21} &amp; S_{22}
+\end{pmatrix}
+=\sigma_x\cdot n_x+\sigma_y\cdot n_y+\sigma_z \cdot n_z\]</span>
+</span></p>
+</div><div class="mini">
+<p><span class="math display">\[\begin{aligned}
+\hat{R}_y(\theta)&amp;=e^{-i\frac{\theta}{2}{\sigma_y}}=\cos\left(\frac{\theta}{2}\right)I-i\cdot\sin\left(\frac{\theta}{2}\right)\sigma_y\\
+\hat{R}_y(\theta)&amp;=\begin{pmatrix}
+    \cos\left(\frac{\theta}{2}\right) &amp;
+-\sin\left(\frac{\theta}{2}\right)\\
+    \sin\left(\frac{\theta}{2}\right)
+    &amp; \cos\left(\frac{\theta}{2}\right)
+\end{pmatrix}     
+\end{aligned}\]</span></p>
+<p><span class="math display">\[\begin{aligned}
+\hat{R}_z(\phi)&amp;=e^{-i\frac{\phi}{2}{\sigma_z}}\\
+\hat{R}_z(\phi)&amp;=\begin{pmatrix}
+    e^{-i\frac{\phi}{2}}&amp; 0\\
+    0
+    &amp; e^{i\frac{\phi}{2}}
+\end{pmatrix}     
+\end{aligned}\]</span></p>
+<p><span class="math display">\[\begin{aligned}
+\hat{R}_x(\alpha)&amp;=e^{-i\frac{\alpha}{2}{\sigma_x}}=
+\cos\left(\frac{\theta}{2}\right)I
+-i\cdot\sin\left(\frac{\theta}{2}\right)\sigma_x\\
+\hat{R}_x(\alpha)&amp;=\begin{pmatrix}
+    \cos\left(\frac{\alpha}{2}\right)&amp;
+i\sin\left(\frac{\alpha}{2}\right)\\
+    i\sin\left(\frac{\alpha}{2}\right)
+    &amp; \cos\left(\frac{\alpha}{2}\right)
+\end{pmatrix}     
+\end{aligned}\]</span></p>
+</div><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-77627e9c43.svg"/></p>
+</div></div>
+
+
+
+<p><br/>
+<span class="math display">\[\Rightarrow
+\hat{R}_y(\theta)\hat{R}_z(\phi)=
+\begin{pmatrix}
+    e^{-i\frac{\phi}{2}}&amp; 0\\
+    0
+    &amp; e^{i\frac{\phi}{2}}
+\end{pmatrix}
+\begin{pmatrix}
+    \cos\left(\frac{\theta}{2}\right) &amp;
+-\sin\left(\frac{\theta}{2}\right)\\
+    \sin\left(\frac{\theta}{2}\right)
+    &amp; \cos\left(\frac{\theta}{2}\right)
+\end{pmatrix} =
+\begin{pmatrix}
+    e^{-i\frac{\phi}{2}}\cos\left(\frac{\theta}{2}\right) &amp;
+-e^{-i\frac{\phi}{2}}\sin\left(\frac{\theta}{2}\right)\\
+    e^{i\frac{\phi}{2}}\sin\left(\frac{\theta}{2}\right)
+    &amp; e^{i\frac{\phi}{2}}\cos\left(\frac{\theta}{2}\right)
+\end{pmatrix}\]</span> Aplicando las rotaciones a un estado inicial
+<span class="math inline">\(\basce\)</span>, <span class="math display">\[\hat{R}_y(\theta)\hat{R}_z(\phi)\basce=
+\begin{pmatrix}
+    e^{-i\frac{\phi}{2}}\cos\left(\frac{\theta}{2}\right) &amp;
+-e^{-i\frac{\phi}{2}}\sin\left(\frac{\theta}{2}\right)\\
+    e^{i\frac{\phi}{2}}\sin\left(\frac{\theta}{2}\right)
+    &amp; e^{i\frac{\phi}{2}}\cos\left(\frac{\theta}{2}\right)
+\end{pmatrix}
+\textcolor{gray}{
+\begin{pmatrix}
+    1\\
+    0
+\end{pmatrix}}
+=
+\begin{pmatrix}
+e^{-i\frac{\phi}{2}}\cos\left(\frac{\theta}{2}\right) \\
+e^{i\frac{\phi}{2}}\sin\left(\frac{\theta}{2}\right)    
+\end{pmatrix}\]</span> <span class="math display">\[\hat{R}(\theta,\phi)\basce=
+e^{-i\frac{\phi}{2}}\cos\left(\frac{\theta}{2}\right) \basce+
+e^{i\frac{\phi}{2}}\sin\left(\frac{\theta}{2}\right) \basun\]</span></p>
+<p>Para caracterizar una rotación arbitraria, es suficiente con las
+rotaciones de los ejes <span class="math inline">\(y\)</span> y <span class="math inline">\(z\)</span>, ya que cualquier rotación en <span class="math inline">\(x\)</span> se puede expresar como la combinación
+de estas: la descomposición <span class="math inline">\(\hat
+R(\alpha,\theta,\phi)=\hat R_z(\alpha)\hat R_y(\theta)\hat
+R_z(\phi)\)</span> en ángulos de Euler (figura anterior) usa exactamente
+los tres parámetros reales libres de un elemento genérico de <span class="math inline">\(SU(2)\)</span> –como se precisará en la subsección
+<em>Grupo SU(2)</em>–, y basta con dos generadores no colineales, <span class="math inline">\(\sigma_y\)</span> y <span class="math inline">\(\sigma_z\)</span>, para alcanzarlos todos.</p>
+<p>Ignorando la fase global: <span class="math display">\[R(\theta,\phi)\basce=
+e^{-i\frac{\phi}{2}}\left[\cos\left(\frac{\theta}{2}\right) \basce+
+e^{i\phi}\sin\left(\frac{\theta}{2}\right) \basun\right]\]</span></p>
+<p><span class="math display">\[\ket{\Psi}=\hat{R}(\theta,\phi)\basce=
+\cos\frac{\theta}{2} \basce+ e^{i\phi}\sin\frac{\theta}{2}
+\basun\]</span><br/>
+<span class="math inline">\(\dagger\)</span> <strong>¿Por qué <span class="math inline">\(\theta/2\)</span> y no <span class="math inline">\(\theta\)</span>?</strong> Por la misma razón
+física señalada en la Ec. (<a href="#eq:ry-generador">2.2</a>): el
+generador de la rotación no es <span class="math inline">\(\sigma_y\)</span>, sino <span class="math inline">\(\hat J_y/\hbar=\sigma_y/2\)</span>, porque el
+momento angular de un espín <span class="math inline">\(\frac12\)</span>
+vale <span class="math inline">\(\pm\hbar/2\)</span>. Una consecuencia
+inmediata es que <span class="math inline">\(\hat R_y(2\pi)=-\mathbb
+I\)</span>: el estado regresa a sí mismo con un signo global invertido
+tras una vuelta completa del aparato, y solo lo recupera exactamente
+tras dos vueltas (<span class="math inline">\(4\pi\)</span>). La razón
+última de por qué aparece precisamente este factor y no otro –la
+relación exacta entre las rotaciones físicas del aparato (<span class="math inline">\(SO(3)\)</span>) y las transformaciones del estado
+del qubit (<span class="math inline">\(SU(2)\)</span>)– se demuestra con
+rigor más adelante en este capítulo, en la subsección <em>Grupo
+SU(2)</em> (Ecs. (<a href="#eq:su2-rotation-operator">2.7</a>) y (<a href="#eq:su2-conjugation">2.8</a>)).</p>
+</section>
+<section data-num="2.1.6" id="sistema-de-2-niveles">
+<h2><span class="num">2.1.6</span>Sistema de 2 niveles</h2>
+<p>Esta sección del trabajo está basada principalmente en 2 autores <a href="#ref-McMahon2007">McMahon y David</a> (2007) y <a href="#ref-Kasirajan2021">Kasirajan y Venkateswaran</a> (2021).Un
+sistema de spin-<span class="math inline">\(\frac{1}{2}\)</span> es un
+sistema cuántico de 2 estados y está representado por un espacio de
+Hilbert bidimensional. Los 2 estados de este sistema son el estado
+spin-up <span class="math inline">\((\uparrow)\)</span> y el estado
+spin-down <span class="math inline">\((\downarrow)\)</span>.<br/>
+Independientemente del eje de medición, el spin es siempre <span class="math inline">\(\frac{\hbar}{2}\)</span>. En la teoría de los
+Sistemas de Información Cuánticos, este tipo de sistema de dos estados
+se conoce como "<span class="math inline">\(qubit\)</span>", que es
+considerado el elemento básico de la computación cuántica. El vector
+estado de un <span class="math inline">\(qubit\)</span> puede escribirse
+utilizando el principio de superposición lineal en una base ortonormal
+de <span class="math inline">\(\left\{\left|\uparrow\right\rangle,\left|\downarrow\right\rangle\right\}\)</span>
+como: <span class="math display">\[\left|\psi\right\rangle=\alpha\left|\uparrow\right\rangle+\beta\left|\downarrow\right\rangle=
+\begin{bmatrix}
+\alpha \\
+\beta
+\end{bmatrix}\]</span> Alternativamente, si usamos la base ortonormal de
+<span class="math inline">\(\left\{\basun,\basce\right\}\)</span>,
+llamada <strong>Base Computacional</strong> nosotros podemos escribir la
+función de onda como: <span class="math display">\[\left|\psi\right\rangle=\alpha\basun+\beta\basce=
+\begin{bmatrix}
+\alpha \\
+\beta
+\end{bmatrix}\]</span> Donde los factores de peso son amplitudes de
+probabilidad y números complejos normalizados, cumpliendo los criterios
+de normalización <span class="math inline">\(|\alpha|^2+|\beta|^2=1\)</span>. La fase relativa
+entre <span class="math inline">\(\alpha\)</span> y <span class="math inline">\(\beta\)</span> es responsable de la
+<strong>Interferencia Cuántica</strong>, que se explorará más adelante.
+Podemos considerar que el espín se comporta como un vector (en el
+sentido de ser un elemento de un espacio vectorial, aunque físicamente
+representa un rayo en el espacio de Hilbert). Al analizar vectores con
+propiedades específicas, es necesario especificar bajo qué
+transformaciones estos se mantienen invariantes o cambian de forma bien
+definida; dicho de otro modo, debemos identificar el grupo de simetría
+asociado. En este contexto, <strong>el espín se transforma bajo el grupo
+<span class="math inline">\(SU(2)\)</span></strong>, que describe las
+rotaciones cuánticas del sistema –una afirmación que la siguiente
+subsección precisa con cuidado, porque, como se verá, no es exactamente
+lo mismo que transformar como un vector ordinario.</p>
+</section>
+<section id="grupo-su2">
+<h2 class="unnumbered">Grupo SU(2)</h2>
+<section id="definición">
+<h3 class="unnumbered">Definición</h3>
+<p>El <strong>grupo unitario especial de <span class="math inline">\(2\times2\)</span></strong>, denotado <span class="math inline">\(SU(2)\)</span>, es el conjunto de matrices
+complejas <span class="math inline">\(2\times2\)</span> que preservan el
+producto interno del espacio de Hilbert del qubit y no incluyen ninguna
+fase global: <span id="eq:su2-def"></span><span class="math display">\[SU(2) \;=\; \left\{\, U\in\mathrm{Mat}(2,\mathbb
+C) \;:\; U^\dagger U = \mathbb{I}, \;\; \det U = 1 \,\right\}.
+\tag{2.3}\]</span> La primera condición, <span class="math inline">\(U^\dagger U=\mathbb I\)</span> (<span class="math inline">\(U\)</span> unitaria), es exactamente la que
+garantiza que <span class="math inline">\(U\)</span> preserve la norma
+de cualquier vector de estado, <span class="math inline">\(\|U\ket\psi\|=\|\ket\psi\|\)</span> –la condición
+física indispensable para que <span class="math inline">\(U\)</span>
+represente una evolución o una compuerta cuántica válida, como ya se
+estableció en la sección <em>Evolución temporal</em>–. La segunda
+condición, <span class="math inline">\(\det U=1\)</span>, elimina la
+libertad de fase global: el grupo de <em>todas</em> las matrices
+unitarias <span class="math inline">\(2\times2\)</span>, <span class="math inline">\(U(2)\)</span>, se descompone como <span class="math inline">\(U(2)=SU(2)\times U(1)\)</span>, donde el factor
+<span class="math inline">\(U(1)=\{e^{i\alpha}\mathbb I:\alpha\in\mathbb
+R\}\)</span> es precisamente esa fase global que, como ya se discutió,
+no tiene efecto físico observable. <span class="math inline">\(SU(2)\)</span> es, entonces, la parte de <span class="math inline">\(U(2)\)</span> que sí produce transformaciones
+físicamente distinguibles entre sí.</p>
+</section>
+<section id="parametrización-explícita-y-la-fibración-de-hopf">
+<h3 class="unnumbered">Parametrización explícita y la fibración de
+Hopf</h3>
+<p>Todo elemento de <span class="math inline">\(SU(2)\)</span> puede
+escribirse de forma cerrada como <span id="eq:su2-generic"></span><span class="math display">\[U = \begin{bmatrix} a &amp; -b^\ast \\ b &amp;
+a^\ast \end{bmatrix}, \qquad a,b\in\mathbb C, \qquad |a|^2+|b|^2=1.
+\tag{2.4}\]</span> Es inmediato verificar que <span class="math inline">\(U^\dagger U=\mathbb I\)</span> y <span class="math inline">\(\det U=|a|^2+|b|^2=1\)</span> para cualquier <span class="math inline">\((a,b)\)</span> que cumpla la restricción de
+normalización; a la inversa, imponer <span class="math inline">\(U^\dagger U=\mathbb I\)</span> y <span class="math inline">\(\det U=1\)</span> sobre una matriz <span class="math inline">\(2\times2\)</span> genérica fuerza necesariamente
+esta forma<sup>1</sup>. Escribiendo <span class="math inline">\(a=a_1+ia_2\)</span>, <span class="math inline">\(b=b_1+ib_2\)</span> con <span class="math inline">\(a_1,a_2,b_1,b_2\in\mathbb R\)</span>, la condición
+<span class="math inline">\(|a|^2+|b|^2=1\)</span> es literalmente la
+ecuación de una esfera de radio <span class="math inline">\(1\)</span>
+en <span class="math inline">\(\mathbb R^4\)</span>, <span class="math display">\[a_1^2+a_2^2+b_1^2+b_2^2=1,\]</span> de modo que,
+como variedad, <span class="math inline">\(SU(2)\)</span>
+<strong>es</strong> la 3-esfera <span class="math inline">\(S^3\)</span>: un espacio conexo, compacto y
+simplemente conexo de 3 parámetros reales independientes. Esto se
+conecta directamente con la esfera de Bloch de la siguiente subsección
+mediante la <strong>fibración de Hopf</strong> <span class="math inline">\(S^3\to S^2\)</span>: cada punto físico de la
+esfera de Bloch (un estado del qubit, <span class="math inline">\(2\)</span> parámetros reales tras remover la fase
+global) es la imagen de todo un círculo <span class="math inline">\(U(1)\)</span> de elementos de <span class="math inline">\(SU(2)\)</span> que difieren entre sí solo en esa
+fase no observable. <span class="math inline">\(SU(2)\)</span> tiene,
+por tanto, exactamente un parámetro real más que el espacio físico de
+estados –precisamente el que la condición <span class="math inline">\(\det U=1\)</span> no logra eliminar, pero que sí
+desaparece al aplicar <span class="math inline">\(U\)</span> sobre un
+estado y descartar la fase global resultante.</p>
+</section>
+<section id="el-álgebra-de-lie-mathfraksu2-los-generadores">
+<h3 class="unnumbered">El álgebra de Lie <span class="math inline">\(\mathfrak{su}(2)\)</span>: los generadores</h3>
+<p>Como <span class="math inline">\(SU(2)\)</span> es un grupo de Lie
+–una variedad suave con estructura de grupo–, todo elemento
+suficientemente cercano a la identidad se escribe como la exponencial de
+un elemento de su álgebra de Lie, el espacio tangente en la identidad:
+<span id="eq:su2-exp"></span><span class="math display">\[U =
+e^{-i\vec\theta\cdot\vec T}, \qquad \vec T=(T_x,T_y,T_z),
+\tag{2.5}\]</span> para algún conjunto de generadores <span class="math inline">\(T_k\)</span> hermíticos y de traza nula. La traza
+nula no es una elección arbitraria: se sigue directamente de <span class="math inline">\(\det U=1\)</span>, pues usando la identidad <span class="math inline">\(\det e^A=e^{\operatorname{Tr}A}\)</span> se tiene
+<span class="math inline">\(\det U=1 \iff
+\operatorname{Tr}(-i\vec\theta\cdot\vec T)=0\)</span> para todo <span class="math inline">\(\vec\theta\)</span>, es decir <span class="math inline">\(\operatorname{Tr}T_k=0\)</span>. La elección
+estándar –y la que se usará, sin nombrarla explícitamente como tal, en
+la Parte 2 del LMG (<em>Planteamiento del Hamiltoniano y sus
+simetrías</em>)– es <span class="math inline">\(T_k=\sigma_k/2\)</span>,
+la mitad de cada matriz de Pauli (hermíticas y de traza nula, como exige
+la construcción). Estos generadores satisfacen el álgebra <span id="eq:su2-algebra"></span><span class="math display">\[\left[\frac{\sigma_\alpha}{2},\frac{\sigma_\beta}{2}\right]
+\;=\; i\,\epsilon_{\alpha\beta\gamma}\,\frac{\sigma_\gamma}{2},
+\tag{2.6}\]</span> que es exactamente la misma relación de conmutación
+<span class="math inline">\([\sigma_i^\alpha,\sigma_i^\beta]=2i\,\epsilon_{\alpha\beta\gamma}\sigma_i^\gamma\)</span>
+que la Parte 2 del LMG usará para derivar el álgebra del espín colectivo
+(dividida entre 4 para absorber el factor <span class="math inline">\(1/2\)</span> de cada generador). Esto no es una
+coincidencia notacional: es el mismo contenido algebraico, <span class="math inline">\(\mathfrak{su}(2)\)</span>, apareciendo en dos
+lugares distintos de esta tesis. De hecho, la Parte 2 del LMG demostrará
+algo más fuerte: que los operadores de espín colectivo <span class="math inline">\(J_\alpha=\frac12\sum_{i=1}^N\sigma_i^\alpha\)</span>
+satisfacen <em>la misma álgebra</em>, <span class="math display">\[[J_\alpha,J_\beta]=i\,\epsilon_{\alpha\beta\gamma}J_\gamma,\]</span>
+sin importar cuántas partículas <span class="math inline">\(N\)</span>
+compongan el sistema. En el lenguaje de teoría de grupos, esto significa
+precisamente que <span class="math inline">\(\{J_x,J_y,J_z\}\)</span> es
+<strong>una representación</strong> del álgebra <span class="math inline">\(\mathfrak{su}(2)\)</span> –en general reducible,
+de dimensión <span class="math inline">\(2^N\)</span>–, mientras que
+<span class="math inline">\(\{\sigma_x/2,\sigma_y/2,\sigma_z/2\}\)</span> es
+la representación más pequeña posible, la <strong>representación
+fundamental</strong>, de dimensión 2 (un solo qubit). La teoría general
+de representaciones de <span class="math inline">\(\mathfrak{su}(2)\)</span> (ver, p. ej., <a href="#ref-Pena2014">Peña</a>, 2014, o cualquier tratamiento estándar de
+momento angular) establece que <em>toda</em> representación unitaria de
+dimensión finita de esta álgebra se descompone en bloques irreducibles
+etiquetados por un número cuántico <span class="math inline">\(J\)</span> semientero no negativo, cada uno de
+dimensión <span class="math inline">\(2J+1\)</span> y con base <span class="math inline">\(\{\ket{J,m}\}_{m=-J}^{J}\)</span> –exactamente la
+estructura de <strong>estados de Dicke</strong> que la Parte 3 del LMG
+construirá explícitamente para <span class="math inline">\(J_\alpha\)</span>. Dicho de otro modo: la
+reducción al subespacio simétrico de la Parte 3 del LMG no será un truco
+<em>ad hoc</em> propio de este problema, sino la manifestación concreta,
+en el caso particular <span class="math inline">\(J=N/2\)</span>, de un
+teorema general sobre representaciones de <span class="math inline">\(SU(2)\)</span>.</p>
+</section>
+<section id="de-la-álgebra-al-grupo-el-operador-de-rotación">
+<h3 class="unnumbered">De la álgebra al grupo: el operador de
+rotación</h3>
+<p>Exponenciando un generador genérico <span class="math inline">\(\vec\theta\cdot\vec T=\frac{\theta}{2}(\hat
+n\cdot\vec\sigma)\)</span> –con <span class="math inline">\(\hat
+n\)</span> un vector unitario de <span class="math inline">\(\mathbb
+R^3\)</span> y <span class="math inline">\(\theta\)</span> el ángulo de
+rotación– y usando que <span class="math inline">\((\hat
+n\cdot\vec\sigma)^2=\mathbb I\)</span> (consecuencia directa del álgebra
+de Pauli, ecuación (<a href="#eq:su2-algebra">2.6</a>)), la serie de
+Taylor de la exponencial colapsa exactamente, separando potencias pares
+e impares, en <span id="eq:su2-rotation-operator"></span><span class="math display">\[\hat R(\hat n,\theta) \;=\;
+e^{-i\frac{\theta}{2}(\hat n\cdot\vec\sigma)} \;=\;
+\cos\!\frac{\theta}{2}\,\mathbb I \;-\; i\sin\!\frac{\theta}{2}\,(\hat
+n\cdot\vec\sigma),
+\tag{2.7}\]</span> que es precisamente la forma general del operador de
+rotación que se usará, eje por eje, en la sección <em>Operador de
+Rotación <span class="math inline">\(\hat R\)</span></em> más adelante
+en este mismo capítulo. La ecuación (<a href="#eq:su2-rotation-operator">2.7</a>) es el puente explícito entre
+el álgebra <span class="math inline">\(\mathfrak{su}(2)\)</span> (los
+generadores <span class="math inline">\(\sigma_k\)</span>) y el grupo
+<span class="math inline">\(SU(2)\)</span> (sus elementos, las
+compuertas físicas de un qubit): cualquier compuerta de un solo qubit
+sin fase global –en particular, todo <span class="math inline">\(\hat
+R_x,\hat R_y,\hat R_z\)</span> usado en este trabajo, y también los
+pulsos <span class="math inline">\(\hat R_z\)</span> que Trotterizarán
+<span class="math inline">\(H_{LMG}\)</span> en la Ec. (<a href="../computacion/circuito-lmg.html#eq:rz-layer">2.60</a>)– es un elemento de <span class="math inline">\(SU(2)\)</span> de esta forma exacta, para algún
+eje <span class="math inline">\(\hat n\)</span> y algún ángulo <span class="math inline">\(\theta\)</span>.</p>
+</section>
+<section id="el-homomorfismo-con-so3-por-qué-su2-es-una-doble-cubierta">
+<h3 class="unnumbered">El homomorfismo con SO(3): por qué SU(2) es una
+“doble cubierta”</h3>
+<p>Falta precisar la relación exacta entre <span class="math inline">\(SU(2)\)</span> y las rotaciones físicas ordinarias
+de <span class="math inline">\(\mathbb R^3\)</span>, el grupo <span class="math inline">\(SO(3)\)</span> –la relación que la frase de
+apertura de esta subsección dejó pendiente–. Dado <span class="math inline">\(U\in SU(2)\)</span>, considérese cómo transforman
+los tres generadores por conjugación: <span id="eq:su2-conjugation"></span><span class="math display">\[U\,\sigma_k\,U^\dagger \;=\; \sum_{l=1}^{3}
+R_{kl}(U)\,\sigma_l.
+\tag{2.8}\]</span> El lado izquierdo es hermítico y de traza nula (igual
+que cada <span class="math inline">\(\sigma_l\)</span>), y las tres
+matrices de Pauli son linealmente independientes sobre <span class="math inline">\(\mathbb R\)</span> dentro del espacio de matrices
+hermíticas de traza nula; por tanto los coeficientes <span class="math inline">\(R_{kl}(U)\)</span> están bien definidos y son
+necesariamente <strong>reales</strong>. Usando la propiedad cíclica de
+la traza junto con <span class="math inline">\(\operatorname{Tr}(\sigma_k\sigma_l)=2\delta_{kl}\)</span>
+se despeja <span class="math display">\[R_{kl}(U) =
+\tfrac12\operatorname{Tr}\!\big(U\sigma_k
+U^\dagger\sigma_l\big),\]</span> de donde es directo comprobar que <span class="math inline">\(R(U)\)</span> es ortogonal (<span class="math inline">\(R^TR=\mathbb I\)</span>, porque <span class="math inline">\(U\)</span> es unitaria) y tiene <span class="math inline">\(\det R(U)=+1\)</span>: es decir, <span class="math inline">\(R(U)\in SO(3)\)</span> para cualquier <span class="math inline">\(U\in SU(2)\)</span>. La construcción es, además,
+un <strong>homomorfismo de grupos</strong>: como la conjugación por un
+producto es el producto de las conjugaciones, <span class="math inline">\(R(U_1U_2)=R(U_1)\,R(U_2)\)</span>.</p>
+<p>Sustituyendo <span class="math inline">\(U=\hat R(\hat
+n,\theta)\)</span> de la ecuación (<a href="#eq:su2-rotation-operator">2.7</a>) en (<a href="#eq:su2-conjugation">2.8</a>), y usando la identidad de Pauli
+<span class="math inline">\((\hat n\cdot\vec\sigma)\sigma_k(\hat
+n\cdot\vec\sigma)=2n_k(\hat n\cdot\vec\sigma)-\sigma_k\)</span>, se
+obtiene, tras expandir el producto de las tres exponenciales, que <span class="math inline">\(R(U)\)</span> es exactamente la matriz de rotación
+de <span class="math inline">\(\mathbb R^3\)</span> por el ángulo <span class="math inline">\(\theta\)</span> <strong>(sin dividir entre
+2)</strong> alrededor del eje <span class="math inline">\(\hat
+n\)</span> –la misma rotación física, sin factor adicional, que se
+aplicará al vector de Bloch en la siguiente subsección. Esta es la razón
+profunda del factor <span class="math inline">\(\theta/2\)</span> en el
+exponente de la ecuación (<a href="#eq:su2-rotation-operator">2.7</a>):
+<strong>una rotación física del vector de Bloch por un ángulo <span class="math inline">\(\theta\)</span> corresponde a una transformación
+del estado del qubit por el ángulo mitad</strong>, <span class="math inline">\(\theta/2\)</span>. De aquí se siguen dos
+consecuencias, ambas verificables directamente sobre la matriz explícita
+de <span class="math inline">\(\hat R_z(\theta)\)</span> que se dará en
+la sección <em>Operador de Rotación</em>:</p>
+<ul>
+<li><p>El homomorfismo <span class="math inline">\(U\mapsto
+R(U)\)</span> es <strong>2 a 1</strong>: tanto <span class="math inline">\(U\)</span> como <span class="math inline">\(-U\)</span> producen la misma rotación física,
+<span class="math inline">\(R(U)=R(-U)\)</span>, porque el signo se
+cancela exactamente en la conjugación de la ecuación (<a href="#eq:su2-conjugation">2.8</a>). El núcleo del homomorfismo es <span class="math inline">\(\{\mathbb I,-\mathbb I\}\)</span>, y por eso se
+dice que <span class="math inline">\(SU(2)\)</span> es la <strong>doble
+cubierta universal</strong> de <span class="math inline">\(SO(3)\)</span>: formalmente, <span class="math inline">\(SO(3)\cong SU(2)/\{\pm\mathbb
+I\}\)</span>.</p></li>
+<li><p>Una rotación física <em>completa</em>, <span class="math inline">\(\theta=2\pi\)</span> (el vector de Bloch vuelve
+exactamente a su posición original), corresponde en <span class="math inline">\(SU(2)\)</span> a <span class="math inline">\(\hat
+R(\hat n,2\pi)=\cos\pi\,\mathbb I-i\sin\pi\,(\hat
+n\cdot\vec\sigma)=-\mathbb I\)</span>: el estado del qubit adquiere una
+fase global <span class="math inline">\(-1\)</span> –no observable de
+forma aislada, pero sí en principio detectable por interferometría
+(p. ej., un experimento de tipo Aharonov–Bohm con espines)–. Solo tras
+<span class="math inline">\(\theta=4\pi\)</span> el estado del qubit
+regresa exactamente a sí mismo, <span class="math inline">\(\hat R(\hat
+n,4\pi)=+\mathbb I\)</span>. Esta es la precisión que se le debía a la
+frase de apertura: el vector de Bloch (una cantidad de <span class="math inline">\(SO(3)\)</span>) sí vuelve a su punto de partida
+cada <span class="math inline">\(2\pi\)</span>; el estado del qubit (una
+cantidad de <span class="math inline">\(SU(2)\)</span>) solo lo hace
+cada <span class="math inline">\(4\pi\)</span>.</p></li>
+</ul>
+<div class="caja roja">
+<p class="caja-t">Por qué esto importa para el resto de la tesis</p>
+<p>Esta sección deja tres piezas listas para el resto del capítulo y
+para el Cap. 4:</p>
+<ol>
+<li><p>Toda compuerta física de un qubit sin fase global –<span class="math inline">\(\hat R_x,\hat R_y,\hat R_z\)</span>, y las puertas
+de Pauli <span class="math inline">\(X,Y,Z\)</span> como casos
+particulares con <span class="math inline">\(\theta=\pi\)</span>
+(sección <em>Rotación de Qubits</em>)– es un elemento de <span class="math inline">\(SU(2)\)</span> en su representación fundamental,
+de la forma exacta de la ecuación (<a href="#eq:su2-rotation-operator">2.7</a>).</p></li>
+<li><p>El vector de Bloch de la siguiente subsección transforma bajo
+<span class="math inline">\(SO(3)\)</span>, no bajo <span class="math inline">\(SU(2)\)</span> directamente: la relación entre
+ambos es el homomorfismo 2 a 1 de la ecuación (<a href="#eq:su2-conjugation">2.8</a>), y es la razón matemática exacta de
+por qué las rotaciones de estado usan el ángulo mitad.</p></li>
+<li><p>Los operadores de espín colectivo <span class="math inline">\(J_x,J_y,J_z\)</span> del modelo LMG (Parte 2)
+serán una representación –en general reducible, de dimensión <span class="math inline">\(2^N\)</span>– de la misma álgebra <span class="math inline">\(\mathfrak{su}(2)\)</span> caracterizada aquí para
+un solo qubit; su descomposición en bloques irreducibles de dimensión
+<span class="math inline">\(2J+1\)</span> es, precisamente, la
+construcción de estados de Dicke que hará la Parte 3. Un mismo objeto
+matemático, <span class="math inline">\(\mathfrak{su}(2)\)</span>,
+organiza tanto la compuerta de un qubit individual como el Hamiltoniano
+colectivo de <span class="math inline">\(N\)</span> iones que ocupará el
+resto de este trabajo.</p></li>
+</ol>
+</div>
+</section>
+</section>
+<section data-num="2.1.7" id="esfera-de-bloch">
+<h2><span class="num">2.1.7</span>Esfera de Bloch</h2>
+<p>Convenientemente, los vectores de estado pueden dibujarse como un
+vector apuntando a la superficie de una esfera conocida como <strong>la
+Esfera de Bloch</strong>. La longitud del vector en la esfera es de
+<span class="math inline">\(1\)</span> para estados puros y <span class="math inline">\(&lt;1\)</span> para estados mixtos.<br/>
+Usando el sistema de coordenadas esférico, se puede escribir una
+posición arbitraria del vector estado de un <span class="math inline">\(qubit\)</span> en términos de los ángulos:<br/>
+<span class="math inline">\(\theta\)</span>: Ángulo de elevación, desde
+el eje <span class="math inline">\(Z\)</span>.<br/>
+<span class="math inline">\(\phi\)</span>: Ángulo azimutal, desde el eje
+<span class="math inline">\(X\)</span> en el plano <span class="math inline">\(XY\)</span>.<br/>
+Como:<br/>
+</p>
+<div class="fila"><div class="mini">
+<p><span class="math display">\[\left|\psi\right\rangle =
+\cos{\frac{\theta}{2}}\basce+e^{i\phi}\sin{\frac{\theta}{2}}\basun=\begin{bmatrix}w
+\cos{\frac{\theta}{2}} \\
+e^{i\phi}\sin{\frac{\theta}{2}}
+\end{bmatrix}\]</span><br/>
+Donde el estado spin-up <span class="math inline">\(\basun\)</span> está
+en el polo norte (con <span class="math inline">\(\theta =
+0\degree\)</span>) y el estado spin-down <span class="math inline">\(\basce\)</span> está en el polo sur (con <span class="math inline">\(\theta = 180\degree\)</span> y con <span class="math inline">\(\phi=0 \degree\)</span>) y <span class="math inline">\(\phi\)</span> representa <strong>la fase
+relativa</strong>.<br/>
+Y es precisamente esta la razón por la que utilizamos un <span class="math inline">\(\frac{\theta}{2}\)</span>. Nótese que la
+ortogonalidad en la esfera de Bloch está dada por un ángulo de 180°,
+mientras que, en el caso algebraico, debe ser de 90°. Para corregir esta
+discrepancia, dividimos el ángulo entre 2 en los cálculos
+algebraicos.<br/>
+</p>
+</div><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-98bccd1b99.svg"/></p>
+<p class="leyenda">
+<strong>Figura 2.1.</strong> Esfera de Bloch. 
+</p>
+<p><span id="esferadebloch1"></span></p>
+</div></div>
+
+<p><br/>
+Todas las transformaciones que se realicen a un <span class="math inline">\(qubit\)</span> tendrán su representación en esta
+esfera, lo que la convierte en una herramienta muy útil.</p>
+</section>
+<section data-num="2.1.8" id="rotación-de-qubits">
+<h2><span class="num">2.1.8</span>Rotación de <span class="math inline">\(Qubits\)</span></h2>
+<p>Las matrices de Pauli son usadas para rotar el vector del <span class="math inline">\(qubit\)</span> en 180 a lo largo de los ejes
+respectivos. Las rotaciones de Pauli se realizan aplicando una dosis
+medida de un pulso rotacional <span class="math inline">\(\pi\)</span> a
+lo largo de los respectivos eje. Estas operaciones se denominan
+“puertas” y son operaciones fundamentales para empezar a crear
+<strong>algoritmos cuánticos</strong>.<br/>
+</p>
+</section>
+<section id="puerta-x-de-pauli">
+<h2 class="unnumbered">Puerta <span class="math inline">\(X\)</span> de
+Pauli</h2>
+<p>A la que nos referiremos como operador <span class="math inline">\(NOT\)</span>, esta puerta rota el <span class="math inline">\(qubit\)</span> en 180 entorno al eje <span class="math inline">\(X\)</span>, la matriz que lo representa es: <span class="math display">\[X=U_{NOT}=
+\left(
+\begin{array}{cc}
+0 &amp; 1 \\
+1 &amp; 0
+\end{array}
+\right)\]</span></p>
+</section>
+<section id="puerta-y-de-pauli">
+<h2 class="unnumbered">Puerta <span class="math inline">\(Y\)</span> de
+Pauli</h2>
+<p>Actúa rotando el <span class="math inline">\(qubit\)</span> en
+180 entorno al eje <span class="math inline">\(Y\)</span>, la matriz que
+lo define es: <span class="math display">\[Y =
+\left(
+\begin{array}{cc}
+0 &amp; -i \\
+i &amp; 0
+\end{array}
+\right)\]</span></p>
+</section>
+<p><br/>
+</p>
+<section id="puerta-z-de-pauli">
+<h2 class="unnumbered">Puerta <span class="math inline">\(Z\)</span> de
+Pauli</h2>
+<p>Mejor conocida como <span class="math inline">\(Phase\ flip\)</span>,
+su aplicación rota el <span class="math inline">\(qubit\)</span> en
+180 entorno al eje <span class="math inline">\(Z\)</span>,
+matricialmente se puede expresar como: <span class="math display">\[Z =
+\left(
+\begin{array}{cc}
+1 &amp; 0 \\
+0 &amp; -1
+\end{array}
+\right)\]</span></p>
+</section>
+<section id="puerta-h-de-hadamard">
+<h2 class="unnumbered">Puerta <span class="math inline">\(H\)</span> de
+Hadamard</h2>
+<p>La puerta de Hadamard intercambia los ejes <span class="math inline">\(Z\)</span> y <span class="math inline">\(X\)</span> en la esfera de Bloch. Es decir,
+transforma el eje <span class="math inline">\(Z\)</span> (que representa
+los estados <span class="math inline">\(\basun\)</span> y <span class="math inline">\(\basce\)</span>) en el eje <span class="math inline">\(X\)</span> (que representa los estados <span class="math inline">\(\basmas\)</span> y <span class="math inline">\(\basmen\)</span>). <span class="math display">\[H=\frac{1}{\sqrt{2}}\left(
+\begin{array}{cc}
+1 &amp; 1 \\
+1 &amp; -1
+\end{array}
+\right)\]</span></p>
+</section>
+
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-ea4d4b03c5.svg"/></p>
+<p class="leyenda">
+<strong>Figura 2.2.</strong> Diagrama de las puertas más usadas en la
+computación cuántica.
+</p>
+<p><span id="Diagramadegates"></span></p>
+
+<section id="operador-de-rotación-hatr">
+<h2 class="unnumbered">Operador de Rotación <span class="math inline">\(\hat{R}\)</span></h2>
+<p>La forma general del operador rotación <span class="math inline">\(\hat{R}\)</span> está dada por: <span class="math display">\[\hat{R}=e^{-i\frac{\theta}{2}\left(\hat{n}\cdot\sigma\right)}=\cos{\frac{\theta}{2}}-i\left(\hat{n}\cdot\sigma\right)\sin(\frac{\theta}{2})\]</span>
+Calculando esto para los tres ejes de rotación, obtenemos:<br/>
+</p>
+<div class="fila"><div class="mini">
+<p><span class="math display">\[\hat{R}_x(\theta) =
+\begin{bmatrix}
+\cos \left( \frac{\theta}{2} \right) &amp; -i \sin \left(
+\frac{\theta}{2} \right) \\
+-i \sin \left( \frac{\theta}{2} \right) &amp; \cos \left(
+\frac{\theta}{2} \right)
+\end{bmatrix}\]</span></p>
+</div><div class="mini">
+<p><span class="math display">\[\hat{R}_y(\theta) =
+\begin{bmatrix}
+\cos \left( \frac{\theta}{2} \right) &amp; -\sin \left( \frac{\theta}{2}
+\right) \\
+\sin \left( \frac{\theta}{2} \right) &amp; \cos \left( \frac{\theta}{2}
+\right)
+\end{bmatrix}\]</span></p>
+</div><div class="mini">
+<p><span class="math display">\[\hat{R}_z(\theta) =
+\begin{bmatrix}
+e^{-i \frac{\theta}{2}} &amp; 0 \\
+0 &amp; e^{i \frac{\theta}{2}}
+\end{bmatrix}\]</span></p>
+</div></div>
+
+
+<p><br/>
+Algunos autores consideran que la rotación se calcula tomando la
+negativa de los ángulos. Obsérvese que las matrices de Pauli son iguales
+al factor de fase <span class="math inline">\(i\)</span> multiplicado
+por la rotación general matrices para 180:<br/>
+<span class="math display">\[\begin{aligned}
+\sigma_x &amp;= -i \hat{R}_x (180^\circ) = i \hat{R}_x (-180^\circ) \\
+\sigma_y &amp;= -i \hat{R}_y (180^\circ) = i \hat{R}_y (-180^\circ) \\
+\sigma_z &amp;= -i \hat{R}_z (180^\circ) = i \hat{R}_z (-180^\circ)
+\end{aligned}\]</span></p>
+<p>Si por ejemplo aplicamos una rotación de -90 (teniendo en cuenta la
+convención de ángulo negativo) en torno al eje <span class="math inline">\(X\)</span> en un <span class="math inline">\(qubit\)</span> de estado <span class="math inline">\(\basce\)</span>, se obtiene: <span class="math display">\[\hat{R}_x(-90\degree) \basce=
+\begin{bmatrix}
+\cos \left( \frac{-90\degree}{2} \right) &amp; -i \sin \left(
+\frac{-90\degree}{2} \right) \\
+-i \sin \left( \frac{-90\degree}{2} \right) &amp; \cos \left(
+\frac{-90\degree}{2} \right)
+\end{bmatrix}
+\textcolor{gray}{
+\begin{bmatrix}
+    1\\
+    0
+\end{bmatrix}}\]</span> <span class="math display">\[=
+\begin{bmatrix}
+\frac{1}{\sqrt{2}} &amp; i\frac{1}{\sqrt{2}} \\
+i\frac{1}{\sqrt{2}} &amp; \frac{1}{\sqrt{2}}
+\end{bmatrix}
+\textcolor{gray}{
+\begin{bmatrix}
+    1\\
+    0
+\end{bmatrix}}
+=
+\begin{bmatrix}
+    \frac{1}{\sqrt{2}}\\
+    i\frac{1}{\sqrt{2}}
+\end{bmatrix}
+=
+\frac{1}{\sqrt{2}}\left(
+\begin{bmatrix}
+    1\\
+    0
+\end{bmatrix}
++\begin{bmatrix}
+    0\\
+    i
+\end{bmatrix}
+\right)\]</span> <span class="math display">\[=
+\frac{1}{\sqrt{2}}\left(
+\begin{bmatrix}
+    1\\
+    0
+\end{bmatrix}
++i\begin{bmatrix}
+    0\\
+    1
+\end{bmatrix}
+\right)
+=
+\frac{1}{\sqrt{2}}\left(
+\basce+i\basun
+\right)\]</span></p>
+
+<div class="fila"><div class="mini">
+<p> </p>
+</div><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-e5cb2938b4.svg"/></p>
+</div><div class="mini">
+<p class="leyenda">
+<strong>Figura 2.3.</strong> Rotación de 90 entorno al eje <span class="math inline">\(X\)</span> en la esfera de Bloch.
+</p>
+<p><span id="esferadebloch2"></span></p>
+</div></div>
+
+
+
+<p><br/>
+El <span class="math inline">\(qubit\)</span> gira a una posición que
+interseca el eje <span class="math inline">\(Y\)</span> en la superficie
+de la esfera de Bloch. Así como definimos una base para <span class="math inline">\(X\)</span>, la base para <span class="math inline">\(Y\)</span> es <span class="math inline">\(\{|\circlearrowright\rangle,|\circlearrowleft\rangle\}\)</span>.
+Estas operaciones construyen una aritmética rotacional que estudiaremos
+más adelante.</p>
+</section>
+<section data-num="2.1.9" id="estados-de-múltiples-qubits">
+<h2><span class="num">2.1.9</span>Estados de Múltiples <span class="math inline">\(Qubits\)</span></h2>
+<p>En la mecánica cuántica no siempre trabajamos con partículas
+individuales de forma aislada. Matemáticamente, para poder comprender
+los sistemas multipartícula en la mecánica cuántica, es necesario poder
+construir un espacio de Hilbert <span class="math inline">\(H\)</span>
+que sea compuesto de los espacios independientes de Hilbert que están
+asociados con cada partícula individual. La maquinaria requerida para
+hacer esto se llama producto tensorial. Un sistema de <span class="math inline">\(n\)</span>-qubits tiene <span class="math inline">\(2^n\)</span> estados base computacionales
+ortonormales simultáneamente. Colectivamente esto se denota por el ket
+<span class="math inline">\(\vert x_1x_2\ldots x_n\rangle\)</span>;
+<span class="math inline">\(x \in \{0,1\}^n\)</span>. El estado cuántico
+de un sistema de <span class="math inline">\(n\)</span>-qubits es un
+estado de superposición con <span class="math inline">\(2^n\)</span>
+amplitudes de probabilidad <span class="math inline">\((a_x)\)</span>.
+<span class="math display">\[\vert\psi\rangle = \sum_{x\in\{0,1\}^n}
+a_x\vert x\rangle, \text{ donde } \sum_{x\in\{0,1\}^n} \vert a_x\vert^2
+= 1\]</span><br/>
+Consideremos el caso de 2 <span class="math inline">\(qubits\)</span>.
+Supongamos que <span class="math inline">\(H_1\)</span> y <span class="math inline">\(H_2\)</span> son dos espacios de Hilbert (de
+dimensión 2). Podemos poner estos 2 espacios de Hilbert juntos para
+construir un espacio de Hilbert más grande: <span class="math display">\[H=H_1\otimes H_2\]</span> <span class="math inline">\(H\)</span> tendrá dimensión <span class="math inline">\(N_1\cdot N_2=4\)</span>.<br/>
+Un vector de estado que pertenece a <span class="math inline">\(H\)</span> es el producto tensorial de los
+vectores estado que pertenecen a <span class="math inline">\(H_1\)</span> y <span class="math inline">\(H_2\)</span>. Sea <span class="math inline">\(|\psi_1\rangle\in H_1\)</span> y <span class="math inline">\(|\psi_2\rangle\in H_2\)</span>, dos vectores que
+pertenecen a los espacios de Hilbert utilizados para construir <span class="math inline">\(H\)</span>. Podemos construir un vector <span class="math inline">\(|\psi\rangle\in H\)</span> usando el producto
+tensorial: <span class="math display">\[|\psi\rangle=|\psi_1\rangle\otimes|\psi_2\rangle\]</span>
+Nuestros dos qubits pueden definirse como <span class="math inline">\(\vert\psi_1\rangle = a_1\vert 0\rangle + b_1\vert
+1\rangle\)</span> y <span class="math inline">\(\vert\psi_2\rangle =
+a_2\vert 0\rangle + b_2\vert 1\rangle\)</span>. El estado de dos qubits
+que los describe puede escribirse como: <span class="math display">\[\begin{aligned}
+\vert\psi\rangle &amp;= \vert\psi_1\rangle \otimes \vert\psi_2\rangle \\
+&amp;= a_1a_2\vert 00\rangle + a_1b_2\vert 01\rangle + b_1a_2\vert
+10\rangle + b_1b_2\vert 11\rangle
+\end{aligned}\]</span></p>
+<p>Requerimos que este estado sea ortonormal, es decir, <span class="math inline">\(\langle\psi\vert\psi\rangle = 1\)</span>. Por lo
+tanto, inferimos que <span class="math inline">\(\vert a_1a_2\vert^2 +
+\vert a_1b_2\vert^2 + \vert b_1a_2\vert^2 + \vert b_1b_2\vert^2 =
+1\)</span>. Cuando medimos el estado de dos qubits, obtenemos dos bits
+de información <span class="math inline">\(x \in \{0,1\}^2\)</span>. Los
+cuatro posibles autovalores <span class="math inline">\((\lambda_i)\)</span> son los siguientes:</p>
+<div class="fila"><div class="mini">
+<p><span class="math display">\[|00\rangle = \begin{bmatrix} 1 \\ 0
+\end{bmatrix} \otimes \begin{bmatrix} 1 \\ 0 \end{bmatrix} =
+\begin{bmatrix} 1 \\ 0 \\ 0 \\ 0 \end{bmatrix}\]</span></p>
+</div><div class="mini">
+<p><span class="math display">\[|01\rangle = \begin{bmatrix} 1 \\ 0
+\end{bmatrix} \otimes \begin{bmatrix} 0 \\ 1 \end{bmatrix} =
+\begin{bmatrix} 0 \\ 1 \\ 0 \\ 0 \end{bmatrix}\]</span></p>
+</div><div class="mini">
+<p><span class="math display">\[|10\rangle = \begin{bmatrix} 0 \\ 1
+\end{bmatrix} \otimes \begin{bmatrix} 1 \\ 0 \end{bmatrix} =
+\begin{bmatrix} 0 \\ 0 \\ 1 \\ 0 \end{bmatrix}\]</span></p>
+</div><div class="mini">
+<p><span class="math display">\[|11\rangle = \begin{bmatrix} 0 \\ 1
+\end{bmatrix} \otimes \begin{bmatrix} 0 \\ 1 \end{bmatrix} =
+\begin{bmatrix} 0 \\ 0 \\ 0 \\ 1 \end{bmatrix}\]</span></p>
+</div></div>
+
+
+
+</section>
+<section data-num="2.1.10" id="mediciones">
+<h2><span class="num">2.1.10</span>Mediciones</h2>
+<p>Nosotros sabemos que un sistema cuántico puede ser expresado usando
+el principio de superposición como <span class="math inline">\(\left|\psi\right\rangle=\alpha\basun+\beta\basce\)</span>
+en la base computacional. Bajo esta definición, la probabilidad de medir
+el sistema en el estado <span class="math inline">\(\basce\)</span> es
+<span class="math inline">\(|\alpha|^2\)</span> y la probabilidad de
+medir el sistema en el estado <span class="math inline">\(\basun\)</span> es <span class="math inline">\(|\beta|^2\)</span>. Las mediciones son una
+actividad esencial en la computación cuántica y casi siempre se realizan
+al final de la computación. A veces, haremos mediciones durante la
+programación para corregir errores o implementar condicionales
+<strong>if</strong>.<br/>
+En la base computacional, las mediciones se realizarán en el eje <span class="math inline">\(Z\)</span>. Sin embargo, podemos usar otras bases
+o medir varios <span class="math inline">\(qubits\)</span> al mismo
+tiempo. Queda claro que es necesario definir un buen formalismo
+matemático para hacer mediciones cuánticas. Centrémonos primero en las
+mediciones proyectivas (o de Von Neumann) y la descripción de Von
+Neumann del proceso de medición.</p>
+<section id="operadores-de-proyección">
+<h3 class="unnumbered">Operadores de Proyección</h3>
+<p>En la mecánica cuántica, una medición proyectiva es descrita por un
+observable M. El operador M está definido en el mismo espacio de Hilbert
+en el que se observa el sistema. Si los autovalores <span class="math inline">\(m\)</span> son los posibles resultados de la
+medición, entonces podemos escribir el operador M como: <span class="math display">\[M=\sum_m mP_m\]</span> Donde <span class="math inline">\(\{P_m\}\)</span> es el conjunto completo de
+proyectores ortogonales en el espacio propio de <span class="math inline">\(M\)</span>, cada <span class="math inline">\(P_m\)</span> corresponde a un resultado posible de
+la medición. Asumiendo que el estado del sistema es <span class="math inline">\(|\psi\rangle\)</span> antes de la medición,
+entonces tenemos los siguientes axiomas:</p>
+</section>
+<section id="axioma-1---postulado-de-completitud">
+<h3 class="unnumbered">Axioma 1 - Postulado de Completitud</h3>
+<p>La probabilidad total de todas las mediciones proyectivas suma 1, es
+decir, <span class="math inline">\(\sum_m P_m=I\)</span>. Aquí, <span class="math inline">\(I\)</span> representa la matriz identidad.</p>
+</section>
+<section id="axioma-2---regla-de-born">
+<h3 class="unnumbered">Axioma 2 - Regla de Born</h3>
+<p>La probabilidad de observar cierta medida <span class="math inline">\(m\)</span> es <span class="math inline">\(p(m)=\langle\psi|P_m|\psi\rangle\)</span>,
+demostrando esto para un estado <span class="math inline">\(|\psi\rangle=\alpha\basce+\beta\basun\)</span>:
+<span class="math display">\[\begin{aligned}
+  \textcolor{gray}{\langle0|}\psi\rangle &amp;=
+\textcolor{gray}{\langle0|}\left(\alpha\basce+\beta\basun\right)\\
+&amp;=\alpha\textcolor{gray}{\langle0}\basce+\beta\textcolor{gray}{\langle0}\basun
+\\&amp;=\alpha
+\end{aligned}\]</span></p>
+<p>A partir de esto podemos escribir la probabilidad de encontrar el
+sistema en el estado <span class="math inline">\(\basce\)</span> como:
+<span class="math display">\[\begin{aligned}
+\hspace{-0.52cm}
+p(0) &amp;= |\textcolor{gray}{\langle0|}\psi\rangle|^2 \\
+&amp;=
+\textcolor{gray}{\langle0|}\psi\rangle^*\textcolor{gray}{\langle0|}\psi\rangle
+\\
+&amp;= \langle\psi\basce\textcolor{gray}{\langle0|}\psi\rangle \\
+&amp;= \langle\psi|P_0|\psi\rangle
+\end{aligned}\]</span> Aprovecho para mencionar a los <span class="math inline">\(\mathbf{Qudits}\)</span> que son una superposición
+no de 2 estados como los <span class="math inline">\(qubits\)</span>,
+sino de <span class="math inline">\(d\)</span> estados, que no tienen
+mucha relevancia en este trabajo.</p>
+</section>
+<section id="axioma-3---postulado-de-proyección">
+<h3 class="unnumbered">Axioma 3 - Postulado de Proyección</h3>
+<p>La medición hace que el sistema colapse en un nuevo estado, que es
+una proyección normalizada del <span class="math inline">\(ket\)</span>
+del sistema original en el <span class="math inline">\(ket\)</span>
+correspondiente a la medición. El estado <span class="math inline">\(|\psi\rangle\)</span> inmediatamente después de
+ser medido colapsa en: <span class="math display">\[|\psi'\rangle=\frac{P_m|\psi\rangle}{\sqrt{p(m)}}\]</span>
+Consideremos un sistema cuántico de dos niveles (como un <span class="math inline">\(qubit\)</span>), con estados base <span class="math inline">\(\basce\)</span> y <span class="math inline">\(\basun\)</span>. Supongamos que el estado inicial
+del sistema es: <span class="math display">\[\left|\psi\right\rangle=\alpha\basun+\beta\basce\]</span>
+Donde <span class="math inline">\(\alpha\)</span> y <span class="math inline">\(\beta\)</span> son amplitudes complejas que
+cumplen <span class="math inline">\(|\alpha|^2+|\beta|^2=1\)</span>.<br/>
+El proyector sobre el estado <span class="math inline">\(\basce\)</span>
+es <span style="color:#6b6b6b"><span class="math inline">\(P_0=|0\rangle\langle0|\)</span></span>, aplicando
+<span class="math inline">\(P_0\)</span> al estado <span class="math inline">\(|\psi\rangle\)</span>: <span class="math display">\[P_0|\psi\rangle=\textcolor{gray}{|0\rangle\langle0|}\left(\alpha\basun+\beta\basce\right)=\alpha\basce\]</span>
+El proyector <span class="math inline">\(P_0\)</span> actúa sobre el
+estado <span class="math inline">\(|\psi\rangle\)</span> para “extraer”
+la componente del estado que está en el subespacio correspondiente al
+resultado <span class="math inline">\(\basce\)</span>. Sin embargo,
+<span class="math inline">\(P_0|{\psi}\rangle\)</span> no está
+normalizado (es decir, no tiene norma 1), por lo que debemos
+normalizarlo para obtener un estado cuántico válido.<br/>
+Sabemos que la probabilidad de obtener <span class="math inline">\(\basce\)</span> es: <span class="math display">\[P_0=\langle\psi|P_0|\psi\rangle=||P_0|\psi\rangle||^2=|\alpha|^2\]</span></p>
+<p>Por lo que el estado normalizado se puede expresar como: <span class="math display">\[|\psi_0\rangle=\frac{P_0|\psi\rangle}{||P_0|\psi\rangle||}=\frac{P_0|\psi\rangle}{\sqrt{p(0)}}=\frac{\alpha\basce}{|\alpha|}=e^{i\omega}\basce\]</span>
+Donde <span class="math inline">\(e^{i\omega}\)</span> es una fase
+global, no tiene significado físico y puede ignorarse. Por lo tanto, el
+estado colapsado es simplemente <span class="math inline">\(\basce\)</span>.</p>
+<div class="fila"><div class="mini">
+<div class="fila"><div class="mini">
+<p> </p>
+</div><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-b871b55cb0.svg"/></p>
+</div><div class="mini">
+<p class="leyenda">
+<strong>Figura 2.4.</strong> Decimos que <span class="math inline">\(|{\psi_0}\rangle\)</span> es una proyección
+normalizada porque el proyector <span class="math inline">\(P_0\)</span>
+“proyecta” el estado original <span class="math inline">\(|{\psi}\rangle\)</span> en el subespacio
+correspondiente al resultado <span class="math inline">\(\basce\)</span>. Esto significa que <span class="math inline">\(P_0|{\psi}\rangle\)</span> es la componente de
+<span class="math inline">\(|{\psi}\rangle\)</span> que está alineada
+con el subespacio definido por <span class="math inline">\(P_0\)</span>.
+Para graficar esta proyección en la esfera de Bloch, recoerdar que el
+coeficiente complejo <span class="math inline">\(\alpha=\cos\frac{\theta}{2}\)</span>.
+</p>
+<p><span id="esferadebloch3"></span></p>
+</div></div>
+
+
+</div><div class="mini">
+<div class="fila"><div class="mini">
+<p> </p>
+</div><div class="mini">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-9b47eaa121.svg"/></p>
+</div><div class="mini">
+<p class="leyenda">
+<strong>Figura 2.5.</strong> En caso de que busquemos hacer una
+medición en la base polar <span class="math inline">\(\{|+\rangle,|-\rangle\}\)</span> como en el caso
+anterior, usamos los proyectores <span class="math inline">\(P_-\)</span> y <span class="math inline">\(P_+\)</span>. La figura corresponde a <span class="math inline">\(|\psi_+\rangle\)</span>, una proyección
+normalizada del estado original <span class="math inline">\(|\psi\rangle\)</span> en el subespacio
+correspondiente al resultado <span class="math inline">\(|+\rangle\)</span>. Notar, que la <span class="math inline">\(\phi\)</span> es la fase relativa entre los
+componentes <span class="math inline">\(\basce\)</span> y <span class="math inline">\(\basun\)</span>, que a diferencia de la fase
+global <span class="math inline">\(\omega\)</span>, si tiene un
+significado físico, ya que afecta las mediciones del estado <span class="math inline">\(|\psi\rangle\)</span> en bases diferentes a la
+base computacional, por ejemplo, si <span class="math inline">\(\phi=0\)</span> el estado será <span class="math inline">\(\basmas\)</span> y si <span class="math inline">\(\phi=\pi\)</span> el estado será <span class="math inline">\(\basmen\)</span>.
+</p>
+<p><span id="esferadebloch4"></span></p>
+</div></div>
+
+
+</div></div>
+
+<p>Las mediciones proyectivas se pueden repetir. Es decir, el resultado
+de una medición proyectiva es determinista (a esto llamamos colapso de
+la función de onda). Después de la primera medición, el estado colapsa
+a: <span class="math display">\[|\psi_0\rangle =
+\frac{P_0|\psi\rangle}{\sqrt{p(0)}}.\]</span></p>
+<p><span class="math inline">\(P_0\)</span> es un proyector, así que
+cumple <span class="math inline">\(P_0^2 = P_0\)</span> (es
+idempotente). Si inmediatamente después realizas la misma medición,
+aplicar <span class="math inline">\(P_0\)</span> a <span class="math inline">\(|\psi_0\rangle\)</span> no cambia el estado, ya
+que:</p>
+<p><span class="math display">\[P_0|\psi_0\rangle =
+P_0\left(\frac{P_0|\psi\rangle}{\sqrt{\langle\psi|P_0|\psi\rangle}}\right)
+= \frac{P_0^2|\psi\rangle}{\sqrt{\langle\psi|P_0|\psi\rangle}} =
+\frac{P_0|\psi\rangle}{\sqrt{\langle\psi|P_0|\psi\rangle}} =
+|\psi_0\rangle.\]</span></p>
+<p>El estado <span class="math inline">\(|\psi_0\rangle\)</span> ya está
+en el subespacio definido por <span class="math inline">\(P_0\)</span>,
+así que aplicar <span class="math inline">\(P_0\)</span> a <span class="math inline">\(|\psi_0\rangle\)</span> no tiene efecto. Por lo
+tanto, la segunda medición siempre dará el mismo resultado <span class="math inline">\(\basce\)</span> con certeza, demostrando que las
+mediciones proyectivas son repetibles. Sin embargo, las mediciones
+repetidas no tienen mucha importancia en la computación cuántica. En la
+computación cuántica, por lo general, no estamos interesados en el
+estado posterior a la medición del sistema. Los algoritmos cuánticos se
+ocupan principalmente de las probabilidades de los resultados de las
+mediciones.</p>
+</section>
+<section id="axioma-4">
+<h3 class="unnumbered">Axioma 4</h3>
+<p>El valor promedio de una medida es: <span class="math display">\[\begin{aligned}
+\langle M\rangle&amp;=\sum_m m\ p(m) \\
+&amp;=\sum_mm\ \langle\psi|P_m|\psi\rangle=\left\langle\psi|\sum_m
+mP_m|\psi\right\rangle\\
+&amp;=\langle\psi|M|\psi\rangle
+\end{aligned}\]</span> Con esta definición, podemos encontrar la
+desviación estándar de los valores observados: <span class="math display">\[{\sigma_M}^2=\Delta M^2=\langle
+M^2\rangle-\langle M\rangle^2\]</span></p>
+</section>
+<section id="mediciones-en-sistemas-de-múltiples-textbfqubits">
+<h3 class="unnumbered">Mediciones en Sistemas de Múltiples <span class="math inline">\(\textbf{Qubits}\)</span></h3>
+<p>En un sistema de dos o más <span class="math inline">\(qubits\)</span>, los <span class="math inline">\(qubits\)</span> están correlacionados, y la
+información se almacena a través de todos los <span class="math inline">\(qubits\)</span> simultáneamente. Se necesita una
+medición conjunta de los <span class="math inline">\(qubits\)</span>
+para revelar la información. En el caso de un solo <span class="math inline">\(qubit\)</span>: <span class="math display">\[\begin{aligned}
+|\psi\rangle &amp;=|\psi_1\rangle\otimes|\psi_2\rangle\\
+&amp;=a_1a_2|00\rangle+a_1b_2|01\rangle+b_1a_2|10\rangle+b_1b_2|11\rangle\\
+&amp;=\alpha|00\rangle+\beta|01\rangle+\gamma|10\rangle+\delta|11\rangle
+\end{aligned}\]</span> La probabilidad de medir un autovalor está dada
+por la regla de Born: <span class="math display">\[p_i=|\langle\lambda_i|\psi\rangle|^2\]</span>
+Donde <span class="math inline">\(\lambda_i\)</span> es uno de los
+posibles 4 autoestados. Mediante una analogía con la medición de un solo
+qubit, podemos definir un conjunto completo de cuatro operadores de
+medición para cada uno de los estados contenidos en los vectores ket de
+esta ecuación. <span class="math display">\[\begin{aligned}
+P_{00}=|00\rangle\langle00|\quad\quad P_{01}=|01\rangle\langle01|\\
+P_{10}=|10\rangle\langle10|\quad\quad P_{11}=|11\rangle\langle11|
+\end{aligned}\]</span><br/>
+Los operadores de medición deben ser capaces de proyectar a todos los
+estados consistentes con la medición. Es decir, es posible medir solo
+uno de los <span class="math inline">\(qubits\)</span> por separado, en
+esa situación, el estado del <span class="math inline">\(qubit\)</span>
+medido colapsa en la base computacional y los otros <span class="math inline">\(qubits\)</span> continúan estando en un estado de
+superposición, el operador que mide el primer <span class="math inline">\(qubit\)</span> en el estado <span class="math inline">\(|0\rangle\)</span>, debe tener proyectores para
+los estados <span class="math inline">\(|00\rangle\)</span> y <span class="math inline">\(|01\rangle\)</span>. Estos operadores se definen
+como: <span class="math display">\[P^{(0)}_0=P_{00}+P_{01}=|0\rangle\langle0|\otimes|0\rangle\langle0|+|0\rangle\langle0|\otimes|1\rangle\langle1|\]</span><br/>
+<span class="math display">\[\begin{aligned}
+=&amp;|0\rangle\langle0|\otimes\left(|0\rangle\langle0|+|1\rangle\langle1|\right)\\
+=&amp;|0\rangle\langle0|\otimes \mathbf{I}
+\end{aligned}\]</span><br/>
+<span class="math display">\[P^{(0)}_1=P_{10}+P_{11}=|1\rangle\langle1|\otimes|0\rangle\langle0|+|1\rangle\langle1|\otimes|1\rangle\langle1|\]</span><br/>
+<span class="math display">\[\begin{aligned}
+=&amp;|1\rangle\langle1|\otimes\left(|0\rangle\langle0|+|1\rangle\langle1|\right)\\
+=&amp;|1\rangle\langle1|\otimes \mathbf{I}
+\end{aligned}\]</span><br/>
+Ahora hemos definido los proyectores que pueden medir un sistema de
+múltiples <span class="math inline">\(qubits\)</span>. Hemos usado una
+notación <span class="math inline">\({P_m^{(j)}}\)</span>, donde <span class="math inline">\(m\)</span> denota el resultado de la medición, y
+<span class="math inline">\(j\)</span> denota el <span class="math inline">\(qubit\)</span> sobre el que opera el operador. El
+primer <span class="math inline">\(qubit\)</span> se denomina q[0]. Este
+esquema de numeración está en línea con los lenguajes de programación
+que se usan actualmente. Entonces, la probabilidad de medir un <span class="math inline">\(|0\rangle\)</span> en el primer <span class="math inline">\(qubit\)</span> está dada por la suma de las
+probabilidades de <span class="math inline">\(|00\rangle\)</span> y
+<span class="math inline">\(|01\rangle\)</span>: <span class="math display">\[p_1(0)=p(00)+p(01)=|\alpha|^2+|\beta|^2\]</span>
+o usando los proyectores: <span class="math display">\[\begin{aligned}
+p(0)^{(0)}&amp;=\langle\psi|P_0^{(0)}|\psi\rangle\\
+&amp;=(\alpha^*\langle00|+\beta^*\langle01|+\gamma\langle10|+\delta^*\langle11|)(|0\rangle\langle0|\otimes
+\mathbf{I})(\alpha|00\rangle+\beta|01\rangle+\gamma|10\rangle+\delta|11\rangle)\\
+&amp;=(\alpha^*\langle00|+\beta^*\langle01|+\gamma\langle10|+\delta^*\langle11|)(\alpha|00\rangle+\beta|01\rangle)=|\alpha|^2+|\beta|^2
+\end{aligned}\]</span> Tal medición parcial del sistema resulta en un
+<strong>nuevo estado de superposición</strong>. Además, debemos
+normalizar el nuevo estado de superposición, ya que la suma de los
+cuadrados de las amplitudes ya no es 1. <span class="math display">\[\begin{aligned}
+|\psi_0^{(0)}\rangle &amp;\rightarrow
+\frac{P_0^{(0)}\psi}{\sqrt{\langle\psi | P_0^{(0)} | \psi\rangle}}\\
+&amp;= \frac{(|0\rangle\langle 0| \otimes I)(\alpha|00\rangle +
+\beta|01\rangle + \gamma|10\rangle + \delta|11\rangle)}{\sqrt{|\alpha|^2
++ |\beta|^2}}\\
+&amp;=
+\frac{\alpha|00\rangle+\beta|01\rangle}{\sqrt{|\alpha|^2+|\beta|^2}}
+\end{aligned}\]</span> De manera similar, la probabilidad de medir 1 en
+el primer <span class="math inline">\(qubit\)</span> es: <span class="math display">\[p_1(1)=p(10)+p(11)=|\gamma|^2+|\delta|^2\]</span>
+Y el nuevo estado de superposición, será: <span class="math display">\[|\psi_1^{(0)}\rangle=
+\frac{\gamma|10\rangle+\delta|11\rangle}{\sqrt{|\gamma|^2+|\delta|^2}}\]</span>
+Por lo tanto, cuando medimos el primer <span class="math inline">\(qubit\)</span> en el estado <span class="math inline">\(|0\rangle\)</span>, la probabilidad de que el
+sistema esté en estados <span class="math inline">\(|10\rangle\)</span>
+y <span class="math inline">\(|11\rangle\)</span>, ya no existe.</p>
+</section>
+<section id="medidor">
+<h3 class="unnumbered">Medidor</h3>
+<div class="fila"><div class="mini">
+<p>Von Neumann propuso un procedimiento para medir sistemas cuánticos.
+Para medir un observable <span class="math inline">\(Q\)</span> de un
+sistema cuántico <span class="math inline">\(S\)</span>, lo ponemos en
+proximidad con un medidor M y permitimos que interactúen linealmente. En
+el momento de la medición, asumimos que el sistema está en un estado de
+superposición <span class="math inline">\(|\psi\rangle=\sum_ia_i|x_i\rangle\)</span>, donde
+<span class="math inline">\(|x_i\rangle\)</span> son los vectores
+propios de <span class="math inline">\(Q\)</span>, y el medidor está en
+estado <span class="math inline">\(|m\rangle\)</span>. Asociamos a cada
+estado del <span class="math inline">\(qubit\)</span> un estado de
+medición, el medidor es un dispositivo macroscópico que interactúa con
+el sistema para “traducir” la información del <span class="math inline">\(qubit\)</span>, el estado compuesto del sistema
+<span class="math inline">\(S + M\)</span> está dado por el producto
+tensorial <span class="math inline">\(\sum_ia_i|x_i\rangle\otimes|m\rangle\)</span>, y
+los posibles resultados de la medición son <span class="math inline">\(q_i\)</span>. Cuando dotamos al medidor de los
+posibles <span class="math inline">\(q_i\)</span>, el estado del sistema
+es <span class="math inline">\(\sum_i
+a_i|x_i\rangle\otimes|m_i\rangle\)</span>, donde los <span class="math inline">\(m_i\)</span> son vectores ortonormales, es decir,
+<span class="math inline">\(a\basce|m_0\rangle+b\basun|m_1\rangle\)</span>.<br/>
+Debido al proceso de medición, donde obtenemos un <span class="math inline">\(|m_i\rangle\)</span> en específico, el sistema
+“colapsa” del estado <span class="math inline">\(\sum_ia_i|x_i\rangle\otimes|m\rangle\)</span> al
+estado <span class="math inline">\(|x_i\rangle\otimes|m_i\rangle\)</span>, para algún
+<span class="math inline">\(i\)</span>.<br/>
+Este procedimiento se hace porque no podemos “medir” de forma directa un
+<span class="math inline">\(qubit\)</span>, no podemos observarlo sin
+perturbarlo, primero es necesario asociarlo con un instrumento (medidor)
+que nos permita obtener un <span class="math inline">\(|m_i\rangle\)</span> que corresponda a un <span class="math inline">\(|x_i\rangle\)</span>.</p>
+</div><div class="mini">
+<p><img alt="" decoding="async" loading="lazy" src="../img/tesis/Imagenes_meddd.png"/></p>
+<p class="leyenda">
+<strong>Figura 2.6.</strong> Procedimiento para medir un sistema
+cuántico.
+</p>
+<p><span id="fig-enter-label1"></span></p>
+</div></div>
+
+</section>
+<section id="medida-de-valor-de-operador-positivo-povm">
+<h3 class="unnumbered">Medida de Valor de Operador Positivo (POVM)</h3>
+<p>En mecánica cuántica, una medición no es determinista: el resultado
+depende de las probabilidades asociadas al estado cuántico. Un POVM
+describe estas probabilidades a través de los operadores <span class="math inline">\(E_i\)</span>, donde cada <span class="math inline">\(E_i\)</span> está asociado a un posible resultado
+de la medición. La probabilidad de obtener el resultado <span class="math inline">\(i\)</span> al medir un estado <span class="math inline">\(\rho\)</span> esta dada por: <span class="math display">\[p(i)=Tr(E_i\rho)\]</span> Esto significa que los
+POVMs capturan las estadísticas de la medición sin especificar cómo el
+estado colapsa después de la medición. Esto es útil cuando solo nos
+interesa la distribución de probabilidades de los resultados, como en
+algoritmos cuánticos donde la medición se realiza al final del circuito.
+Sea <span class="math inline">\(A_m=M_m^\dagger M_m\)</span> y que
+cumple 2 condiciones: <span class="math inline">\(\langle\psi
+|E_i|\psi\rangle \geq 0 \  \forall\ i\)</span> (todos los valores
+propios de <span class="math inline">\(E_i\)</span> son no negativos), y
+<span class="math inline">\(\sum_i E_i = \mathbb{I}\)</span>. Entonces
+al conjunto completo <span class="math inline">\(\{A_m\}\)</span> se le
+conoce como POVM.</p>
+</section>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Feynman2022" role="listitem">
+Feynman, y Leighton. 2022. <em>Lecciones de física de Feynman. III.
+Mecánica cuántica</em>. Madrid: Alianza Editorial.
+</div><div class="csl-entry" id="ref-Kasirajan2021" role="listitem">
+Kasirajan, y Venkateswaran. 2021. <em>Fundamentals of Quantum Computing:
+Theory and Practice</em>. Springer International Publishing. <a href="https://doi.org/10.1007/978-3-030-63689-0">https://doi.org/10.1007/978-3-030-63689-0</a>.
+</div><div class="csl-entry" id="ref-McMahon2007" role="listitem">
+McMahon, y David. 2007. <em>Quantum Computing Explained</em>. Wiley. <a href="https://doi.org/10.1002/9780470181386">https://doi.org/10.1002/9780470181386</a>.
+</div><div class="csl-entry" id="ref-Pena2014" role="listitem">
+Peña, Luis de la. 2014. <em>Introducci<span>ó</span>n a la
+mec<span>á</span>nica cu<span>á</span>ntica</em>. Fondo de Cultura
+Econ<span>ó</span>mica.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="../mecanica-cuantica.html"><small>Volver</small><span>Mecánica cuántica</span></a><a class="sig" href="ising.html"><small>Siguiente</small><span>Modelo de Ising clásico y cuántico</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#el-espacio-de-hilbert"><b>2.1.1</b>El Espacio de Hilbert</a></li><li class="t2"><a href="#nuestra-mesa-de-trabajo"><b>2.1.2</b>Nuestra mesa de trabajo</a></li><li class="t2"><a href="#evolución-temporal"><b>2.1.3</b>Evolución temporal</a></li><li class="t2"><a href="#evolución---la-fase-de-los-qubits"><b>2.1.4</b>Evolución - La fase de los \(Qubits\)</a></li><li class="t2"><a href="#rotaciones---prescripción-de-feynman"><b>2.1.5</b>Rotaciones - Prescripción de Feynman</a></li><li class="t2"><a href="#aparato-stern-gerlach">Aparato Stern-Gerlach</a></li><li class="t2"><a href="#sistema-de-2-niveles"><b>2.1.6</b>Sistema de 2 niveles</a></li><li class="t2"><a href="#grupo-su2">Grupo SU(2)</a></li><li class="t3"><a href="#definición">Definición</a></li><li class="t3"><a href="#parametrización-explícita-y-la-fibración-de-hopf">Parametrización explícita y la fibración de
+Hopf</a></li><li class="t3"><a href="#el-álgebra-de-lie-mathfraksu2-los-generadores">El álgebra de Lie \(\mathfrak{su}(2)\) : los generadores</a></li><li class="t3"><a href="#de-la-álgebra-al-grupo-el-operador-de-rotación">De la álgebra al grupo: el operador de
+rotación</a></li><li class="t3"><a href="#el-homomorfismo-con-so3-por-qué-su2-es-una-doble-cubierta">El homomorfismo con SO(3): por qué SU(2) es una
+“doble cubierta”</a></li><li class="t2"><a href="#esfera-de-bloch"><b>2.1.7</b>Esfera de Bloch</a></li><li class="t2"><a href="#rotación-de-qubits"><b>2.1.8</b>Rotación de \(Qubits\)</a></li><li class="t2"><a href="#puerta-x-de-pauli">Puerta \(X\) de
+Pauli</a></li><li class="t2"><a href="#puerta-y-de-pauli">Puerta \(Y\) de
+Pauli</a></li><li class="t2"><a href="#puerta-z-de-pauli">Puerta \(Z\) de
+Pauli</a></li><li class="t2"><a href="#puerta-h-de-hadamard">Puerta \(H\) de
+Hadamard</a></li><li class="t2"><a href="#operador-de-rotación-hatr">Operador de Rotación \(\hat{R}\)</a></li><li class="t2"><a href="#estados-de-múltiples-qubits"><b>2.1.9</b>Estados de Múltiples \(Qubits\)</a></li><li class="t2"><a href="#mediciones"><b>2.1.10</b>Mediciones</a></li><li class="t3"><a href="#operadores-de-proyección">Operadores de Proyección</a></li><li class="t3"><a href="#axioma-1---postulado-de-completitud">Axioma 1 - Postulado de Completitud</a></li><li class="t3"><a href="#axioma-2---regla-de-born">Axioma 2 - Regla de Born</a></li><li class="t3"><a href="#axioma-3---postulado-de-proyección">Axioma 3 - Postulado de Proyección</a></li><li class="t3"><a href="#axioma-4">Axioma 4</a></li><li class="t3"><a href="#mediciones-en-sistemas-de-múltiples-textbfqubits">Mediciones en Sistemas de Múltiples \(\textbf{Qubits}\)</a></li><li class="t3"><a href="#medidor">Medidor</a></li><li class="t3"><a href="#medida-de-valor-de-operador-positivo-povm">Medida de Valor de Operador Positivo (POVM)</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

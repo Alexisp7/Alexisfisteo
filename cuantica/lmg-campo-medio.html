@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modelo LMG: campo medio y puntos críticos — Mecánica cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Modelo LMG: campo medio y puntos críticos — Partes 4 y 4b: estados coherentes de espín, Hessiano, ramas y energía basal."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Mecánica cuántica">
+      <a class="ts-curso-t" href="../mecanica-cuantica.html">Mecánica cuántica</a>
+      <ol><li><a href="fundamentos.html"><b>2.1</b><span>Fundamentos de mecánica cuántica</span></a></li><li><a href="ising.html"><b>2.2</b><span>Modelo de Ising clásico y cuántico</span></a></li><li><a href="entrelazamiento.html"><b>2.3</b><span>Entrelazamiento y su cuantificación</span></a></li><li><a href="lmg-hamiltoniano.html"><b>2.4.1–3</b><span>Modelo LMG: origen, Hamiltoniano y estados de Dicke</span></a></li><li aria-current="page"><a href="lmg-campo-medio.html"><b>2.4.4–5</b><span>Modelo LMG: campo medio y puntos críticos</span></a></li><li><a href="lmg-termodinamica.html"><b>2.4.6</b><span>Modelo LMG: física estadística</span></a></li><li><a href="lmg-solucion-exacta.html"><b>2.4.7–8</b><span>Modelo LMG: solución exacta y bipartición</span></a></li><li><a href="lmg-parametros.html"><b>2.4.9</b><span>Modelo LMG: elección de parámetros</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Mecánica cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../mecanica-cuantica.html">Mecánica cuántica</a><i>·</i><span>2.4.4–5</span></p>
+        <h1>Modelo LMG: campo medio y puntos críticos</h1>
+        <p class="ts-lema">Partes 4 y 4b: estados coherentes de espín, Hessiano, ramas y energía basal.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="2.4.4" id="parte-4-aproximación-de-campo-medio-estados-coherentes-de-espín">
+<h2><span class="num">2.4.4</span>Parte 4 — Aproximación de campo medio: estados coherentes de
+espín</h2>
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-665f2a7b76.svg"/></p>
+</div>
+<section id="de-la-esfera-de-bloch-de-un-qubit-a-la-esfera-de-bloch-colectiva">
+<h3 class="unnumbered">De la esfera de Bloch de un qubit a la esfera de
+Bloch colectiva</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> En la sección <em>Esfera de
+Bloch</em> de este mismo capítulo se mostró que el estado de un único
+qubit puede escribirse, salvo fase global, como <span class="math inline">\(\ket{\theta,\phi}=\cos\frac{\theta}{2}\ket{0}+e^{i\phi}\sin\frac{\theta}{2}\ket{1}\)</span>,
+un punto sobre la esfera de radio <span class="math inline">\(1\)</span>. La pregunta natural es si existe un
+objeto análogo para el espín colectivo <span class="math inline">\(\vec
+J\)</span> del sector <span class="math inline">\(J=N/2\)</span>
+construido en la Parte 3. La respuesta son los <strong>estados
+coherentes de espín</strong> (SCS, por sus siglas en inglés), definidos
+como la rotación del estado de peso máximo: <span class="math display">\[\ket{\theta,\phi} \;=\; e^{-i\phi
+J_z}\,e^{-i\theta J_y}\,\ket{J,J}.\]</span> Esta definición generaliza
+literalmente la del qubit individual, reemplazando el operador de
+rotación de un solo espín por el operador de rotación colectivo
+construido con <span class="math inline">\(J_y,J_z\)</span> (Parte 2).
+Lo notable –y la razón por la que estos estados son el punto de partida
+natural de una aproximación de campo medio– es que <span class="math inline">\(\ket{\theta,\phi}\)</span> tiene una forma de
+<strong>producto</strong>: puede demostrarse (rotando cada uno de los
+<span class="math inline">\(N\)</span> factores por separado, ya que
+<span class="math inline">\(J_y=\frac12\sum_i\sigma_i^y\)</span> actúa
+como una rotación idéntica simultánea sobre cada partícula) que <span class="math display">\[\ket{\theta,\phi} \;=\;
+\bigotimes_{i=1}^{N}\left(\cos\frac{\theta}{2}\ket{\uparrow}_i+e^{i\phi}\sin\frac{\theta}{2}\ket{\downarrow}_i\right),\]</span>
+es decir, <strong>los <span class="math inline">\(N\)</span> espines
+individuales apuntan todos en la misma dirección</strong> <span class="math inline">\(\hat
+n(\theta,\phi)=(\sin\theta\cos\phi,\sin\theta\sin\phi,\cos\theta)\)</span>
+de la esfera de Bloch de un qubit. Esta es la propiedad clave: al ser un
+producto tensorial sin correlaciones entre partículas, <span class="math inline">\(\ket{\theta,\phi}\)</span> tiene entrelazamiento
+exactamente nulo para cualquier <span class="math inline">\((\theta,\phi)\)</span>. Por eso decimos que los
+SCS son los estados “más clásicos” posibles del espín colectivo, y por
+eso son el ansatz natural de una aproximación de campo medio: el campo
+medio, por construcción, ignora las correlaciones cuánticas entre
+partículas.</p>
+</section>
+<section id="valores-esperados-de-los-operadores-colectivos">
+<h3 class="unnumbered">Valores esperados de los operadores
+colectivos</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Para construir la energía
+clásica necesitamos <span class="math inline">\(\bra{\theta,\phi}H_{LMG}\ket{\theta,\phi}\)</span>.
+Como cada factor del producto apunta en la dirección <span class="math inline">\(\hat n\)</span>, el valor esperado de un solo
+espín es <span class="math inline">\(\bra{\theta,\phi}\sigma_i^\alpha\ket{\theta,\phi}=\hat
+n_\alpha\)</span> para cada <span class="math inline">\(i\)</span>, y
+por lo tanto: <span class="math display">\[\bra{\theta,\phi}J_\alpha\ket{\theta,\phi} =
+\frac12\sum_{i=1}^N \hat n_\alpha = J\,\hat n_\alpha, \qquad J=\frac
+N2.\]</span> Para <span class="math inline">\(J_\alpha^2=\frac14\sum_{i,j}\sigma_i^\alpha\sigma_j^\alpha\)</span>
+debemos distinguir los términos <span class="math inline">\(i=j\)</span>
+(que dan <span class="math inline">\((\sigma_i^\alpha)^2=\mathbb
+I\)</span>) de los términos <span class="math inline">\(i\neq
+j\)</span>, que al ser un estado producto <em>sin correlaciones</em>
+factorizan exactamente: <span class="math inline">\(\bra{\theta,\phi}\sigma_i^\alpha\sigma_j^\alpha\ket{\theta,\phi}=\hat
+n_\alpha^2\)</span> para <span class="math inline">\(i\ne j\)</span>.
+Esto da <span class="math display">\[\bra{\theta,\phi}J_\alpha^2\ket{\theta,\phi} =
+\frac{N}{4} + \frac{N(N-1)}{4}\hat n_\alpha^2 \;\xrightarrow[N\gg1]{}\;
+J^2\hat n_\alpha^2,\]</span> donde en el último paso nos quedamos solo
+con el término dominante en <span class="math inline">\(N\)</span> (el
+término <span class="math inline">\(N/4\)</span> es subdominante frente
+a <span class="math inline">\(N^2\hat n_\alpha^2/4\)</span> cuando <span class="math inline">\(N\)</span> es grande). Esta aproximación
+–quedarnos con el orden dominante en <span class="math inline">\(N\)</span>– es, precisamente, lo que define a una
+aproximación de <strong>campo medio</strong>: es exacta en el límite
+termodinámico <span class="math inline">\(N\to\infty\)</span> y
+aproximada para <span class="math inline">\(N\)</span> finito, con un
+error relativo de orden <span class="math inline">\(1/N\)</span>.</p>
+</section>
+<section id="energía-clásica-y-su-minimización">
+<h3 class="unnumbered">Energía clásica y su minimización</h3>
+<p>Sustituyendo <span class="math inline">\(\hat
+n_x=\sin\theta\cos\phi\)</span>, <span class="math inline">\(\hat
+n_y=\sin\theta\sin\phi\)</span>, <span class="math inline">\(\hat
+n_z=\cos\theta\)</span> en <span class="math inline">\(H_{LMG}=-\frac{\lambda}{N}(J_x^2+\gamma
+J_y^2)-hJ_z\)</span>, y usando <span class="math inline">\(J=N/2\)</span>, obtenemos la <strong>energía
+clásica por espín</strong> <span class="math inline">\(\varepsilon(\theta,\phi)\equiv\bra{\theta,\phi}H_{LMG}\ket{\theta,\phi}/N\)</span>:
+<span id="eq:mf-energy"></span><span class="math display">\[\varepsilon(\theta,\phi) =
+-\frac{\lambda}{4}\sin^2\theta\left(\cos^2\phi+\gamma\sin^2\phi\right) -
+\frac{h}{2}\cos\theta.
+\tag{2.18}\]</span> Minimizamos primero sobre <span class="math inline">\(\phi\)</span>: como <span class="math inline">\(\cos^2\phi+\gamma\sin^2\phi=1-(1-\gamma)\sin^2\phi\)</span>,
+y en el rango físico <span class="math inline">\(\gamma\le1\)</span>
+fijado en la Parte 2 se cumple <span class="math inline">\(1-\gamma\ge0\)</span>, esta expresión se maximiza
+(y por lo tanto <span class="math inline">\(\varepsilon\)</span> se
+minimiza, gracias al signo global negativo) en <span class="math inline">\(\phi=0\)</span> o <span class="math inline">\(\phi=\pi\)</span>, independientemente del valor de
+<span class="math inline">\(\gamma\)</span>. Este es un resultado que
+vale la pena señalar explícitamente: <strong>la posición del mínimo en
+<span class="math inline">\(\phi\)</span> no depende de la anisotropía
+<span class="math inline">\(\gamma\)</span></strong> a este orden; <span class="math inline">\(\gamma\)</span> solo afecta correcciones de tamaño
+finito más allá del campo medio, tal como reportan <a href="#ref-Dusuel2004">Dusuel y Vidal</a> (2004) en su cálculo de
+exponentes críticos<sup>8</sup>. Fijando <span class="math inline">\(\phi=0\)</span> sin pérdida de generalidad, la
+energía se reduce a una función de una sola variable: <span class="math display">\[\varepsilon(\theta) =
+-\frac{\lambda}{4}\sin^2\theta - \frac{h}{2}\cos\theta.\]</span>
+Derivando e igualando a cero: <span class="math display">\[\frac{d\varepsilon}{d\theta} =
+-\frac{\lambda}{2}\sin\theta\cos\theta + \frac{h}{2}\sin\theta =
+\frac{\sin\theta}{2}\big(h-\lambda\cos\theta\big) = 0,\]</span> cuyas
+soluciones son <span class="math inline">\(\sin\theta=0\)</span> (es
+decir <span class="math inline">\(\theta=0\)</span>) o <span class="math inline">\(\cos\theta=h/\lambda\)</span> (solución adicional,
+que solo existe como número real si <span class="math inline">\(h\le\lambda\)</span>).</p>
+</section>
+<section id="transición-de-fase-cuántica-y-comparación-con-la-literatura">
+<h3 class="unnumbered">Transición de fase cuántica y comparación con la
+literatura</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Para decidir cuál
+solución minimiza <span class="math inline">\(\varepsilon(\theta)\)</span>, expandimos alrededor
+de <span class="math inline">\(\theta=0\)</span> usando <span class="math inline">\(\sin^2\theta\approx\theta^2\)</span> y <span class="math inline">\(\cos\theta\approx1-\theta^2/2\)</span>: <span class="math display">\[\varepsilon(\theta)\approx -\frac{h}{2} +
+\frac{\theta^2}{4}(h-\lambda).\]</span> Esto muestra que <span class="math inline">\(\theta=0\)</span> es un <strong>mínimo</strong>
+solo si <span class="math inline">\(h&gt;\lambda\)</span> (coeficiente
+de <span class="math inline">\(\theta^2\)</span> positivo); si <span class="math inline">\(h&lt;\lambda\)</span>, <span class="math inline">\(\theta=0\)</span> se vuelve un máximo local (un
+punto de equilibrio inestable) y el verdadero mínimo pasa a ser la
+segunda solución, <span class="math inline">\(\cos\theta^\ast=h/\lambda\)</span>, con dos
+soluciones degeneradas <span class="math inline">\(\phi=0\)</span> y
+<span class="math inline">\(\phi=\pi\)</span> (relacionadas por la
+simetría de paridad de la Parte 2). Esto es exactamente una
+<strong>transición de fase cuántica de segundo orden</strong> en <span id="eq:mf-critical"></span><span class="math display">\[h_c = \lambda,
+\tag{2.19}\]</span> resultado que coincide con el reportado por <a href="#ref-Dusuel2004">Dusuel y Vidal</a> (2004), quienes escriben la
+condición crítica como <span class="math inline">\(\lambda=|h|\)</span>
+en su ecuación de fase<sup>9</sup> –confirmando, con nuestra propia
+convención de parámetros fijada en la Parte 2, el mismo punto crítico ya
+establecido en la literatura. Las dos fases son:</p>
+<ul>
+<li><p><strong>Fase simétrica</strong> (<span class="math inline">\(h\ge\lambda\)</span>): el mínimo está en <span class="math inline">\(\theta=0\)</span>, el espín colectivo apunta a lo
+largo del campo, y <span class="math inline">\(\braket{J_x}=\braket{J_y}=0\)</span>. Energía por
+espín: <span class="math inline">\(\varepsilon_0=-h/2\)</span>.</p></li>
+<li><p><strong>Fase de ruptura espontánea</strong> (<span class="math inline">\(h&lt;\lambda\)</span>): el espín se inclina un
+ángulo <span class="math inline">\(\theta^\ast=\arccos(h/\lambda)\)</span>, con
+magnetización transversal <span class="math inline">\(\braket{J_x}/J=\sin\theta^\ast=\sqrt{1-h^2/\lambda^2}\)</span>
+que actúa como parámetro de orden. Energía por espín: <span class="math inline">\(\varepsilon_0=-\dfrac{\lambda}{4}-\dfrac{h^2}{4\lambda}\)</span>
+(sustituyendo <span class="math inline">\(\cos\theta^\ast=h/\lambda\)</span> en <span class="math inline">\(\varepsilon(\theta)\)</span>).</p></li>
+</ul>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Ambas ramas coinciden en
+<span class="math inline">\(h=\lambda\)</span> (ambas dan <span class="math inline">\(\varepsilon_0=-\lambda/2\)</span>), de modo que la
+energía es continua en la transición, mientras que el parámetro de orden
+<span class="math inline">\(\sin\theta^\ast\)</span> se anula
+continuamente al acercarse a <span class="math inline">\(h_c\)</span>
+desde abajo –la firma característica de una transición de segundo orden,
+consistente con la clasificación de <a href="#ref-Dusuel2004">Dusuel y
+Vidal</a>.</p>
+<figure id="fig:mf-landscape">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_marco_lmg_paisaje_campo_medio.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: ángulo polar <span class="math inline">\(\theta\)</span>
+del espín colectivo, con signo (<span class="math inline">\(\theta&lt;0\)</span> representa <span class="math inline">\(\varphi=\pi\)</span> y <span class="math inline">\(\theta&gt;0\)</span> representa <span class="math inline">\(\varphi=0\)</span>, el mismo meridiano). Vertical:
+energía por espín <span class="math inline">\(\varepsilon(\theta)\)</span> en unidades de <span class="math inline">\(\lambda\)</span>.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Ver la transición de fase como un cambio de <em>forma</em> del
+paisaje, no como un número.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p><span class="math inline">\(h=1{,}5\lambda\)</span> (azul): un solo
+mínimo en <span class="math inline">\(\theta=0\)</span>, con <span class="math inline">\(\varepsilon=-0{,}75\lambda\)</span>. <span class="math inline">\(h=\lambda\)</span> (gris): el fondo se aplana,
+curvatura nula en <span class="math inline">\(\theta=0\)</span>. <span class="math inline">\(h=0{,}5\lambda\)</span> (terracota): <span class="math inline">\(\theta=0\)</span> se vuelve máximo local (cruz) y
+aparecen dos mínimos degenerados en <span class="math inline">\(\pm\theta^\ast=\pm\pi/3\)</span> con <span class="math inline">\(\varepsilon=-0{,}3125\lambda\)</span>,
+relacionados por la paridad.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Evaluación directa de la Ec. (<a href="#eq:mf-energy">2.18</a>) con
+<span class="math inline">\(\varphi=0\)</span>
+(<code>gen_lmg_marco_figuras.py</code>, función
+<code>fig_paisaje</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(\varepsilon(\theta)=-\frac{\lambda}{4}\sin^2\theta-\frac{h}{2}\cos\theta\)</span>
+y, cerca del polo, <span class="math inline">\(\varepsilon\approx-\frac
+h2+\frac{\theta^2}{4}(h-\lambda)\)</span>: el signo de <span class="math inline">\(h-\lambda\)</span> decide si <span class="math inline">\(\theta=0\)</span> es valle o cresta.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.16.</strong> Paisaje de energía de campo
+medio a ambos lados de la transición, evaluado con la Ec. (<a href="#eq:mf-energy">2.18</a>).</figcaption>
+</figure>
+</section>
+<section id="lo-que-este-cálculo-deja-pendiente">
+<h3 class="unnumbered">Lo que este cálculo deja pendiente</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Conviene detenerse antes
+de seguir, porque lo que se acaba de obtener es correcto pero
+<strong>parcial</strong>, y la Parte 4b existe precisamente para
+completarlo. Tres cosas quedaron decididas por conveniencia y no por
+demostración:</p>
+<ol>
+<li><p><strong>Se fijó <span class="math inline">\(\phi\)</span> antes
+de minimizar en <span class="math inline">\(\theta\)</span>.</strong> El
+argumento de que <span class="math inline">\(\phi=0,\pi\)</span>
+minimiza usó que <span class="math inline">\(1-\gamma\ge0\)</span>, es
+decir, dio por válido el rango <span class="math inline">\(\gamma\le1\)</span> heredado de la convención.
+Fuera de ese rango –o si se permite que el acoplamiento en <span class="math inline">\(y\)</span> sea el dominante– la conclusión cambia,
+y el mínimo se desplaza a <span class="math inline">\(\phi=\pm\pi/2\)</span>.</p></li>
+<li><p><strong>Se comparó la curvatura solo en <span class="math inline">\(\theta\)</span>.</strong> El signo del coeficiente
+de <span class="math inline">\(\theta^2\)</span> dice si <span class="math inline">\(\theta=0\)</span> es mínimo <em>a lo largo de esa
+línea</em>, pero no si lo es en las dos direcciones a la vez: para eso
+hace falta el Hessiano completo, no una sola derivada segunda. Un punto
+puede ser mínimo en <span class="math inline">\(\theta\)</span> y máximo
+en <span class="math inline">\(\varphi\)</span> –una silla– y este
+cálculo no lo distinguiría.</p></li>
+<li><p><strong><span class="math inline">\(\theta=0\)</span> es
+justamente donde las coordenadas fallan.</strong> En el polo, <span class="math inline">\(\sin\theta=0\)</span> y la componente <span class="math inline">\(\varphi\varphi\)</span> del Hessiano es un
+cociente <span class="math inline">\(0/0\)</span>. La expansión de
+arriba esquiva el problema porque nunca llega a escribir esa componente,
+pero esquivarlo no es resolverlo.</p></li>
+</ol>
+<p>Además, la transición encontrada aquí, <span class="math inline">\(h_c=\lambda\)</span>, aparecerá de nuevo en la
+Parte 4b escrita de otra forma, <span class="math inline">\(|\varepsilon/\gamma_x|=1\)</span>. <strong>No son
+dos transiciones distintas sino la misma</strong>, y la equivalencia es
+inmediata con el diccionario que se establece al comenzar esa parte: con
+<span class="math inline">\(\varepsilon=-h\)</span> y <span class="math inline">\(\gamma_x=-\lambda\)</span>, la condición <span class="math inline">\(|\varepsilon/\gamma_x|=1\)</span> es literalmente
+<span class="math inline">\(|h|=|\lambda|\)</span>.</p>
+<p>Por eso la parte que sigue se numera <strong>4b</strong> y no 5: no
+abre un tema nuevo ni desplaza a la Parte 5, sino que <em>completa</em>
+el análisis de campo medio que esta parte dejó a medias. Lo que añade no
+es un punto crítico distinto, sino la demostración de qué tipo de punto
+es cada candidato a ambos lados de esa misma frontera, la clasificación
+de las fases que no se podían ver habiendo fijado <span class="math inline">\(\phi\)</span> de antemano, y –al final– la
+conexión entre la curvatura del paisaje y el espectro de excitaciones.
+Un lector que solo necesite el punto crítico y la energía por espín
+puede saltar de aquí directamente a la Parte 5; quien necesite saber
+<em>por qué</em> el mínimo está donde está, y qué ocurre fuera del rango
+<span class="math inline">\(\gamma\le1\)</span>, debe leer la Parte
+4b.</p>
+</section>
+</section><section data-num="2.4.5" id="parte-4b-tratamiento-general-puntos-críticos-hessiano-y-energía-basal">
+<h2><span class="num">2.4.5</span>Parte 4b — Tratamiento general: puntos críticos, Hessiano y energía
+basal</h2>
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-df8419aad6.svg"/></p>
+</div>
+<p>La Parte 4 resolvió un caso particular: fijó primero <span class="math inline">\(\phi\)</span> por inspección, se quedó con una
+sola variable y comparó dos candidatos (<span class="math inline">\(\theta=0\)</span> frente a <span class="math inline">\(\cos\theta^\ast=h/\lambda\)</span>). Ese atajo es
+legítimo para <span class="math inline">\(\gamma\le1\)</span> y <span class="math inline">\(\lambda&gt;0\)</span>, pero deja tres preguntas
+sin responder –las mismas tres que acaban de enumerarse al cerrar esa
+parte– y que son exactamente las que hacen falta más adelante:
+<em>(i)</em> cuáles son <strong>todos</strong> los puntos críticos de
+<span class="math inline">\(H\)</span>, no solo dos; <em>(ii)</em>
+cuáles de ellos son mínimos, cuáles máximos y cuáles sillas –lo cual
+exige el Hessiano, no la primera derivada–; y <em>(iii)</em> qué ocurre
+en los polos de la esfera, donde las coordenadas <span class="math inline">\((\theta,\varphi)\)</span> dejan de ser válidas y
+el criterio de la segunda derivada se indetermina.</p>
+<p>Esta subsección desarrolla el problema completo, sin fijar de
+antemano ningún parámetro ni ninguna dirección privilegiada. El
+resultado es una clasificación cerrada de <em>todos</em> los puntos
+críticos y una fórmula por casos para la energía basal <span class="math inline">\(E_0\)</span> en función únicamente de los
+parámetros de control. Para que ese desarrollo sea legible a lo largo de
+varias páginas de álgebra se adopta una convención cromática que se
+mantiene sin excepción: <span class="c-egeo">azul Egeo</span>
+para todo lo que provenga del término lineal en <span class="math inline">\(J_z\)</span>, <span class="c-teja">terracota</span> para todo lo que provenga de
+los términos cuadráticos <span class="math inline">\(J_x^2,J_y^2\)</span>, y <span class="c-oro"><strong>dorado</strong></span> para los
+resultados.</p>
+<section id="la-convención-de-esta-subsección-y-su-diccionario-con-la-anterior">
+<h3 class="unnumbered">La convención de esta subsección, y su
+diccionario con la anterior</h3>
+<p>Escribimos el Hamiltoniano en la forma canónica de la literatura de
+estructura nuclear y óptica cuántica de dos modos, <span id="eq:H-griego"></span><span class="math display">\[H =
+\Lin{\varepsilon J_z} + \Cua{\gamma_x J_x^2} + \Cua{\gamma_y J_y^2},
+\tag{2.20}\]</span> con tres parámetros de control independientes <span class="math inline">\((\varepsilon,\gamma_x,\gamma_y)\)</span> y sin
+restricción de signo sobre ninguno. Esta forma <strong>no</strong> es un
+modelo distinto del de la Ecuación de la subsección anterior: es el
+mismo operador con otra parametrización, más simétrica entre los ejes
+<span class="math inline">\(x\)</span> e <span class="math inline">\(y\)</span>, que es la que permite tratar <span class="math inline">\(\gamma_x\)</span> y <span class="math inline">\(\gamma_y\)</span> en pie de igualdad en vez de
+privilegiar <span class="math inline">\(x\)</span> desde el
+principio.</p>
+<div class="caja criterio">
+<p class="caja-t">Diccionario entre ambas convenciones (verificado numéricamente)</p>
+<p>La correspondencia operador a operador entre <span class="math inline">\(H_{LMG}=-\frac{\lambda}{N}\left(J_x^2+\gamma
+J_y^2\right)-hJ_z\)</span> y la Ec. (<a href="#eq:H-griego">2.20</a>) es
+<span class="math display">\[\Lin{\varepsilon = -h}, \qquad
+\Cua{\gamma_x = -\lambda}, \qquad \Cua{\gamma_y =
+-\gamma\,\lambda},\]</span> donde los <span class="math inline">\(\gamma_{x,y}\)</span> se entienden ya en unidades
+intensivas (el factor <span class="math inline">\(1/N\)</span> absorbido
+en la normalización de la energía por partícula). Hay además una
+diferencia de <strong>orientación</strong> que es la fuente de error más
+probable al pasar de una a otra y por eso conviene dejarla escrita: la
+parametrización de Schwinger que se usa a continuación mide <span class="math inline">\(\theta\)</span> desde el estado con <span class="math inline">\(\langle J_z\rangle=-N/2\)</span>, mientras que la
+subsección anterior lo medía desde <span class="math inline">\(\langle
+J_z\rangle=+N/2\)</span>. Ambos ángulos son suplementarios, <span class="math display">\[\theta_{\text{aquí}} = \pi -
+\theta_{\text{anterior}} .\]</span> Con este diccionario completo, las
+dos energías de campo medio coinciden dígito a dígito: la comprobación
+se hizo evaluando ambas fórmulas en tres tríos de parámetros
+independientes y la diferencia máxima fue <span class="math inline">\(1{,}1\times10^{-16}\)</span>, es decir, cero de
+máquina.</p>
+</div>
+</section>
+<section id="representación-de-schwinger">
+<h3 class="unnumbered">Representación de Schwinger</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> La representación de
+Schwinger expresa los operadores de momento angular mediante dos
+osciladores armónicos independientes. En lugar de trabajar con las
+matrices de espín se introducen dos pares bosónicos de creación y
+aniquilación, <span class="math inline">\(\hat a,\hat a^\dagger\)</span>
+y <span class="math inline">\(\hat b,\hat b^\dagger\)</span>, con los
+conmutadores usuales <span class="math display">\[[\hat a,\hat
+a^{\dagger}] = 1, \qquad [\hat b,\hat b^{\dagger}] = 1, \qquad [\hat
+a,\hat b] = [\hat a,\hat b^{\dagger}] = 0 .\]</span> Con ellos se
+construyen <span class="math display">\[\hat J_z = \frac{1}{2}\left(\hat
+a^{\dagger}\hat a - \hat b^{\dagger}\hat b\right), \qquad
+\hat J_{+} = \hat a^{\dagger}\hat b, \qquad
+\hat J_{-} = \hat b^{\dagger}\hat a,\]</span> que satisfacen exactamente
+el álgebra de momento angular <span class="math inline">\([\hat J_i,\hat
+J_j]=i\hbar\,\epsilon_{ijk}\hat J_k\)</span>. El operador número total
+<span class="math inline">\(\hat N=\hat a^{\dagger}\hat a+\hat
+b^{\dagger}\hat b\)</span> conmuta con los tres, y el Casimir resulta
+<span class="math display">\[\hat J^{\,2} = \frac{\hat
+N}{2}\left(\frac{\hat N}{2}+1\right),\]</span> de modo que cada
+autoestado de número <span class="math inline">\(N\)</span> define un
+sector de espín total <span class="math inline">\(j=N/2\)</span>
+–exactamente el sector simétrico ya identificado en la subsección de
+estados de Dicke, ahora obtenido por otra vía–. Los estados de Fock
+<span class="math inline">\(\ket{n_a,n_b}\)</span> son autoestados de
+<span class="math inline">\(J_z\)</span> con <span class="math inline">\(m=(n_a-n_b)/2\)</span>.</p>
+<p>Conviene introducir los operadores número-transición <span class="math inline">\(A_{ij}\)</span>, que son los que aparecerán en
+todo lo que sigue: <span class="math display">\[A =
+\begin{pmatrix} A_{11} &amp; A_{12}\\ A_{21} &amp; A_{22}\end{pmatrix}
+=
+\begin{pmatrix} \hat b^{\dagger}\hat b &amp; \hat b^{\dagger}\hat a\\
+\hat a^{\dagger}\hat b &amp; \hat a^{\dagger}\hat a\end{pmatrix},
+\qquad
+\hat J_z = \frac{1}{2}\left(A_{22}-A_{11}\right),
+\quad J_+ = A_{12}, \quad J_- = A_{21}.\]</span> Usando <span class="math inline">\(J_x=\tfrac12(J_++J_-)\)</span>, <span class="math inline">\(J_y=\tfrac{1}{2i}(J_+-J_-)\)</span>, la identidad
+<span class="math inline">\(J_+J_-+J_-J_+=2(J^2-J_z^2)\)</span> y las
+descomposiciones <span class="math display">\[J_x^2 =
+\frac{1}{4}\left(J_+^2+J_-^2+J_+J_-+J_-J_+\right), \qquad
+J_y^2 = -\frac{1}{4}\left(J_+^2+J_-^2-J_+J_--J_-J_+\right),\]</span> el
+Hamiltoniano (<a href="#eq:H-griego">2.20</a>) toma la forma <span class="math display">\[H = \Lin{\varepsilon J_z} +
+\Cua{\frac{\gamma_x-\gamma_y}{4}\left(J_+^2+J_-^2\right) +
+\frac{\gamma_x+\gamma_y}{2}\left(J^2-J_z^2\right)},\]</span> y, en
+términos de los <span class="math inline">\(A_{ij}\)</span>, <span class="math display">\[H = \Lin{\frac{\varepsilon}{2}(A_{22}-A_{11})} +
+\Cua{\frac{\gamma_x-\gamma_y}{4}\left(A_{12}^2+A_{21}^2\right) +
+\frac{\gamma_x+\gamma_y}{2}\left[\frac{N}{2}\left(\frac{N}{2}+1\right) -
+\frac{1}{4}(A_{22}-A_{11})^2\right]}.\]</span> Para obtener una cantidad
+intensiva –independiente del tamaño del sistema, que es lo que hace
+comparables entre sí distintos <span class="math inline">\(N\)</span>–
+dividimos los términos lineales entre <span class="math inline">\(N\)</span> y los cuadráticos entre <span class="math inline">\(N(N-1)\)</span>: <span id="eq:H-intensivo"></span><span class="math display">\[H =
+\Lin{\frac{\varepsilon}{2N}(A_{22}-A_{11})} +
+\Cua{\frac{\gamma_x-\gamma_y}{4N(N-1)}\left(A_{12}^2+A_{21}^2\right) +
+\frac{\gamma_x+\gamma_y}{2N(N-1)}\left[\frac{N}{2}\left(\frac{N}{2}+1\right)
+- \frac{1}{4}(A_{22}-A_{11})^2\right]}.
+\tag{2.21}\]</span></p>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p><span class="math inline">\(H\)</span> queda reescrito enteramente en
+términos de los operadores número-transición <span class="math inline">\(A_{ij}=b_i^\dagger b_j\)</span> del par bosónico
+de Schwinger. El término <span class="c-egeo">azul</span> (campo
+externo) es <em>lineal</em> en <span class="math inline">\(A_{22}-A_{11}\)</span>; el término <span class="c-teja">terracota</span> (anisotropía) es
+<em>cuadrático</em>. Esta separación se conservará en todo lo que sigue:
+cada vez que aparezca <span class="math inline">\(\varepsilon\)</span>
+solo será azul, y cada vez que aparezcan <span class="math inline">\(\gamma_x\)</span> o <span class="math inline">\(\gamma_y\)</span> será terracota.</p>
+</div>
+</section>
+<section id="estados-coherentes-de-schwinger">
+<h3 class="unnumbered">Estados coherentes de Schwinger</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Definimos el estado
+coherente no normalizado <span class="math inline">\(\lvert\alpha_1,\alpha_2\}=(\Gamma^\dagger)^N\ket{00}\)</span>,
+con <span class="math inline">\(\Gamma^\dagger=\alpha_1
+a^\dagger+\alpha_2 b^\dagger\)</span>. En esta representación los
+operadores actúan como derivadas, <span class="math display">\[\hat
+A_{11} = \alpha_1\frac{\partial}{\partial\alpha_1}, \quad
+\hat A_{22} = \alpha_2\frac{\partial}{\partial\alpha_2}, \quad
+\hat A_{12} = \alpha_1\frac{\partial}{\partial\alpha_2}, \quad
+\hat A_{21} = \alpha_2\frac{\partial}{\partial\alpha_1},\]</span> y el
+estado normalizado es <span class="math display">\[\ket{\alpha_1,\alpha_2} =
+\frac{1}{\sqrt{N!}\,\left(|\alpha_1|^2+|\alpha_2|^2\right)^{N/2}}\,\lvert\alpha_1,\alpha_2\}
+.\]</span></p>
+<p>Evaluando <span class="math inline">\(\langle A_{11}\rangle\)</span>
+mediante la acción de <span class="math inline">\(\partial_{\alpha_1}\)</span> sobre <span class="math inline">\((\alpha_1 b_1^\dagger+\alpha_2
+b_2^\dagger)^N\ket{00}\)</span>, expandiendo por el teorema del binomio
+y usando la ortogonalidad de Fock <span class="math inline">\(\braket{m,N-m}{k+1,N-1-k}=\delta_{m,k+1}\)</span>,
+se obtiene tras simplificar los factoriales <span class="math display">\[\langle\hat A_{11}\rangle =
+\frac{N|\alpha_1|^2}{|\alpha_1|^2+|\alpha_2|^2}, \qquad
+\langle\hat A_{22}\rangle =
+\frac{N|\alpha_2|^2}{|\alpha_1|^2+|\alpha_2|^2}
+\quad(\text{por simetría } 1\leftrightarrow2),\]</span> y análogamente
+para los cruzados, <span class="math display">\[\langle\hat
+A_{12}\rangle = \frac{N\,\alpha_1\alpha_2^*}{|\alpha_1|^2+|\alpha_2|^2},
+\qquad
+\langle\hat A_{21}\rangle =
+\frac{N\,\alpha_2\alpha_1^*}{|\alpha_1|^2+|\alpha_2|^2}.\]</span> Para
+los términos cuadráticos, la doble derivada <span class="math inline">\(\alpha_1\partial_{\alpha_1}(\alpha_1\partial_{\alpha_1})\)</span>
+genera un término diagonal (<span class="math inline">\(N\alpha_1\partial_{\alpha_1}\)</span>) y uno de
+segundo orden (<span class="math inline">\(N(N-1)\alpha_1^2\partial_{\alpha_1}^{(2)}\)</span>
+efectivo), cuyo desarrollo binomial con <span class="math inline">\(\braket{m,N-m}{k+2,N-2-k}=\delta_{m,k+2}\)</span>
+da <span class="math display">\[\langle\hat A_{11}^2\rangle =
+\frac{N|\alpha_1|^2}{|\alpha_1|^2+|\alpha_2|^2} +
+\frac{N(N-1)|\alpha_1|^4}{\left(|\alpha_1|^2+|\alpha_2|^2\right)^2},
+\qquad
+\langle\hat A_{22}^2\rangle =
+\frac{N|\alpha_2|^2}{|\alpha_1|^2+|\alpha_2|^2} +
+\frac{N(N-1)|\alpha_2|^4}{\left(|\alpha_1|^2+|\alpha_2|^2\right)^2},\]</span>
+<span class="math display">\[\langle\hat A_{12}^2\rangle =
+\frac{N(N-1)\,\alpha_1^2(\alpha_2^*)^2}{\left(|\alpha_1|^2+|\alpha_2|^2\right)^2},
+\qquad
+\langle\hat A_{21}^2\rangle =
+\frac{N(N-1)\,\alpha_2^2(\alpha_1^*)^2}{\left(|\alpha_1|^2+|\alpha_2|^2\right)^2}.\]</span></p>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p>Tenemos los ocho valores esperados <span class="math inline">\(\langle A_{11}\rangle,\langle
+A_{22}\rangle,\langle A_{12}\rangle,\langle A_{21}\rangle\)</span> y sus
+cuadrados, que son exactamente los que necesita la Ec. (<a href="#eq:H-intensivo">2.21</a>). Nótese que todos comparten el mismo
+denominador <span class="math inline">\(|\alpha_1|^2+|\alpha_2|^2\)</span>: eso es lo que
+permitirá normalizar <span class="math inline">\(R=|\alpha_1|^2+|\alpha_2|^2=1\)</span> sin pérdida
+de generalidad.</p>
+</div>
+</section>
+<section id="valor-esperado-del-hamiltoniano-y-energía-sobre-la-esfera-de-bloch">
+<h3 class="unnumbered">Valor esperado del Hamiltoniano y energía sobre
+la esfera de Bloch</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Sustituyendo los ocho
+valores esperados en la Ec. (<a href="#eq:H-intensivo">2.21</a>), y
+usando <span class="math inline">\(A_{22}=N-A_{11}\)</span> en el
+término cuadrático diagonal, <span class="math display">\[\begin{gathered}
+\langle H\rangle =
+\Lin{\frac{\varepsilon}{2}\left(\frac{|\alpha_2|^2-|\alpha_1|^2}{|\alpha_1|^2+|\alpha_2|^2}\right)}
++
+\Cua{\frac{\gamma_x-\gamma_y}{4}\left(\frac{\alpha_1^2(\alpha_2^*)^2+\alpha_2^2(\alpha_1^*)^2}{\left(|\alpha_1|^2+|\alpha_2|^2\right)^2}\right)}
+\\
++
+\Cua{\frac{\gamma_x+\gamma_y}{2}\left[\frac{1}{2(N-1)}+\frac{|\alpha_1|^2}{|\alpha_1|^2+|\alpha_2|^2}-\frac{|\alpha_1|^4}{\left(|\alpha_1|^2+|\alpha_2|^2\right)^2}\right]}.
+\end{gathered}\]</span> En el límite termodinámico <span class="math inline">\(N\to\infty\)</span> el término <span class="math inline">\(\tfrac{1}{2(N-1)}\)</span> se anula. Vale la pena
+señalar que ese término no es un detalle despreciable sino <strong>la
+totalidad</strong> de la corrección de tamaño finito a este orden:
+comparando la fórmula límite contra <span class="math inline">\(\bra{\theta,\varphi}H\ket{\theta,\varphi}\)</span>
+calculado exactamente en la base de Dicke, la diferencia resulta ser
+exactamente <span class="math inline">\(\Cua{(\gamma_x+\gamma_y)}/\left[4(N-1)\right]\)</span>,
+y decae como <span class="math inline">\(1/N\)</span> tal como debe (se
+verificó para <span class="math inline">\(N\)</span> entre <span class="math inline">\(20\)</span> y <span class="math inline">\(2000\)</span>, con acuerdo en todas las
+cifras).</p>
+<p>Como <span class="math inline">\(\langle
+H\rangle(\lambda\alpha_1,\lambda\alpha_2)=\langle
+H\rangle(\alpha_1,\alpha_2)\)</span> para todo <span class="math inline">\(\lambda\in\mathbb R\)</span> –el factor <span class="math inline">\(\lambda^2\)</span> se cancela entre numerador y
+denominador–, la norma <span class="math inline">\(R=|\alpha_1|^2+|\alpha_2|^2\)</span> es
+físicamente irrelevante y podemos fijar <span class="math inline">\(R=1\)</span>. Con <span class="math display">\[\alpha_1 = \cos\frac{\theta}{2}\,e^{i\varphi_1},
+\qquad \alpha_2 = \sin\frac{\theta}{2}\,e^{i\varphi_2}, \qquad
+\varphi\equiv\varphi_1-\varphi_2,\]</span> y usando <span class="math inline">\(|\alpha_2|^2-|\alpha_1|^2=-\cos\theta\)</span>,
+<span class="math inline">\(\
+\alpha_1^2(\alpha_2^*)^2+\alpha_2^2(\alpha_1^*)^2=\tfrac12\sin^2\theta\cos2\varphi\)</span>,
+<span class="math inline">\(\
+|\alpha_1|^2-|\alpha_1|^4=\tfrac14\sin^2\theta\)</span>, cada término se
+reduce y queda</p>
+<span class="ancla" id="eq:E-theta-phi"></span>
+<p><span class="math display">\[\boxed{\;E(\theta,\varphi) =
+\Lin{-\frac{\varepsilon}{2}\cos\theta} +
+\Cua{\frac{\sin^2\theta}{8}\Big[(\gamma_x+\gamma_y)+(\gamma_x-\gamma_y)\cos
+2\varphi\Big]}\;}
+\tag{2.22}\]</span></p>
+<p>Ésta es la energía por partícula en el límite clásico, función
+únicamente de los dos ángulos independientes <span class="math inline">\((\theta,\varphi)\)</span>; la fase global <span class="math inline">\(\varphi_1+\varphi_2\)</span> es cíclica y no
+aparece.</p>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p><span class="math inline">\(E(\theta,\varphi)\)</span> es la
+restricción de <span class="math inline">\(H\)</span> a la esfera de
+Bloch del espín colectivo: <span class="math inline">\(\theta\)</span>
+es la latitud (polarización en <span class="math inline">\(J_z\)</span>)
+y <span class="math inline">\(\varphi\)</span> la fase relativa entre
+los dos modos. El término <span class="c-egeo">azul</span>
+favorece los polos <span class="math inline">\(\theta=0,\pi\)</span>
+(alineación total con el campo); el término <span class="c-teja">terracota</span> favorece el ecuador <span class="math inline">\(\theta=\pi/2\)</span> y compite entre <span class="math inline">\(\varphi=0,\pi\)</span> y <span class="math inline">\(\varphi=\pm\pi/2\)</span> según el signo de <span class="math inline">\(\gamma_x-\gamma_y\)</span>. <span class="c-oro"><strong>Toda la física del modelo es la
+competencia entre estos dos términos</strong></span>, y el resto de esta
+subsección consiste en resolver esa competencia caso por caso.</p>
+</div>
+</section>
+<section id="ecuaciones-de-punto-crítico">
+<h3 class="unnumbered">Ecuaciones de punto crítico</h3>
+<p>Derivando la Ec. (<a href="#eq:E-theta-phi">2.22</a>), <span class="math display">\[\frac{\partial E}{\partial\theta} =
+\Lin{\frac{\varepsilon}{2}\sin\theta} + \Cua{\frac{\sin
+2\theta}{8}\Big[(\gamma_x+\gamma_y)+(\gamma_x-\gamma_y)\cos
+2\varphi\Big]}, \qquad
+\frac{\partial E}{\partial\varphi} =
+-\Cua{\frac{\sin^2\theta}{4}(\gamma_x-\gamma_y)\sin 2\varphi}.\]</span>
+Imponiendo <span class="math inline">\(\partial_\varphi
+E=\partial_\theta E=0\)</span> se obtienen cuatro familias de
+soluciones, y conviene notar que son <em>todas</em> las que existen: la
+segunda ecuación solo puede anularse si <span class="math inline">\(\sin\theta=0\)</span>, si <span class="math inline">\(\gamma_x=\gamma_y\)</span>, o si <span class="math inline">\(\sin2\varphi=0\)</span>, y esos tres casos agotan
+las posibilidades.</p>
+<ol>
+<li><p><strong>Polos:</strong> <span class="math inline">\(\sin\theta=0\)</span> (<span class="math inline">\(\theta=0,\pi\)</span>), válidos para cualquier
+<span class="math inline">\((\varepsilon,\gamma_x,\gamma_y)\)</span>,
+con <span class="math inline">\(\varphi\)</span> indefinido y <span class="math display">\[E(0) = -\frac{\varepsilon}{2}, \qquad E(\pi) =
+\frac{\varepsilon}{2}.\]</span></p></li>
+<li><p><strong>Anillo isotrópico</strong> (<span class="math inline">\(\gamma_x=\gamma_y\equiv\gamma\)</span>): <span class="math inline">\(\partial_\varphi E\equiv0\)</span> idénticamente;
+con <span class="math inline">\(\sin\theta\neq0\)</span>, <span class="math display">\[\cos\theta =
+-\frac{2\varepsilon}{\gamma_x+\gamma_y} = -\frac{\varepsilon}{\gamma},
+\qquad \varphi \text{ libre en } [0,2\pi),\]</span> que existe si <span class="math inline">\(|\varepsilon/\gamma|\le1\)</span>.</p></li>
+<li><p><strong>Rama anisotrópica <span class="math inline">\(\varphi=0,\pi\)</span></strong> (<span class="math inline">\(\gamma_x\neq\gamma_y\)</span>, <span class="math inline">\(\cos2\varphi=1\)</span>): <span class="math display">\[\cos\theta = -\frac{\varepsilon}{\gamma_x}
+\quad\text{si } \left|\frac{\varepsilon}{\gamma_x}\right|\le1, \qquad
+E_x =
+-\frac{\varepsilon}{2}\cos\theta+\frac{\sin^2\theta}{8}(2\gamma_x).\]</span></p></li>
+<li><p><strong>Rama anisotrópica <span class="math inline">\(\varphi=\pm\pi/2\)</span></strong> (<span class="math inline">\(\gamma_x\neq\gamma_y\)</span>, <span class="math inline">\(\cos2\varphi=-1\)</span>): <span class="math display">\[\cos\theta = -\frac{\varepsilon}{\gamma_y}
+\quad\text{si } \left|\frac{\varepsilon}{\gamma_y}\right|\le1, \qquad
+E_y =
+-\frac{\varepsilon}{2}\cos\theta+\frac{\sin^2\theta}{8}(2\gamma_y).\]</span></p></li>
+</ol>
+<div class="centro">
+<div class="tabla"><table>
+<tbody>
+<tr class="odd cabeza">
+<td style="text-align: left;"><span class="c-blanco"><strong>Condición</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Puntos
+críticos</strong></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\theta=0,\pi\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\varphi\)</span> libre</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\gamma_x=\gamma_y=\gamma,\
+\left|\dfrac{\varepsilon}{\gamma}\right|\le1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\varphi\)</span> libre, <span class="math inline">\(\cos\theta=-\dfrac{\varepsilon}{\gamma}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\gamma_x\neq\gamma_y,\
+\left|\dfrac{\varepsilon}{\gamma_x}\right|\le1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\varphi=0,\pi\)</span>, <span class="math inline">\(\cos\theta=-\dfrac{\varepsilon}{\gamma_x}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\gamma_x\neq\gamma_y,\
+\left|\dfrac{\varepsilon}{\gamma_y}\right|\le1\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\varphi=\pm\dfrac{\pi}{2}\)</span>, <span class="math inline">\(\cos\theta=-\dfrac{\varepsilon}{\gamma_y}\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p>Hay hasta <span class="c-oro"><strong>cuatro
+familias</strong></span> de puntos críticos: dos polos (que siempre
+existen) más un anillo (caso isotrópico) o hasta cuatro puntos aislados
+(caso anisotrópico). Todavía no sabemos <em>cuáles</em> son mínimos,
+máximos o sillas: eso exige el Hessiano, que se construye a continuación
+–con especial cuidado en los polos, donde <span class="math inline">\((\theta,\varphi)\)</span> deja de ser un buen
+sistema de coordenadas y el criterio ingenuo de la segunda derivada se
+indetermina.</p>
+</div>
+</section>
+<section id="hessiano-de-la-energía-y-clasificación-de-los-puntos-críticos">
+<h3 class="unnumbered">Hessiano de la energía y clasificación de los
+puntos críticos</h3>
+<p>Abreviamos <span class="math inline">\(A=\gamma_x+\gamma_y\)</span>,
+<span class="math inline">\(B=\gamma_x-\gamma_y\)</span>, de modo que la
+Ec. (<a href="#eq:E-theta-phi">2.22</a>) se lee <span class="math display">\[E(\theta,\varphi) =
+\Lin{-\frac{\varepsilon}{2}\cos\theta} +
+\Cua{\frac{\sin^2\theta}{8}\big(A+B\cos2\varphi\big)} .\]</span></p>
+<section id="derivadas-segundas-en-las-coordenadas-thetavarphi.">
+<h4>Derivadas segundas en las coordenadas <span class="math inline">\((\theta,\varphi)\)</span>.</h4>
+<p>Partiendo de las primeras derivadas ya obtenidas, <span class="math display">\[E_\theta = \Lin{\frac{\varepsilon}{2}\sin\theta}
++ \Cua{\frac{\sin2\theta}{8}\big(A+B\cos2\varphi\big)}, \qquad
+E_\varphi = -\Cua{\frac{B}{4}\sin^2\theta\,\sin2\varphi},\]</span>
+derivamos cada una una vez más: <span class="math display">\[E_{\theta\theta} =
+\Lin{\frac{\varepsilon}{2}\cos\theta} +
+\Cua{\frac{\cos2\theta}{4}\big(A+B\cos2\varphi\big)}, \qquad
+E_{\varphi\varphi} =
+-\Cua{\frac{B}{2}\sin^2\theta\cos2\varphi},\]</span> y la derivada mixta
+(el teorema de Clairaut garantiza que da igual partir de <span class="math inline">\(E_\theta\)</span> o de <span class="math inline">\(E_\varphi\)</span>): <span class="math display">\[E_{\theta\varphi} =
+-\Cua{\frac{B}{4}\sin2\theta\,\sin2\varphi}.\]</span></p>
+</section>
+<section id="del-hessiano-coordenado-al-hessiano-físico.">
+<h4>Del Hessiano coordenado al Hessiano físico.</h4>
+<p>Las coordenadas <span class="math inline">\((\theta,\varphi)\)</span>
+no son cartesianas: la métrica de la esfera es <span class="math inline">\(ds^2=d\theta^2+\sin^2\theta\,d\varphi^2\)</span>.
+La matriz de derivadas segundas es el Hessiano <em>coordenado</em>, y en
+una variedad curva difiere del Hessiano geométrico por términos de
+conexión (símbolos de Christoffel): <span class="math display">\[\mathrm{Hess}(E)_{ij} = \partial_i\partial_j E -
+\Gamma^k_{ij}\,\partial_k E, \qquad
+\Gamma^\theta_{\varphi\varphi}=-\sin\theta\cos\theta, \quad
+\Gamma^\varphi_{\theta\varphi}=\Gamma^\varphi_{\varphi\theta}=\cot\theta
+.\]</span> Aquí interviene una simplificación que conviene no pasar por
+alto: <strong>en un punto crítico</strong> <span class="math inline">\(E_\theta=E_\varphi=0\)</span> por definición, de
+modo que todos los términos de conexión se anulan y el Hessiano
+geométrico coincide exactamente con las derivadas coordenadas puras.
+Esto es cierto <em>solo</em> en los puntos críticos –que es justamente
+donde lo necesitamos–, y es la razón por la que la curvatura de la
+esfera no introduce ninguna corrección al criterio de clasificación.
+Pasando a la base ortonormal <span class="math inline">\(\hat
+e_\theta=\partial_\theta\)</span>, <span class="math inline">\(\hat
+e_\varphi=\tfrac{1}{\sin\theta}\partial_\varphi\)</span> (pues <span class="math inline">\(g_{\theta\theta}=1\)</span>, <span class="math inline">\(g_{\varphi\varphi}=\sin^2\theta\)</span>): <span class="math display">\[H_{\theta\theta} = E_{\theta\theta}, \qquad
+H_{\varphi\varphi} = \frac{1}{\sin^2\theta}\,E_{\varphi\varphi}, \qquad
+H_{\theta\varphi} =
+\frac{1}{\sin\theta}\,E_{\theta\varphi}.\]</span></p>
+<div class="caja criterio">
+<p class="caja-t">Criterio de la segunda derivada en dos variables</p>
+<p>Sea <span class="math inline">\(D\equiv\det H =
+H_{\theta\theta}H_{\varphi\varphi}-H_{\theta\varphi}^2\)</span>,
+evaluado en el punto crítico. Entonces: <span class="math display">\[D&gt;0 \text{ y } H_{\theta\theta}&gt;0
+\Rightarrow \text{mínimo}; \qquad
+D&gt;0 \text{ y } H_{\theta\theta}&lt;0 \Rightarrow
+\text{máximo};\]</span> <span class="math display">\[D&lt;0 \Rightarrow
+\text{silla}; \qquad
+D=0 \Rightarrow \text{no concluyente (familia degenerada)}.\]</span></p>
+</div>
+<p>Esta receta funciona en el anillo isotrópico y en las ramas
+anisotrópicas, porque allí <span class="math inline">\(\sin\theta\neq0\)</span>. <strong>Pero en los
+polos <span class="math inline">\(\sin\theta=0\)</span></strong>, y
+<span class="math inline">\(H_{\varphi\varphi}=E_{\varphi\varphi}/\sin^2\theta\)</span>
+es una división entre cero. Antes de aplicar el criterio ahí hay que
+entender <em>por qué</em> ocurre y cómo se resuelve.</p>
+</section>
+<section id="por-qué-thetavarphi-falla-en-los-polos-el-jacobiano-se-anula.">
+<h4>Por qué <span class="math inline">\((\theta,\varphi)\)</span> falla
+en los polos: el jacobiano se anula.</h4>
+<p>Conviene pensar primero en el caso plano, más familiar. En
+coordenadas polares <span class="math inline">\((r,\phi)\)</span> el
+elemento de longitud es <span class="math inline">\(ds^2=dr^2+r^2d\phi^2\)</span>; en el origen <span class="math inline">\(r=0\)</span> el coeficiente de <span class="math inline">\(d\phi^2\)</span> se anula, porque dar una vuelta
+completa en <span class="math inline">\(\phi\)</span> no mueve el punto:
+<em>todos</em> los valores de <span class="math inline">\(\phi\)</span>
+representan el mismo punto <span class="math inline">\((0,0)\)</span>.
+El jacobiano de <span class="math inline">\((r,\phi)\mapsto(x,y)=(r\cos\phi,r\sin\phi)\)</span>,
+<span class="math display">\[J = \det\begin{pmatrix}\cos\phi &amp;
+-r\sin\phi\\ \sin\phi &amp; r\cos\phi\end{pmatrix} = r,\]</span> se
+anula exactamente en <span class="math inline">\(r=0\)</span>: ahí <span class="math inline">\((r,\phi)\)</span> deja de ser una carta válida y
+la transformación no es invertible de forma única.</p>
+<p>Lo mismo ocurre en la esfera con <span class="math inline">\(\theta\)</span> jugando el papel de <span class="math inline">\(r\)</span>. La inmersión <span class="math inline">\((\theta,\varphi)\mapsto(\sin\theta\cos\varphi,\sin\theta\sin\varphi,\cos\theta)\)</span>
+tiene jacobiano angular proporcional a <span class="math inline">\(\sin\theta\)</span>, que se anula en <span class="math inline">\(\theta=0,\pi\)</span>. Algebraicamente es
+exactamente lo que vimos: <span class="math inline">\(H_{\varphi\varphi}=E_{\varphi\varphi}/\sin^2\theta\)</span>
+es un <span class="math inline">\(0/0\)</span> en el polo, porque <span class="math inline">\(E_{\varphi\varphi}=-\tfrac
+B2\sin^2\theta\cos2\varphi\to0\)</span> también. <strong>No se puede
+resolver esa indeterminación sustituyendo directamente</strong>: hace
+falta una carta que sí sea regular en el polo.</p>
+<div class="caja criterio">
+<p class="caja-t">Solución: coordenadas normales (cartesianas locales)</p>
+<p>Tal como en el plano se pasa de <span class="math inline">\((r,\phi)\)</span> a <span class="math inline">\((x,y)=r(\cos\phi,\sin\phi)\)</span> para tener una
+carta suave en el origen, en la esfera se pasa de <span class="math inline">\((\theta,\varphi)\)</span> a <span class="math display">\[u = \theta\cos\varphi, \qquad v =
+\theta\sin\varphi \qquad (\theta\ll1),\]</span> que sí son coordenadas
+cartesianas regulares centradas en el polo. En ellas no aparece ningún
+<span class="math inline">\(1/\sin\theta\)</span>: el Hessiano se
+obtiene directamente como los coeficientes de la expansión de Taylor de
+<span class="math inline">\(E\)</span> en <span class="math inline">\((u,v)\)</span> hasta orden cuadrático.</p>
+</div>
+</section>
+<section id="polo-norte-expansión-de-taylor-paso-a-paso.">
+<h4>Polo Norte: expansión de Taylor paso a paso.</h4>
+<p>Demostramos, lento y explícito, que este cambio de variable reproduce
+el resultado correcto sin ninguna división por cero.</p>
+<p><em>Paso 1 — expandir.</em> Para <span class="math inline">\(\theta\ll1\)</span>: <span class="math inline">\(\
+\cos\theta = 1-\tfrac{\theta^2}{2}+\mathcal O(\theta^4)\)</span> y <span class="math inline">\(\ \sin^2\theta=\theta^2+\mathcal
+O(\theta^4)\)</span>.</p>
+<p><em>Paso 2 — sustituir en <span class="math inline">\(E\)</span>.</em> <span class="math display">\[E
+\approx \Lin{-\frac{\varepsilon}{2}\left(1-\frac{\theta^2}{2}\right)} +
+\Cua{\frac{\theta^2}{8}\big(A+B\cos2\varphi\big)}
+= \Lin{-\frac{\varepsilon}{2}+\frac{\varepsilon\theta^2}{4}} +
+\Cua{\frac{\theta^2}{8}\big(A+B\cos2\varphi\big)}.\]</span></p>
+<p><em>Paso 3 — agrupar todo el orden <span class="math inline">\(\theta^2\)</span>.</em> <span class="math display">\[E \approx -\frac{\varepsilon}{2} +
+\frac{\theta^2}{8}\Big[\Lin{2\varepsilon}+\Cua{A+B\cos2\varphi}\Big].\]</span></p>
+<p><em>Paso 4 — pasar a coordenadas cartesianas locales.</em> Con <span class="math inline">\(u=\theta\cos\varphi\)</span>, <span class="math inline">\(v=\theta\sin\varphi\)</span> se cumplen las dos
+identidades algebraicas <span class="math display">\[\theta^2 = u^2+v^2,
+\qquad \theta^2\cos2\varphi =
+\theta^2\left(\cos^2\varphi-\sin^2\varphi\right) = u^2-v^2 .\]</span>
+Estas identidades son el corazón del cambio de variable: convierten
+<span class="math inline">\(\theta^2[\cdots]\)</span>, que depende de
+<span class="math inline">\(\varphi\)</span> de forma trigonométrica, en
+un polinomio cuadrático ordinario en <span class="math inline">\((u,v)\)</span>.</p>
+<p><em>Paso 5 — sustituir.</em> <span class="math display">\[\frac{\theta^2}{8}\Big[2\varepsilon+A+B\cos2\varphi\Big]
+=
+\frac{1}{8}\Big[(2\varepsilon+A)\underbrace{\theta^2}_{u^2+v^2}+B\underbrace{\theta^2\cos2\varphi}_{u^2-v^2}\Big]
+= \frac{1}{8}\Big[(2\varepsilon+A+B)\,u^2 +
+(2\varepsilon+A-B)\,v^2\Big].\]</span></p>
+<p><em>Paso 6 — usar <span class="math inline">\(A+B=2\gamma_x\)</span>
+y <span class="math inline">\(A-B=2\gamma_y\)</span>.</em> <span class="math display">\[2\varepsilon+A+B = 2(\varepsilon+\gamma_x),
+\qquad 2\varepsilon+A-B = 2(\varepsilon+\gamma_y).\]</span></p>
+<p><em>Paso 7 — resultado.</em> <span class="math display">\[E \approx
+-\frac{\varepsilon}{2} +
+\frac{1}{8}\Big[2(\varepsilon+\gamma_x)u^2+2(\varepsilon+\gamma_y)v^2\Big]
+= -\frac{\varepsilon}{2} +
+\frac{1}{2}\left[\frac{\varepsilon+\gamma_x}{2}u^2+\frac{\varepsilon+\gamma_y}{2}v^2\right].\]</span>
+Comparando con la forma cuadrática estándar <span class="math inline">\(E\approx
+E(0)+\tfrac12(\lambda_1u^2+\lambda_2v^2)\)</span> se leen directamente
+los autovalores, sin haber dividido nunca entre <span class="math inline">\(\sin\theta\)</span>: <span class="math display">\[\boxed{\;\lambda_1=\Clave{\dfrac{\varepsilon+\gamma_x}{2}},
+\qquad \lambda_2=\Clave{\dfrac{\varepsilon+\gamma_y}{2}} \qquad
+(\text{Polo Norte})\;}\]</span></p>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p>Llegamos exactamente a los mismos autovalores que si hubiéramos
+tomado –sin justificación– el límite <span class="math inline">\(\theta\to0\)</span> de <span class="math inline">\(H_{\theta\theta},H_{\varphi\varphi}\)</span>. La
+diferencia es que ahora <span class="c-oro"><strong>está
+demostrado</strong></span>: el cambio <span class="math inline">\(u=\theta\cos\varphi\)</span>, <span class="math inline">\(v=\theta\sin\varphi\)</span> es precisamente lo
+que levanta la singularidad del jacobiano en <span class="math inline">\(\theta=0\)</span>, y la expansión de Taylor a
+orden <span class="math inline">\(\theta^2\)</span> en esas coordenadas
+<em>es</em>, por construcción, el Hessiano verdadero. El determinante y
+el criterio son ahora inmediatos: <span class="math display">\[D_N =
+\lambda_1\lambda_2 =
+\frac{(\varepsilon+\gamma_x)(\varepsilon+\gamma_y)}{4}.\]</span> Mínimo
+si <span class="math inline">\(\varepsilon&gt;-\gamma_x\)</span> y <span class="math inline">\(\varepsilon&gt;-\gamma_y\)</span> a la vez; máximo
+si ambas desigualdades se invierten; silla si tienen signos
+opuestos.</p>
+</div>
+</section>
+<section id="polo-sur-el-mismo-argumento-con-el-signo-invertido.">
+<h4>Polo Sur: el mismo argumento, con el signo invertido.</h4>
+<p>En <span class="math inline">\(\theta=\pi\)</span> definimos <span class="math inline">\(\tilde\theta=\pi-\theta\ll1\)</span> y las mismas
+coordenadas locales <span class="math inline">\(u=\tilde\theta\cos\varphi\)</span>, <span class="math inline">\(v=\tilde\theta\sin\varphi\)</span>. Se repite paso
+a paso, porque el signo de <span class="math inline">\(\cos\theta\)</span> se invierte y es fácil
+equivocarse ahí: <span class="math display">\[\cos\theta=\cos(\pi-\tilde\theta)=-\cos\tilde\theta
+\approx -1+\frac{\tilde\theta^2}{2}, \qquad
+\sin^2\theta=\sin^2\tilde\theta\approx\tilde\theta^2,\]</span> <span class="math display">\[E \approx
+\Lin{\frac{\varepsilon}{2}-\frac{\varepsilon\tilde\theta^2}{4}} +
+\Cua{\frac{\tilde\theta^2}{8}(A+B\cos2\varphi)}
+= \frac{\varepsilon}{2} +
+\frac{\tilde\theta^2}{8}\Big[\Lin{-2\varepsilon}+\Cua{A+B\cos2\varphi}\Big],\]</span>
+y con las mismas identidades <span class="math inline">\(\tilde\theta^2=u^2+v^2\)</span>, <span class="math inline">\(\tilde\theta^2\cos2\varphi=u^2-v^2\)</span>, <span class="math inline">\(A\pm B=2\gamma_{x/y}\)</span>: <span class="math display">\[E \approx \frac{\varepsilon}{2} +
+\frac{1}{2}\left[\frac{-\varepsilon+\gamma_x}{2}u^2+\frac{-\varepsilon+\gamma_y}{2}v^2\right]
+\quad\Longrightarrow\quad
+\boxed{\;\lambda_1=\Clave{\dfrac{\gamma_x-\varepsilon}{2}}, \qquad
+\lambda_2=\Clave{\dfrac{\gamma_y-\varepsilon}{2}} \quad (\text{Polo
+Sur})\;}\]</span></p>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p><span class="math inline">\(D_S=\lambda_1\lambda_2=\dfrac{(\gamma_x-\varepsilon)(\gamma_y-\varepsilon)}{4}\)</span>:
+el Polo Sur es mínimo si <span class="math inline">\(\varepsilon&lt;\gamma_x\)</span> y <span class="math inline">\(\varepsilon&lt;\gamma_y\)</span> simultáneamente.
+Comparando con el Polo Norte se ve que la única diferencia es <span class="math inline">\(\varepsilon\to-\varepsilon\)</span>, exactamente
+lo esperado: el Polo Sur es la reflexión <span class="math inline">\(\theta\to\pi-\theta\)</span> del Polo Norte, y esa
+reflexión invierte el signo del término <span class="c-egeo">azul</span> de <span class="math inline">\(H\)</span> –el único que distingue <span class="math inline">\(\theta=0\)</span> de <span class="math inline">\(\theta=\pi\)</span>–.</p>
+</div>
+</section>
+<section id="anillo-isotrópico-gamma_xgamma_y-lejos-de-los-polos.">
+<h4>Anillo isotrópico (<span class="math inline">\(\gamma_x=\gamma_y\)</span>, lejos de los
+polos).</h4>
+<p>Aquí <span class="math inline">\(\sin\theta\neq0\)</span>, así que se
+pueden usar directamente <span class="math inline">\(H_{\theta\theta},H_{\varphi\varphi},H_{\theta\varphi}\)</span>
+sin ningún cambio de variable. Con <span class="math inline">\(B=0\)</span> y <span class="math inline">\(A=2\gamma\)</span>, sobre el anillo se anulan
+<span class="math inline">\(E_{\varphi\varphi}\)</span> y <span class="math inline">\(E_{\theta\varphi}\)</span>, de modo que <span class="math display">\[D = H_{\theta\theta}\cdot 0 = 0
+\qquad\text{siempre: el criterio de la segunda derivada es
+degenerado.}\]</span> Esto es consistente con la simetría rotacional en
+<span class="math inline">\(\varphi\)</span>: al ser el anillo entero
+una familia continua de puntos críticos equivalentes, la curvatura en la
+dirección <span class="math inline">\(\varphi\)</span> es idénticamente
+nula. La única dirección con información es la transversal <span class="math inline">\(\theta\)</span>, donde <span class="math display">\[H_{\theta\theta} =
+\frac{\varepsilon}{2}\cos\theta + \frac{A}{4}\cos2\theta
+\,\Big|_{\cos\theta=-\varepsilon/\gamma} =
+\Clave{\frac{\varepsilon^2-\gamma^2}{2\gamma}} .\]</span> Como el anillo
+solo existe si <span class="math inline">\(|\varepsilon/\gamma|&lt;1\)</span>, se tiene <span class="math inline">\(\varepsilon^2-\gamma^2&lt;0\)</span>, y por
+tanto:</p>
+<ul>
+<li><p>si <span class="math inline">\(\gamma&gt;0\)</span>: <span class="math inline">\(H_{\theta\theta}&lt;0\)</span>, el anillo es una
+<em>cresta</em> (máximo transversal);</p></li>
+<li><p>si <span class="math inline">\(\gamma&lt;0\)</span>: <span class="math inline">\(H_{\theta\theta}&gt;0\)</span>, el anillo es un
+<em>valle</em> (mínimo transversal), es decir un mínimo global
+degenerado.</p></li>
+</ul>
+</section>
+<section id="ramas-anisotrópicas-los-dos-determinantes.">
+<h4>Ramas anisotrópicas: los dos determinantes.</h4>
+<p>También aquí <span class="math inline">\(\sin\theta\neq0\)</span> por
+construcción. Para la rama <span class="math inline">\(\varphi=0,\pi\)</span> (con <span class="math inline">\(\cos\theta=-\varepsilon/\gamma_x\)</span> y <span class="math inline">\(A+B=2\gamma_x\)</span>): <span class="math display">\[H_{\theta\theta} =
+\frac{\varepsilon^2-\gamma_x^2}{2\gamma_x}, \qquad
+H_{\varphi\varphi} = \frac{1}{\sin^2\theta}E_{\varphi\varphi} =
+-\frac{B}{2} = \frac{\gamma_y-\gamma_x}{2}, \qquad
+H_{\theta\varphi}=0,\]</span> <span class="math display">\[\boxed{\;D_x
+= H_{\theta\theta}H_{\varphi\varphi} =
+\Clave{\frac{(\varepsilon^2-\gamma_x^2)(\gamma_y-\gamma_x)}{4\gamma_x}}\;}\]</span>
+y para la rama <span class="math inline">\(\varphi=\pm\pi/2\)</span>
+(con <span class="math inline">\(\cos\theta=-\varepsilon/\gamma_y\)</span> y <span class="math inline">\(A-B=2\gamma_y\)</span>), intercambiando <span class="math inline">\(x\leftrightarrow y\)</span>: <span class="math display">\[H_{\theta\theta} =
+\frac{\varepsilon^2-\gamma_y^2}{2\gamma_y}, \qquad
+H_{\varphi\varphi} = \frac{B}{2} = \frac{\gamma_x-\gamma_y}{2}, \qquad
+\boxed{\;D_y =
+\Clave{\frac{(\varepsilon^2-\gamma_y^2)(\gamma_x-\gamma_y)}{4\gamma_y}}\;}\]</span></p>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p>Los <span class="c-oro"><strong>dos
+determinantes</strong></span> <span class="math inline">\(D_x\)</span> y
+<span class="math inline">\(D_y\)</span> son las únicas cantidades que
+hace falta evaluar para clasificar las ramas anisotrópicas. Junto con
+<span class="math inline">\(D_N,D_S\)</span> (polos, obtenidos por
+Taylor) y el caso degenerado del anillo, esto agota <em>todos</em> los
+puntos críticos posibles de <span class="math inline">\(H=\varepsilon
+J_z+\gamma_xJ_x^2+\gamma_yJ_y^2\)</span>. Nótese una consecuencia que no
+era evidente de antemano: en ambas ramas, la condición de existencia
+<span class="math inline">\(|\varepsilon/\gamma_{x,y}|\le1\)</span>
+fuerza a <span class="math inline">\(H_{\theta\theta}\)</span> a tener
+el signo de <span class="math inline">\(-\gamma_{x,y}\)</span>, de modo
+que <strong>estas ramas solo pueden ser mínimos si el <span class="math inline">\(\gamma\)</span> correspondiente es
+negativo</strong>. Si <span class="math inline">\(\gamma_x,\gamma_y&gt;0\)</span>, el mínimo global
+recae necesariamente en un polo.</p>
+</div>
+</section>
+</section>
+<section id="energía-basal-comparación-entre-candidatos">
+<h3 class="unnumbered">Energía basal: comparación entre candidatos</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> En la aproximación de campo
+medio la energía del estado fundamental es, por definición, el valor
+mínimo de <span class="math inline">\(E(\theta,\varphi)\)</span> sobre
+<em>todos</em> los puntos críticos que superan el criterio de mínimo:
+<span class="math display">\[E_0(\varepsilon,\gamma_x,\gamma_y) \;=\;
+\min\Big\{\,E_N,\ E_S,\ E_x,\ E_y\,\Big\}\Big|_{\text{restringido a los
+que existen y son mínimos}} .\]</span> Hay cuatro candidatos: los dos
+polos (<span class="math inline">\(E_N=-\varepsilon/2\)</span>, <span class="math inline">\(E_S=\varepsilon/2\)</span>, que siempre existen) y
+las dos ramas ecuatoriales (que solo existen si <span class="math inline">\(|\varepsilon/\gamma_x|\le1\)</span> o <span class="math inline">\(|\varepsilon/\gamma_y|\le1\)</span>). El Hessiano
+ya dijo <em>cuándo</em> una rama ecuatorial es localmente un mínimo;
+pero “ser mínimo local” no es “ser el mínimo global”, y para eso hay que
+comparar los valores numéricos entre sí. Esa comparación es puramente
+algebraica y no requiere el Hessiano en absoluto.</p>
+<section id="paso-1-calcular-e_x-explícitamente.">
+<h4>Paso 1 — calcular <span class="math inline">\(E_x\)</span>
+explícitamente.</h4>
+<p>Sobre la rama <span class="math inline">\(\varphi=0,\pi\)</span> se
+cumple <span class="math inline">\(\cos\theta=-\varepsilon/\gamma_x\)</span> y <span class="math inline">\(\sin^2\theta=1-\varepsilon^2/\gamma_x^2\)</span>,
+de modo que <span class="math display">\[E_x =
+\frac{\varepsilon^2}{2\gamma_x}+\frac{\gamma_x}{4}-\frac{\varepsilon^2}{4\gamma_x}
+= \frac{\gamma_x^2+\varepsilon^2}{4\gamma_x}.\]</span> El mismo cálculo
+con <span class="math inline">\(\gamma_y\)</span> da <span class="math inline">\(E_y=(\gamma_y^2+\varepsilon^2)/(4\gamma_y)\)</span>:
+<strong>es la misma fórmula en ambos casos</strong>, y no por
+coincidencia, sino porque es la misma sustitución algebraica hecha dos
+veces, una por cada rama. Conviene entonces definir, para <span class="math inline">\(\gamma\neq0\)</span>, <em>una sola</em> función
+auxiliar de una variable, <span id="eq:f-gamma"></span><span class="math display">\[f(\gamma) \equiv
+\frac{\gamma^2+\varepsilon^2}{4\gamma}, \qquad\text{de modo que}\qquad
+E_x=f(\gamma_x), \quad E_y=f(\gamma_y).
+\tag{2.23}\]</span> <span class="math inline">\(f\)</span> no es un
+candidato adicional: es el molde algebraico que reaparece cada vez que
+se evalúa <span class="math inline">\(E\)</span> sobre un punto crítico
+ecuatorial. Se evalúa en <span class="math inline">\(\gamma_x\)</span>
+para obtener <span class="math inline">\(E_x\)</span> y, por separado,
+en <span class="math inline">\(\gamma_y\)</span> para obtener <span class="math inline">\(E_y\)</span>; por eso en la fórmula de <span class="math inline">\(f\)</span> aparece un solo <span class="math inline">\(\gamma\)</span> aunque el problema físico tenga
+dos.</p>
+</section>
+<section id="paso-2-comparar-fgamma-contra-los-polos-completando-el-cuadrado.">
+<h4>Paso 2 — comparar <span class="math inline">\(f(\gamma)\)</span>
+contra los polos completando el cuadrado.</h4>
+<p>Queremos saber si <span class="math inline">\(f(\gamma)\)</span> es
+mayor o menor que <span class="math inline">\(E_N=-\varepsilon/2\)</span> y que <span class="math inline">\(E_S=\varepsilon/2\)</span>. Para compararlo con
+<span class="math inline">\(-\varepsilon/2\)</span> reescribimos <span class="math inline">\(f(\gamma)+\varepsilon/2\)</span> como un cuadrado
+perfecto sobre <span class="math inline">\(4\gamma\)</span>, y para
+compararlo con <span class="math inline">\(\varepsilon/2\)</span>
+hacemos lo propio con <span class="math inline">\(f(\gamma)-\varepsilon/2\)</span>. Ambas son la
+misma identidad algebraica, verificable expandiendo: <span class="math display">\[f(\gamma) =
+-\frac{\varepsilon}{2}+\frac{(\gamma+\varepsilon)^2}{4\gamma}
+\qquad\text{y}\qquad
+f(\gamma) =
+\frac{\varepsilon}{2}+\frac{(\gamma-\varepsilon)^2}{4\gamma}.\]</span>
+La utilidad de escribirlo así es que un cuadrado <em>nunca</em> es
+negativo: el único factor que puede cambiar de signo es el <span class="math inline">\(4\gamma\)</span> del denominador. Todo el
+argumento se reduce, entonces, al signo de <span class="math inline">\(\gamma\)</span>.</p>
+<div class="caja criterio">
+<p class="caja-t">El signo de <span class="math inline">\(\gamma\)</span> decide, por
+sí solo, quién gana</p>
+<ul>
+<li><p><strong>Si <span class="math inline">\(\gamma&gt;0\)</span>:</strong> se divide entre un
+número positivo, así que <span class="math inline">\(\dfrac{(\gamma\pm\varepsilon)^2}{4\gamma}\ge0\)</span>
+en ambas identidades a la vez. Esto da <span class="math inline">\(f(\gamma)\ge-\varepsilon/2\)</span> <em>y</em>
+<span class="math inline">\(f(\gamma)\ge\varepsilon/2\)</span>
+simultáneamente, es decir <span class="math inline">\(f(\gamma)\ge|\varepsilon|/2\)</span>: la rama
+ecuatorial <strong>nunca</strong> baja de los polos.</p></li>
+<li><p><strong>Si <span class="math inline">\(\gamma&lt;0\)</span>:</strong> se divide entre un
+número negativo y la desigualdad se invierte en ambas identidades: <span class="math inline">\(f(\gamma)\le-\varepsilon/2\)</span> <em>y</em>
+<span class="math inline">\(f(\gamma)\le\varepsilon/2\)</span>, es decir
+<span class="math inline">\(f(\gamma)\le-|\varepsilon|/2\)</span>: la
+rama ecuatorial <strong>siempre</strong> baja por debajo de ambos
+polos.</p></li>
+</ul>
+</div>
+<p>La Figura <a href="#fig:fgamma">2.18</a> muestra esto para <span class="math inline">\(\varepsilon=0{,}5\)</span> fijo: la rama <span class="math inline">\(\gamma&gt;0\)</span> nunca cruza por debajo de la
+línea <span class="math inline">\(\varepsilon/2\)</span> y la toca
+exactamente en <span class="math inline">\(\gamma=\varepsilon\)</span>;
+la rama <span class="math inline">\(\gamma&lt;0\)</span> nunca cruza por
+encima de <span class="math inline">\(-\varepsilon/2\)</span> y la toca
+en <span class="math inline">\(\gamma=-\varepsilon\)</span>. Esos dos
+puntos de tangencia son precisamente el borde de existencia <span class="math inline">\(|\varepsilon/\gamma|=1\)</span>: ahí la rama
+ecuatorial colapsa sobre el polo y las dos curvas se tocan sin
+cruzarse.</p>
+<figure id="fig:fgamma">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_griego_figC_fgamma.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: acoplamiento cuadrático <span class="math inline">\(\gamma\)</span> (la misma función se evalúa en
+<span class="math inline">\(\gamma_x\)</span> y en <span class="math inline">\(\gamma_y\)</span>). Vertical: energía de la rama
+ecuatorial, <span class="math inline">\(f(\gamma)\)</span>; líneas
+discontinuas: energías de los polos, <span class="math inline">\(E_N=-\varepsilon/2\)</span> y <span class="math inline">\(E_S=+\varepsilon/2\)</span>.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Decidir sin el Hessiano si una rama ecuatorial le gana a los
+polos.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>Con <span class="math inline">\(\gamma&gt;0\)</span> la curva nunca
+baja de <span class="math inline">\(E_S\)</span>: esa rama nunca es el
+fundamental. Con <span class="math inline">\(\gamma&lt;0\)</span> nunca
+sube de <span class="math inline">\(E_N\)</span>: siempre gana, pero
+solo existe si <span class="math inline">\(|\gamma|\geq\varepsilon\)</span> (fuera de la
+franja gris). Los círculos marcan la tangencia en <span class="math inline">\(\gamma=\pm\varepsilon\)</span>, donde la rama nace
+sobre el polo.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Evaluación directa de la Ec. (<a href="#eq:f-gamma">2.23</a>) con
+<span class="math inline">\(\varepsilon=0{,}5\)</span>
+(<code>gen_lmg_fases_cap2.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(f(\gamma)=-\frac{\varepsilon}{2}+\frac{(\gamma+\varepsilon)^2}{4\gamma}=\frac{\varepsilon}{2}+\frac{(\gamma-\varepsilon)^2}{4\gamma}\)</span>
+(recuadro de la figura): el cuadrado no cambia de signo, el denominador
+sí.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.17.</strong> La función <span class="math inline">\(f(\gamma)\)</span> de la Ec. (<a href="#eq:f-gamma">2.23</a>) comparada con las energías polares <span class="math inline">\(\pm\varepsilon/2\)</span>, para <span class="math inline">\(\varepsilon=0{,}5\)</span>. Para <span class="math inline">\(\gamma&gt;0\)</span> (azul Egeo) la curva vive
+siempre por encima de <span class="math inline">\(E_S=+\varepsilon/2\)</span>; para <span class="math inline">\(\gamma&lt;0\)</span> (terracota) siempre por
+debajo de <span class="math inline">\(E_N=-\varepsilon/2\)</span>: es la
+desigualdad del criterio anterior, ahora vista. Los círculos marcan la
+tangencia en <span class="math inline">\(\gamma=\pm\varepsilon\)</span>,
+donde <span class="math inline">\(f\)</span> alcanza su extremo y toca
+la energía polar sin cruzarla. La <strong>franja gris</strong> <span class="math inline">\(|\gamma|&lt;\varepsilon\)</span> es la región
+donde la rama ecuatorial no existe (Ec. (<a href="#eq:existencia-rama">2.24</a>)) y gana el polo: ahí la curva de
+<span class="math inline">\(f\)</span> está dibujada pero no corresponde
+a ningún punto crítico real, y es precisamente la franja que la fase
+polar ocupa más allá del eje <span class="math inline">\(\gamma=0\)</span>.</figcaption>
+</figure>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p>Esta desigualdad algebraica <span class="c-oro"><strong>confirma de forma
+independiente</strong></span> lo que el Hessiano ya había dado: una rama
+ecuatorial solo puede ser el mínimo global si su <span class="math inline">\(\gamma\)</span> es negativo. Que dos caminos de
+cálculo completamente distintos –curvatura local por un lado,
+comparación algebraica global por otro– lleguen a la misma condición es
+la mejor verificación disponible de que el resultado es correcto.</p>
+</div>
+</section>
+<section id="paso-3-si-ambas-ramas-compiten-se-comparan-entre-sí.">
+<h4>Paso 3 — si ambas ramas compiten, se comparan entre sí.</h4>
+<p>Cuando <span class="math inline">\(\gamma_x&lt;0\)</span> <em>y</em>
+<span class="math inline">\(\gamma_y&lt;0\)</span> a la vez, ambas
+existen y ambas ya le ganaron a los polos; falta decidir cuál gana.
+Restando directamente, <span class="math display">\[E_x - E_y =
+f(\gamma_x)-f(\gamma_y) =
+\frac{(\gamma_x-\gamma_y)(\gamma_x\gamma_y-\varepsilon^2)}{4\gamma_x\gamma_y},\]</span>
+y el signo de esta expresión es lo que decide, dentro del cuadrante
+<span class="math inline">\(\gamma_x,\gamma_y&lt;0\)</span>, si el
+mínimo cae en la rama <span class="math inline">\(\varphi=0,\pi\)</span>
+o en la <span class="math inline">\(\varphi=\pm\pi/2\)</span>.</p>
+</section>
+</section>
+<section id="resultado-energía-basal-y-clasificación-completa">
+<h3 class="unnumbered">Resultado: energía basal y clasificación
+completa</h3>
+<p>Antes de escribirla conviene fijar con precisión <em>cuándo</em>
+existe cada rama ecuatorial, porque de ahí sale la única sutileza de la
+fórmula. La rama ligada a <span class="math inline">\(\gamma_x\)</span>
+requiere <span class="math inline">\(\cos\theta=-\varepsilon/\gamma_x\)</span> con
+<span class="math inline">\(|\cos\theta|\le1\)</span>, es decir <span class="math inline">\(|\gamma_x|\ge|\varepsilon|\)</span>; combinado con
+que solo puede ser mínimo si <span class="math inline">\(\gamma_x&lt;0\)</span>, la condición completa es
+<span id="eq:existencia-rama"></span><span class="math display">\[\text{la rama } \varphi=0,\pi \text{ es
+candidata} \iff \Cua{\gamma_x} \le -|\Lin{\varepsilon}| ,
+\tag{2.24}\]</span> y análogamente para <span class="math inline">\(\gamma_y\)</span>. Esto deja una franja que es
+fácil pasar por alto: si <span class="math inline">\(-|\varepsilon|&lt;\gamma_x&lt;0\)</span> el
+acoplamiento <em>ya es negativo</em> pero la rama <strong>todavía no
+existe</strong>, de modo que el mínimo sigue siendo el polo. La frontera
+de la fase polar no está, por tanto, en <span class="math inline">\(\gamma=0\)</span> sino en <span class="math inline">\(\gamma=-|\varepsilon|\)</span>. Con eso, la
+fórmula por casos es</p>
+<span class="ancla" id="eq:E0-casos"></span>
+<p><span class="math display">\[E_0(\varepsilon,\gamma_x,\gamma_y) =
+\begin{cases}
+\displaystyle\Clave{-\frac{|\varepsilon|}{2}}
+&amp; \text{si } \gamma_x&gt;-|\varepsilon| \ \text{ y }\
+\gamma_y&gt;-|\varepsilon|,\\[3mm]
+\displaystyle\Clave{\frac{\gamma_x^2+\varepsilon^2}{4\gamma_x}}
+&amp; \text{si } \gamma_x\le-|\varepsilon| \ \text{ y }\
+(\gamma_y&gt;-|\varepsilon| \ \text{ o }\ \gamma_x\le\gamma_y),\\[4mm]
+\displaystyle\Clave{\frac{\gamma_y^2+\varepsilon^2}{4\gamma_y}}
+&amp; \text{si } \gamma_y\le-|\varepsilon| \ \text{ y }\
+(\gamma_x&gt;-|\varepsilon| \ \text{ o }\ \gamma_y&lt;\gamma_x).
+\end{cases}
+\tag{2.25}\]</span></p>
+<p>Los tres casos son ahora <strong>exhaustivos y mutuamente
+excluyentes</strong>: cubren todo el plano <span class="math inline">\((\gamma_x,\gamma_y)\)</span> sin dejar ningún
+hueco. El criterio de desempate del segundo y tercer caso merece una
+nota, porque se puede escribir de dos formas equivalentes. Cuando ambas
+ramas existen se tiene <span class="math inline">\(\gamma_x,\gamma_y\le-|\varepsilon|\)</span>, y en
+ese dominio <span class="math inline">\(f\)</span> es <em>creciente</em>
+–su derivada es <span class="math inline">\(f'(\gamma)=(\gamma^2-\varepsilon^2)/(4\gamma^2)&gt;0\)</span>
+cuando <span class="math inline">\(|\gamma|&gt;|\varepsilon|\)</span>–,
+de modo que <span class="math inline">\(E_x\le E_y \iff f(\gamma_x)\le
+f(\gamma_y) \iff \gamma_x\le\gamma_y\)</span>. Comparar las energías y
+comparar directamente los acoplamientos es, ahí, lo mismo: <span class="c-oro"><strong>gana la rama cuyo <span class="math inline">\(\gamma\)</span> es más
+negativo</strong></span>.</p>
+<div class="caja hallazgo">
+<p class="caja-t">Una franja que la versión anterior de esta fórmula no cubría</p>
+<p>Merece señalarse porque es un error fácil de cometer y difícil de
+ver: escribir el primer caso como “<span class="math inline">\(\gamma_x\ge0\)</span> y <span class="math inline">\(\gamma_y\ge0\)</span>” –en vez de <span class="math inline">\(\gamma_x&gt;-|\varepsilon|\)</span> y <span class="math inline">\(\gamma_y&gt;-|\varepsilon|\)</span>– deja
+<strong>sin asignar</strong> toda la franja <span class="math inline">\(-|\varepsilon|&lt;\gamma&lt;0\)</span>, donde
+ningún caso aplica: el acoplamiento es negativo (falla el primer caso)
+pero la rama no existe (fallan el segundo y el tercero). Barriendo el
+plano con <span class="math inline">\(\varepsilon=0{,}5\)</span> en una
+malla de paso <span class="math inline">\(0{,}1\)</span>, esa versión
+dejaba <span class="math inline">\(184\)</span> puntos sin valor
+definido. La versión de la Ec. (<a href="#eq:E0-casos">2.25</a>) se
+comparó, punto por punto, contra la minimización numérica directa de
+<span class="math inline">\(E(\theta,\varphi)\)</span> sobre una malla
+de <span class="math inline">\(401\times401\)</span>: coincide en todo
+el plano, con discrepancia máxima <span class="math inline">\(2{,}5\times10^{-6}\)</span>, que es la resolución
+de la malla.</p>
+</div>
+<p>Esta fórmula por casos es la síntesis de todo lo anterior: el
+Hessiano dice qué es cada punto (mínimo, máximo o silla) y la
+comparación algebraica dice quién gana entre los que sí son mínimos. La
+Tabla <a href="#tab:clasificacion-lmg">2.2</a> reúne ambos resultados
+punto por punto.</p>
+<div id="tab:clasificacion-lmg">
+<div class="tabla"><table>
+<caption><strong>Tabla 2.2.</strong> Clasificación completa de los
+puntos críticos de <span class="math inline">\(H=\varepsilon
+J_z+\gamma_xJ_x^2+\gamma_yJ_y^2\)</span>. La columna “Naturaleza”
+depende solo de <em>desigualdades</em> entre parámetros –de qué lado de
+una frontera caen <span class="math inline">\(\varepsilon,\gamma_x,\gamma_y\)</span>–, mientras
+que la columna “Energía” sí depende del valor numérico exacto.</caption>
+<tbody>
+<tr class="odd cabeza">
+<td style="text-align: left;"><span class="c-blanco"><strong>Punto
+crítico</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Existencia</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Naturaleza (la decide el <em>signo</em> de
+<span class="math inline">\(\gamma\)</span>, no su
+magnitud)</strong></span></td>
+<td style="text-align: left;"><span class="c-blanco"><strong>Energía</strong></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Polo Norte (<span class="math inline">\(\theta=0\)</span>)</td>
+<td style="text-align: left;">siempre</td>
+<td style="text-align: left;"><span class="c-oro"><strong>Mínimo</strong></span> si <span class="math inline">\(\varepsilon&gt;-\gamma_x\)</span> y <span class="math inline">\(\varepsilon&gt;-\gamma_y\)</span>; <span class="c-oro"><strong>máximo</strong></span> si ambas se
+invierten; <span class="c-oro"><strong>silla</strong></span>
+si los signos son opuestos.</td>
+<td style="text-align: left;"><span class="math inline">\(-\varepsilon/2\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Polo Sur (<span class="math inline">\(\theta=\pi\)</span>)</td>
+<td style="text-align: left;">siempre</td>
+<td style="text-align: left;"><span class="c-oro"><strong>Mínimo</strong></span> si <span class="math inline">\(\varepsilon&lt;\gamma_x\)</span> y <span class="math inline">\(\varepsilon&lt;\gamma_y\)</span>; <span class="c-oro"><strong>máximo</strong></span> si ambas se
+invierten; <span class="c-oro"><strong>silla</strong></span>
+si los signos son opuestos.</td>
+<td style="text-align: left;"><span class="math inline">\(\varepsilon/2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rama <span class="math inline">\(\varphi=0,\pi\)</span> (ligada a <span class="math inline">\(\gamma_x\)</span>)</td>
+<td style="text-align: left;"><span class="math inline">\(\left|\dfrac{\varepsilon}{\gamma_x}\right|\le1\)</span></td>
+<td style="text-align: left;"><span class="c-oro"><strong>Mínimo</strong></span> si <span class="math inline">\(\gamma_x&lt;0\)</span> y <span class="math inline">\(\gamma_y&gt;\gamma_x\)</span>; <span class="c-oro"><strong>máximo</strong></span> si <span class="math inline">\(\gamma_x&gt;0\)</span> y <span class="math inline">\(\gamma_y&lt;\gamma_x\)</span>; <span class="c-oro"><strong>silla</strong></span> si <span class="math inline">\(\gamma_y\)</span> cae del lado contrario.</td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{\gamma_x^2+\varepsilon^2}{4\gamma_x}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Rama <span class="math inline">\(\varphi=\pm\pi/2\)</span> (ligada a <span class="math inline">\(\gamma_y\)</span>)</td>
+<td style="text-align: left;"><span class="math inline">\(\left|\dfrac{\varepsilon}{\gamma_y}\right|\le1\)</span></td>
+<td style="text-align: left;"><span class="c-oro"><strong>Mínimo</strong></span> si <span class="math inline">\(\gamma_y&lt;0\)</span> y <span class="math inline">\(\gamma_x&gt;\gamma_y\)</span>; <span class="c-oro"><strong>máximo</strong></span> si <span class="math inline">\(\gamma_y&gt;0\)</span> y <span class="math inline">\(\gamma_x&lt;\gamma_y\)</span>; <span class="c-oro"><strong>silla</strong></span> si <span class="math inline">\(\gamma_x\)</span> cae del lado contrario.</td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{\gamma_y^2+\varepsilon^2}{4\gamma_y}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Anillo (<span class="math inline">\(\gamma_x=\gamma_y=\gamma\)</span>)</td>
+<td style="text-align: left;"><span class="math inline">\(\left|\dfrac{\varepsilon}{\gamma}\right|\le1\)</span></td>
+<td style="text-align: left;">Degenerado en <span class="math inline">\(\varphi\)</span> (<span class="math inline">\(D=0\)</span> siempre); transversalmente es <span class="c-oro"><strong>cresta</strong></span> si <span class="math inline">\(\gamma&gt;0\)</span> y <span class="c-oro"><strong>valle</strong></span> si <span class="math inline">\(\gamma&lt;0\)</span>.</td>
+<td style="text-align: left;"><span class="math inline">\(\dfrac{\gamma^2+\varepsilon^2}{4\gamma}\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Las tres fases que se
+siguen de la Ec. (<a href="#eq:E0-casos">2.25</a>) son:</p>
+<ul>
+<li><p><strong>Fase polar</strong> (<span class="math inline">\(\gamma_x&gt;-|\varepsilon|\)</span> y <span class="math inline">\(\gamma_y&gt;-|\varepsilon|\)</span>): el estado
+basal es un polo de la esfera de Bloch, completamente polarizado en
+<span class="math inline">\(J_z\)</span>, con <span class="math inline">\(E_0=-|\varepsilon|/2\)</span>. Nótese que esta
+región <em>no</em> coincide con el cuadrante <span class="math inline">\(\gamma_x,\gamma_y\ge0\)</span>: incluye también la
+franja de acoplamientos negativos pero demasiado débiles, <span class="math inline">\(-|\varepsilon|&lt;\gamma&lt;0\)</span>, donde el
+campo externo aún domina. El estado fundamental es un producto no
+entrelazado.</p></li>
+<li><p><strong>Fase ecuatorial o de ruptura de simetría</strong> (al
+menos un <span class="math inline">\(\gamma\le-|\varepsilon|\)</span>):
+el mínimo se desplaza a <span class="math inline">\(\theta_0=\arccos(-\varepsilon/\gamma_{x\text{ o
+}y})\in(0,\pi)\)</span>, con <span class="math inline">\(\varphi_0=0,\pi\)</span> o <span class="math inline">\(\varphi_0=\pm\pi/2\)</span> según cuál <span class="math inline">\(\gamma\)</span> mande. Si <span class="math inline">\(\gamma_x=\gamma_y=\gamma\le-|\varepsilon|\)</span>,
+el mínimo es el anillo completo, degenerado en <span class="math inline">\(\varphi\)</span>: la manifestación clásica de la
+ruptura espontánea de la simetría <span class="math inline">\(U(1)\)</span> de fase relativa entre los dos
+modos. El anillo vive, por tanto, únicamente sobre el
+<strong>segmento</strong> <span class="math inline">\(\gamma_x=\gamma_y\le-|\varepsilon|\)</span> de la
+diagonal, no sobre toda ella.</p></li>
+<li><p>El punto crítico <span class="math inline">\(\varepsilon^2=\gamma_{x,y}^2\)</span> marca la
+transición de fase cuántica de campo medio: ahí el punto ecuatorial
+colapsa sobre el polo y <span class="math inline">\(E_0\to-|\varepsilon|/2\)</span> de forma continua,
+consistente con una transición de segundo orden. Es el mismo punto
+crítico <span class="math inline">\(h_c=\lambda\)</span> localizado en
+la subsección anterior, ahora obtenido sin fijar <span class="math inline">\(\phi\)</span> de antemano y con la clasificación
+de estabilidad demostrada en vez de supuesta.</p></li>
+</ul>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p>Éste es el resultado central: la energía basal de <span class="math inline">\(H=\varepsilon
+J_z+\gamma_xJ_x^2+\gamma_yJ_y^2\)</span> en función únicamente de los
+tres parámetros de control, junto con la posición exacta <span class="math inline">\((\theta_0,\varphi_0)\)</span> del mínimo y la
+naturaleza de <em>todos</em> los puntos críticos. Con los autovalores
+<span class="math inline">\(\lambda_1,\lambda_2\)</span> ya calculados
+en cada fase, el paso natural siguiente es linealizar <span class="math inline">\(H\)</span> alrededor de <span class="math inline">\((\theta_0,\varphi_0)\)</span> y obtener las
+frecuencias de las excitaciones colectivas <span class="math inline">\(\omega\propto\sqrt{\lambda_1\lambda_2}\)</span>
+–exactamente lo que hace falta para la evolución temporal del
+Cap. 4–.</p>
+</div>
+<section id="lo-cualitativo-y-lo-cuantitativo.">
+<h4>Lo cualitativo y lo cuantitativo.</h4>
+<p>La Tabla <a href="#tab:clasificacion-lmg">2.2</a> deja ver una
+distinción fácil de confundir y que conviene explicitar: <em>qué</em>
+punto crítico gana (polo, rama <span class="math inline">\(x\)</span>,
+rama <span class="math inline">\(y\)</span> o anillo) depende
+<strong>solo de desigualdades</strong> –el signo de <span class="math inline">\(\gamma_x\)</span>, el de <span class="math inline">\(\gamma_y\)</span>, y si <span class="math inline">\(|\varepsilon|\)</span> es mayor o menor que <span class="math inline">\(|\gamma_{x,y}|\)</span>–. En ese sentido no
+importa si <span class="math inline">\(\gamma_x=-2\)</span> o <span class="math inline">\(\gamma_x=-20\)</span>: mientras ambos sean
+negativos y cumplan <span class="math inline">\(|\varepsilon/\gamma_x|\le1\)</span>, caen en la
+misma región del diagrama de fases y producen el mismo <em>tipo</em> de
+mínimo. Pero el <strong>valor numérico</strong> de <span class="math inline">\(E_0\)</span> sí cambia de forma continua con la
+magnitud exacta de <span class="math inline">\(\gamma_x\)</span> dentro
+de esa región. Dicho de otro modo: la <em>naturaleza</em> del estado
+fundamental es una propiedad cualitativa y discreta –cambia solo al
+cruzar una frontera–, mientras que el <em>valor</em> de <span class="math inline">\(E_0\)</span> es cuantitativo y continuo.</p>
+</section>
+</section>
+<section id="visualización-una-familia-de-paisajes-no-una-única-función">
+<h3 class="unnumbered">Visualización: una familia de paisajes, no una
+única función</h3>
+<p>Conviene dejar por escrito una aclaración que es fácil interpretar
+mal: <strong>el plano <span class="math inline">\((\gamma_x,\gamma_y)\)</span> no es un lugar donde
+se dibuje la función <span class="math inline">\(E(\theta,\varphi)\)</span></strong>. Es el
+<em>plano de resultados</em>: cada punto <span class="math inline">\((\gamma_x,\gamma_y)\)</span> ya tiene asignado su
+mínimo, porque la Tabla <a href="#tab:clasificacion-lmg">2.2</a> y la
+Ec. (<a href="#eq:E0-casos">2.25</a>) determinan tanto <span class="math inline">\(E_0\)</span> como las coordenadas <span class="math inline">\((\theta_0,\varphi_0)\)</span> donde ocurre. El
+diagrama de fases no es un paso intermedio hacia la solución: <strong>es
+la solución completa</strong> del problema de minimización para toda la
+familia de Hamiltonianos, presentada de una sola vez.</p>
+<p>Con esa aclaración, conviene ser explícitos sobre qué es <span class="math inline">\(E(\theta,\varphi)\)</span>. <strong>No es una
+función fija de dos variables</strong>: es una <em>familia</em> de
+funciones sobre la esfera, con tres parámetros de control escondidos
+dentro, <span class="math display">\[E(\theta,\varphi\,;\,\varepsilon,\gamma_x,\gamma_y)
+= \Lin{-\frac{\varepsilon}{2}\cos\theta} +
+\Cua{\frac{\sin^2\theta}{8}\Big[(\gamma_x+\gamma_y)+(\gamma_x-\gamma_y)\cos2\varphi\Big]}.\]</span>
+Cada elección numérica de <span class="math inline">\((\varepsilon,\gamma_x,\gamma_y)\)</span> produce
+una superficie distinta: distinta altura, distinta cantidad de valles y,
+sobre todo, distinta <em>ubicación</em> del mínimo global. Eso es
+exactamente lo que se calculó analíticamente más arriba: no se encontró
+“el mínimo de una función”, se encontró <em>cómo se mueve el mínimo</em>
+al barrer los tres parámetros de control.</p>
+<figure id="fig:phasediagram">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_griego_figA_phase_diagram.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal y vertical: los dos acoplamientos cuadráticos, <span class="math inline">\(\gamma_x\)</span> y <span class="math inline">\(\gamma_y\)</span>, con el campo fijo en <span class="math inline">\(\varepsilon=0{,}5\)</span>. El color indica el
+<em>tipo</em> de mínimo global de <span class="math inline">\(E(\theta,\varphi)\)</span>.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Presentar de una vez la solución de la minimización para toda la
+familia de Hamiltonianos.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>Azul: fase polar, que llega hasta <span class="math inline">\(\gamma=-\varepsilon\)</span> y no solo hasta el
+eje. Ocre: rama <span class="math inline">\(\varphi=0,\pi\)</span>.
+Verde: rama <span class="math inline">\(\varphi=\pm\pi/2\)</span>; entre
+ramas decide la diagonal. Trazo dorado: el anillo, solo sobre el
+segmento <span class="math inline">\(\gamma_x=\gamma_y\leq-\varepsilon\)</span>. Los
+cuatro marcadores son los paneles de la Fig. <a href="#fig:familypanels">2.20</a>. <strong>La tesis vive sobre el
+semieje</strong> <span class="math inline">\(\gamma_y=0\)</span>, <span class="math inline">\(\gamma_x=-\lambda&lt;0\)</span>: cruzar la recta
+<span class="math inline">\(\gamma_x=-\varepsilon\)</span> es
+exactamente cruzar <span class="math inline">\(h=\lambda\)</span>.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Minimización numérica directa de <span class="math inline">\(E(\theta,\varphi)\)</span> en una malla de <span class="math inline">\(161\times161\)</span> puntos del plano,
+independiente de la fórmula (<code>gen_lmg_fases_cap2.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p>Fronteras y valores de la Ec. (<a href="#eq:E0-casos">2.25</a>)
+(recuadro): <span class="math inline">\(E_0=-|\varepsilon|/2\)</span> en
+la fase polar, <span class="math inline">\(E_0=(\gamma^2+\varepsilon^2)/4\gamma\)</span> en
+las ramas, frontera en <span class="math inline">\(\gamma_{x,y}=-|\varepsilon|\)</span>.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.18.</strong> Diagrama de fases del mínimo
+global en el plano <span class="math inline">\((\gamma_x,\gamma_y)\)</span>, con <span class="math inline">\(\varepsilon=0{,}5\)</span> fijo.</figcaption>
+</figure>
+<figure id="fig:familypanels">
+<img decoding="async" loading="lazy" src="../img/tesis/Imagenes_lmg_griego_figB_family_panels.png"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>En cada uno de los cuatro paneles: horizontal, fase relativa <span class="math inline">\(\varphi\)</span>; vertical, ángulo polar <span class="math inline">\(\theta\)</span> (abajo el polo <span class="math inline">\(\theta=0\)</span>); color, valor de <span class="math inline">\(E(\theta,\varphi)\)</span> según la barra de la
+derecha (oscuro: baja energía). Círculos blancos con borde terracota:
+mínimo global hallado numéricamente.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Ver que <span class="math inline">\(E(\theta,\varphi)\)</span> no es
+una función fija sino una familia, y que su mínimo cambia de lugar al
+cambiar <span class="math inline">\((\gamma_x,\gamma_y)\)</span>.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>(1) Fase polar: el mínimo es todo el borde inferior, porque en el
+polo <span class="math inline">\(\varphi\)</span> no está definida. (2)
+Rama <span class="math inline">\(x\)</span>: dos mínimos interiores en
+<span class="math inline">\(\varphi=0\)</span> y <span class="math inline">\(\pi\)</span>. (3) Rama <span class="math inline">\(y\)</span>: el mismo <span class="math inline">\(\theta_0\)</span>, pero en <span class="math inline">\(\varphi=\pi/2\)</span> y <span class="math inline">\(3\pi/2\)</span>. (4) Anillo: el mínimo es una
+línea horizontal completa, la degeneración continua en <span class="math inline">\(\varphi\)</span> que anula el determinante del
+Hessiano.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Evaluación de la Ec. (<a href="#eq:E-theta-phi">2.22</a>) en una
+malla de <span class="math inline">\(301\times301\)</span> para los
+cuatro puntos de la Fig. <a href="#fig:phasediagram">2.19</a>
+(<code>gen_lmg_fases_cap2.py</code>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(E(\theta,\varphi)\)</span> de la Ec. (<a href="#eq:E-theta-phi">2.22</a>) (encabezado de la figura); los mínimos
+interiores cumplen <span class="math inline">\(\cos\theta_0=-\varepsilon/\gamma_{x,y}\)</span>.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.19.</strong> Cuatro miembros de la familia
+<span class="math inline">\(E(\theta,\varphi)\)</span>, uno por región
+del diagrama de fases.</figcaption>
+</figure>
+<div class="caja hallazgo">
+<p class="caja-t">Hallazgo respecto a <span class="math inline">\(H\)</span></p>
+<p>La pregunta “¿cómo se encuentra un mínimo sin conocer la forma de la
+función de antemano?” tiene, en retrospectiva, una respuesta sencilla:
+<strong>nunca se fijó la forma</strong>. Se resolvió <span class="math inline">\(\partial_\theta E=\partial_\varphi E=0\)</span> y
+se clasificó con el Hessiano de forma <em>simbólica</em>, dejando <span class="math inline">\((\varepsilon,\gamma_x,\gamma_y)\)</span> como
+letras. Eso produjo fórmulas para <span class="math inline">\(\theta_0,\varphi_0\)</span> y <span class="math inline">\(E_0\)</span> <em>en función de</em> los
+parámetros, válidas para cualquier elección numérica. Las gráficas no
+son un cálculo adicional: son esas mismas fórmulas evaluadas en casos
+particulares, para poder verlas –y la búsqueda numérica del mínimo en
+cada panel es, además, un chequeo cruzado independiente de que las
+fórmulas analíticas son correctas–.</p>
+</div>
+</section>
+<section id="qué-significa-esto-para-el-entrelazamiento">
+<h3 class="unnumbered">Qué significa esto para el entrelazamiento</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Los estados <span class="math inline">\(\ket{\alpha_1,\alpha_2}\)</span> usados aquí son,
+bajo el mapeo de Schwinger, exactamente los <strong>estados coherentes
+de espín</strong> <span class="math inline">\(\ket{\theta,\varphi}\)</span> de la subsección
+anterior: apuntan a una dirección definida de la esfera de Bloch
+colectiva y saturan la relación de incertidumbre de <span class="math inline">\(SU(2)\)</span>, por lo que constituyen la
+aproximación clásica natural del sistema de <span class="math inline">\(N\)</span> partículas. Dos consecuencias importan
+para el resto de esta tesis.</p>
+<p>Primera: un estado coherente de espín es, en la base de Fock de los
+dos modos <span class="math inline">\(a,b\)</span>, un estado <em>no
+entrelazado</em>. Su entropía de entrelazamiento es por tanto
+idénticamente nula en cualquier punto crítico clásico de <span class="math inline">\(E(\theta,\varphi)\)</span> –lo que confirma, ahora
+desde la representación de Schwinger, la limitación ya señalada más
+arriba: el entrelazamiento del estado fundamental verdadero proviene
+enteramente de las correcciones cuánticas alrededor del mínimo clásico,
+no del mínimo mismo.</p>
+<p>Segunda, y más útil: cerca de la transición (<span class="math inline">\(|\varepsilon/\gamma|\to1\)</span>) el Hessiano
+transversal <span class="math inline">\(H_{\theta\theta}=(\varepsilon^2-\gamma^2)/2\gamma\)</span>
+tiende a cero. Ese <em>autovalor blando</em> es la firma estándar del
+<em>spin squeezing</em> crítico: las fluctuaciones cuánticas se
+comprimen en una dirección y se amplifican en la ortogonal, y las
+correlaciones entre partículas crecen al acercarse al punto crítico
+desde la fase simétrica (en la Fig. <a href="lmg-solucion-exacta.html#fig:tres-preguntas">2.28</a>, <span class="math inline">\(F_Q/N\)</span> sube al bajar <span class="math inline">\(h\)</span> hacia <span class="math inline">\(h_c\)</span>).</p>
+<p>Conviene enunciar con precisión hasta dónde llega y dónde se detiene
+este análisis, porque es la limitación que motiva toda la parte
+siguiente del capítulo. Por construcción, <em>todo</em> estado coherente
+de espín es un producto tensorial, de modo que su entropía de
+entrelazamiento es <strong>idénticamente cero</strong> en cualquier
+punto crítico, incluido el mínimo global: el tratamiento clásico predice
+correctamente la energía dominante en <span class="math inline">\(N\)</span>, la posición del mínimo y el punto
+crítico, pero es <em>ciego</em> al entrelazamiento por diseño. La
+entropía del estado fundamental <em>real</em> no es cero, y <a href="#ref-Latorre2005">Latorre et al.</a> (2005) mostraron que presenta
+una singularidad justo en el punto crítico que aquí se localizó<sup>10</sup>. Dicho de otro modo: este análisis
+dice <em>dónde</em> ocurre la transición y <em>qué forma</em> tiene el
+paisaje a ambos lados, pero hace falta la diagonalización exacta para
+saber <em>qué tan entrelazado</em> está el estado fundamental cerca de
+ella –y <span class="math inline">\(S\)</span> es, recordemos, la
+variable dependiente definida en el Cap. 1 para el primer objetivo
+específico de esta tesis–.</p>
+</section>
+<section id="cuantizando-el-hessiano-fluctuaciones-vía-holstein-primakoff">
+<h3 class="unnumbered">Cuantizando el Hessiano: fluctuaciones vía
+Holstein-Primakoff</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Todo lo anterior es
+<em>clásico</em>: <span class="math inline">\(E(\theta,\varphi)\)</span>
+es un paisaje sobre la esfera y los <span class="math inline">\(\lambda_1,\lambda_2\)</span> son las curvaturas de
+ese paisaje en sus puntos estacionarios. Falta el último paso, que es el
+que convierte esas curvaturas en física cuántica medible: un mínimo con
+curvaturas <span class="math inline">\(\lambda_1,\lambda_2\)</span> es,
+en mecánica cuántica, un <strong>oscilador</strong> cuyas excitaciones
+tienen una energía determinada por esas mismas curvaturas. Cuantizar el
+paisaje alrededor de su mínimo es exactamente lo que hace la
+transformación de Holstein–Primakoff, y por eso esta parte cierra la
+subsección en vez de abrir otra.</p>
+<p>El punto de partida es el término que el campo medio descartó. Al
+quedarse solo con el orden dominante en <span class="math inline">\(N\)</span> de <span class="math inline">\(\bra{\theta,\phi}J_\alpha^2\ket{\theta,\phi}\)</span>
+se tiró el término subdominante –de orden <span class="math inline">\(N\)</span> en lugar de <span class="math inline">\(N^2\)</span>–, y ese término no es basura:
+contiene exactamente las <strong>fluctuaciones cuánticas</strong>
+alrededor del mínimo clásico, y es lo primero que delata que el estado
+fundamental verdadero no es un producto. La transformación de
+Holstein–Primakoff (HP) las extrae reemplazando el espín colectivo por
+un único modo bosónico <span class="math inline">\(a,a^\dagger\)</span>
+que cuenta cuántas “unidades de desviación” hay respecto al polo de
+referencia <span class="math inline">\(\ket{J,J}\)</span>: <span id="eq:hp"></span><span class="math display">\[J_z = J-a^\dagger a,
+\qquad J_+ = a^\dagger\sqrt{2J-a^\dagger a} \;\approx\;
+\sqrt{2J}\,a^\dagger, \qquad J_- \;\approx\; \sqrt{2J}\,a,
+\tag{2.26}\]</span> donde la aproximación lineal en <span class="math inline">\(a,a^\dagger\)</span> (en vez de la raíz completa)
+es válida mientras el número de excitaciones <span class="math inline">\(\braket{a^\dagger a}\)</span> sea pequeño frente a
+<span class="math inline">\(2J=N\)</span> –es decir, mientras nos
+quedemos cerca del polo, que es justamente donde vive el mínimo clásico
+en la fase simétrica <span class="math inline">\(h&gt;\lambda\)</span>
+de la Parte 4.</p>
+<p>Sustituyendo la ecuación (<a href="#eq:hp">2.26</a>) en <span class="math inline">\(J_x=\tfrac12(J_++J_-)\)</span>, <span class="math inline">\(J_y=\tfrac1{2i}(J_+-J_-)\)</span> y reteniendo
+únicamente términos hasta cuadráticos en <span class="math inline">\(a,a^\dagger\)</span> (el orden necesario para
+describir fluctuaciones pequeñas), <span class="math inline">\(H_{LMG}\)</span> se convierte en un Hamiltoniano
+bosónico cuadrático: <span id="eq:hp-hamiltonian"></span><span class="math display">\[H_{LMG} \;\approx\; \text{cte} \;+\; \omega_0\,
+a^\dagger a \;+\; \frac{g}{2}\big(a^2+a^{\dagger2}\big),
+\qquad
+\omega_0 = h-\frac{\lambda}{2}(1+\gamma), \qquad g =
+-\frac{\lambda}{2}(1-\gamma).
+\tag{2.27}\]</span> Esta es la forma canónica de un Hamiltoniano de
+<strong>Bogoliubov</strong>: describe un oscilador armónico con un
+término adicional <span class="math inline">\(a^2+a^{\dagger2}\)</span>
+que mezcla creación y aniquilación (un término de “squeezing”). Se
+diagonaliza con una transformación de Bogoliubov estándar, y el
+resultado es que las excitaciones elementales alrededor del mínimo
+clásico tienen energía <span class="math display">\[\Omega =
+\sqrt{\omega_0^2-g^2}.\]</span> Sustituyendo las expresiones de <span class="math inline">\(\omega_0\)</span> y <span class="math inline">\(g\)</span>, y simplificando (es una diferencia de
+cuadrados que factoriza limpiamente): <span id="eq:hp-gap"></span><span class="math display">\[\Omega(h) = \sqrt{(h-\lambda)(h-\lambda\gamma)}.
+\tag{2.28}\]</span></p>
+<div class="caja hallazgo">
+<p class="caja-t">El gap <em>es</em> el Hessiano: <span class="math inline">\(\Omega=2\sqrt{\lambda_1\lambda_2}\)</span></p>
+<p>La Ec. (<a href="#eq:hp-gap">2.28</a>) no es un resultado
+independiente del Hessiano calculado más arriba: <span class="c-oro"><strong>es exactamente su media
+geométrica</strong></span>. Con el diccionario de esta subsección (<span class="math inline">\(\Lin{\varepsilon=-h}\)</span>, <span class="math inline">\(\Cua{\gamma_x=-\lambda}\)</span>, <span class="math inline">\(\Cua{\gamma_y=-\gamma\lambda}\)</span>), los dos
+autovalores en el polo de la fase simétrica son <span class="math display">\[\lambda_1 = \frac{\gamma_x-\varepsilon}{2} =
+\frac{h-\lambda}{2}, \qquad
+\lambda_2 = \frac{\gamma_y-\varepsilon}{2} =
+\frac{h-\gamma\lambda}{2},\]</span> de modo que <span class="math display">\[4\lambda_1\lambda_2 =
+(h-\lambda)(h-\gamma\lambda) = \Omega^2
+\qquad\Longrightarrow\qquad
+\boxed{\;\Omega = 2\sqrt{\lambda_1\lambda_2}\;}\]</span> Se comprobó
+numéricamente sobre <span class="math inline">\(32\)</span>
+combinaciones de <span class="math inline">\((\lambda,\gamma,h)\)</span>
+y la diferencia es exactamente <span class="math inline">\(0\)</span> en
+todas.</p>
+<p>Esto reorganiza el capítulo entero en una sola frase: <strong>el
+paisaje clásico da las curvaturas, y cuantizarlas da el
+espectro</strong>. Las curvaturas <span class="math inline">\(\lambda_1,\lambda_2\)</span> que el Hessiano
+produjo como criterio de estabilidad –un dato puramente geométrico–
+resultan ser, al cuantizar, las frecuencias de las excitaciones
+colectivas. Y de ahí sale, ya explicado en vez de observado, <em>por
+qué</em> el gap se cierra en <span class="math inline">\(h=\lambda\)</span> sin importar <span class="math inline">\(\gamma\)</span>: porque ahí se anula <span class="math inline">\(\lambda_1\)</span> –y solo <span class="math inline">\(\lambda_1\)</span>, mientras <span class="math inline">\(\lambda_2=(h-\gamma\lambda)/2\)</span> permanece
+finito–. El cierre del gap no es un accidente del cálculo de Bogoliubov:
+es la <em>dirección blanda</em> del paisaje, la misma que produce el
+<em>spin squeezing</em> crítico de la página anterior. Un solo objeto
+geométrico –el Hessiano en el punto crítico– explica a la vez la
+estabilidad del mínimo, el cierre del gap y la compresión de las
+fluctuaciones.</p>
+</div>
+<p>Físicamente, <span class="math inline">\(\Omega(h)\to0\)</span>
+cuando <span class="math inline">\(h\to\lambda^+\)</span> significa que
+el costo energético de excitar el sistema por encima de su mínimo
+clásico se vuelve arbitrariamente pequeño al acercarse a la transición
+–el sistema se vuelve “blando”, lo cual es la firma microscópica de una
+transición de fase de segundo orden. Debe señalarse, con la misma
+honestidad que en la Parte 2, que la ecuación (<a href="#eq:hp-gap">2.28</a>) es el resultado del orden más bajo de la
+aproximación de Holstein-Primakoff, válido en el límite <span class="math inline">\(N\to\infty\)</span>; no reproduce por sí sola el
+exponente exacto de escalamiento de tamaño finito del gap <em>justo
+en</em> <span class="math inline">\(h=h_c\)</span>, para lo cual <a href="#ref-Dusuel2004">Dusuel y Vidal</a> (2004) necesitan una técnica
+más refinada –transformaciones unitarias continuas más allá de HP
+simple– obteniendo un gap que cierra como <span class="math inline">\(N^{-1/3}\)</span> exactamente en el punto crítico.
+La ecuación (<a href="#eq:hp-gap">2.28</a>) sigue siendo, sin embargo,
+la predicción analítica correcta lejos de <span class="math inline">\(h_c\)</span>, y será el punto de referencia contra
+el cual comparar el gap calculado numéricamente por diagonalización
+exacta en la Parte 5.</p>
+<p>Por último, vale la pena señalar hacia dónde apunta esta
+bosonización: la transformación de Bogoliubov que diagonaliza la
+ecuación (<a href="#eq:hp-hamiltonian">2.27</a>) mezcla <span class="math inline">\(a\)</span> y <span class="math inline">\(a^\dagger\)</span> –es, matemáticamente, una
+transformación de <em>squeezing</em>–, y el estado fundamental bosónico
+resultante, reinterpretado de vuelta en el lenguaje de los <span class="math inline">\(N\)</span> espines originales, es precisamente un
+estado de <strong>espín comprimido</strong> (<em>spin squeezing</em>).
+Esta es la cantidad que <a href="#ref-Ma2009">Ma y Wang</a> (2009)
+cuantifican usando información de Fisher cuántica en este mismo modelo<sup>11</sup>, y es la primera señal cuantitativa
+–todavía dentro de una aproximación, pero ya no ciega al entrelazamiento
+como el campo medio puro– de que las correlaciones entre partículas
+crecen precisamente cerca de <span class="math inline">\(h_c\)</span>.</p>
+<div class="caja hallazgo">
+<p class="caja-t">Dónde estamos: tres capas de aproximación y cuatro puntos de
+control</p>
+<p>El LMG nació históricamente (<a href="#ref-Lipkin1965">Lipkin et
+al.</a>, 1965) como un modelo para poner a prueba métodos aproximados
+frente a una solución exacta, y eso es exactamente lo que este capítulo
+ha reproducido en miniatura, con <strong>tres capas encadenadas</strong>
+en las que cada una responde lo que la anterior dejó abierto:</p>
+<ol>
+<li><p><strong>Campo medio con <span class="math inline">\(\phi\)</span>
+fijado.</strong> Da la energía por espín y localiza la transición en
+<span class="math inline">\(h_c=\lambda\)</span>, pero decide <span class="math inline">\(\phi\)</span> por inspección y clasifica la
+estabilidad con una sola derivada segunda.</p></li>
+<li><p><strong>Tratamiento general (esta subsección).</strong> No fija
+nada: resuelve <span class="math inline">\(\partial_\theta
+E=\partial_\varphi E=0\)</span> en general, clasifica <em>todos</em> los
+puntos críticos con el Hessiano completo –resolviendo de paso la
+singularidad de las coordenadas en los polos– y entrega la energía basal
+como fórmula por casos, Ec. (<a href="#eq:E0-casos">2.25</a>).</p></li>
+<li><p><strong>Cuantización (Holstein–Primakoff).</strong> Convierte las
+curvaturas del Hessiano en frecuencias de excitación, <span class="math inline">\(\Omega=2\sqrt{\lambda_1\lambda_2}\)</span>, y con
+ello el criterio geométrico de estabilidad se vuelve un espectro
+medible.</p></li>
+</ol>
+<p>Ninguna de las tres reemplaza a la diagonalización exacta que viene a
+continuación; juntas le dan <strong>cuatro puntos de control</strong>
+que el código deberá reproducir: <em>(i)</em> la energía por espín de la
+fase correspondiente, a la que <span class="math inline">\(E_0/N\)</span> exacta debe converger al crecer
+<span class="math inline">\(N\)</span>; <em>(ii)</em> el punto crítico
+<span class="math inline">\(h_c=\lambda\)</span>, equivalentemente <span class="math inline">\(|\varepsilon/\gamma_x|=1\)</span>, confirmado
+ahora por <span class="c-oro"><strong>tres</strong></span>
+vías independientes –minimización clásica, anulación de un autovalor del
+Hessiano y cierre del gap–; <em>(iii)</em> el gap <span class="math inline">\(\Omega(h)\)</span> lejos de <span class="math inline">\(h_c\)</span>; y <em>(iv)</em> la posición <span class="math inline">\((\theta_0,\varphi_0)\)</span> del mínimo predicha
+por la Tabla <a href="#tab:clasificacion-lmg">2.2</a>, que la
+diagonalización exacta debe reproducir vía <span class="math inline">\(\langle J_z\rangle\)</span>.</p>
+<p>Esa ubicación de <span class="math inline">\(h_c\)</span> es, además,
+la que la elección de parámetros de este trabajo usará para decidir
+dónde conviene operar: en el límite termodinámico, cerca de <span class="math inline">\(h_c\)</span> el entrelazamiento de bloque y el
+<em>squeezing</em> son singulares (<a href="#ref-Latorre2005">Latorre et
+al.</a>, <a href="#ref-Ma2009">Ma y Wang</a>), lo cual es atractivo para
+una compuerta pensada para generar entrelazamiento, pero ahí también se
+cierra el gap y la dinámica se vuelve más sensible. La Parte 6 resuelve
+esa tensión con los números exactos de <span class="math inline">\(N\le8\)</span>, donde la singularidad todavía no
+aparece.</p>
+</div>
+<div aria-hidden="true" class="ornamento"></div>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Dusuel2004" role="listitem">
+Dusuel, Sébastien, y Julien Vidal. 2004. <span>«Finite-Size Scaling
+Exponents of the Lipkin-Meshkov-Glick Model»</span>. <em>Physical Review
+Letters</em> 93 (23): 237204. <a href="https://doi.org/10.1103/PhysRevLett.93.237204">https://doi.org/10.1103/PhysRevLett.93.237204</a>.
+</div><div class="csl-entry" id="ref-Latorre2005" role="listitem">
+Latorre, José I., Román Orús, Enrique Rico, y Julien Vidal. 2005.
+<span>«Entanglement entropy in the Lipkin-Meshkov-Glick model»</span>.
+<em>Physical Review A</em> 71: 064101. <a href="https://doi.org/10.1103/PhysRevA.71.064101">https://doi.org/10.1103/PhysRevA.71.064101</a>.
+</div><div class="csl-entry" id="ref-Lipkin1965" role="listitem">
+Lipkin, H. J., N. Meshkov, y A. J. Glick. 1965. <span>«Validity of
+many-body approximation methods for a solvable model: (I). Exact
+solutions and perturbation theory»</span>. <em>Nuclear Physics</em> 62
+(2): 188-98. <a href="https://doi.org/10.1016/0029-5582(65)90862-X">https://doi.org/10.1016/0029-5582(65)90862-X</a>.
+</div><div class="csl-entry" id="ref-Ma2009" role="listitem">
+Ma, Jian, y Xiaoguang Wang. 2009. <span>«Fisher information and spin
+squeezing in the Lipkin-Meshkov-Glick model»</span>. <em>Physical Review
+A</em> 80: 012318. <a href="https://doi.org/10.1103/PhysRevA.80.012318">https://doi.org/10.1103/PhysRevA.80.012318</a>.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="lmg-hamiltoniano.html"><small>Anterior</small><span>Modelo LMG: origen, Hamiltoniano y estados de Dicke</span></a><a class="sig" href="lmg-termodinamica.html"><small>Siguiente</small><span>Modelo LMG: física estadística</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#parte-4-aproximación-de-campo-medio-estados-coherentes-de-espín"><b>2.4.4</b>Parte 4 — Aproximación de campo medio: estados coherentes de
+espín</a></li><li class="t3"><a href="#de-la-esfera-de-bloch-de-un-qubit-a-la-esfera-de-bloch-colectiva">De la esfera de Bloch de un qubit a la esfera de
+Bloch colectiva</a></li><li class="t3"><a href="#valores-esperados-de-los-operadores-colectivos">Valores esperados de los operadores
+colectivos</a></li><li class="t3"><a href="#energía-clásica-y-su-minimización">Energía clásica y su minimización</a></li><li class="t3"><a href="#transición-de-fase-cuántica-y-comparación-con-la-literatura">Transición de fase cuántica y comparación con la
+literatura</a></li><li class="t3"><a href="#lo-que-este-cálculo-deja-pendiente">Lo que este cálculo deja pendiente</a></li><li class="t2"><a href="#parte-4b-tratamiento-general-puntos-críticos-hessiano-y-energía-basal"><b>2.4.5</b>Parte 4b — Tratamiento general: puntos críticos, Hessiano y energía
+basal</a></li><li class="t3"><a href="#la-convención-de-esta-subsección-y-su-diccionario-con-la-anterior">La convención de esta subsección, y su
+diccionario con la anterior</a></li><li class="t3"><a href="#representación-de-schwinger">Representación de Schwinger</a></li><li class="t3"><a href="#estados-coherentes-de-schwinger">Estados coherentes de Schwinger</a></li><li class="t3"><a href="#valor-esperado-del-hamiltoniano-y-energía-sobre-la-esfera-de-bloch">Valor esperado del Hamiltoniano y energía sobre
+la esfera de Bloch</a></li><li class="t3"><a href="#ecuaciones-de-punto-crítico">Ecuaciones de punto crítico</a></li><li class="t3"><a href="#hessiano-de-la-energía-y-clasificación-de-los-puntos-críticos">Hessiano de la energía y clasificación de los
+puntos críticos</a></li><li class="t3"><a href="#energía-basal-comparación-entre-candidatos">Energía basal: comparación entre candidatos</a></li><li class="t3"><a href="#resultado-energía-basal-y-clasificación-completa">Resultado: energía basal y clasificación
+completa</a></li><li class="t3"><a href="#visualización-una-familia-de-paisajes-no-una-única-función">Visualización: una familia de paisajes, no una
+única función</a></li><li class="t3"><a href="#qué-significa-esto-para-el-entrelazamiento">Qué significa esto para el entrelazamiento</a></li><li class="t3"><a href="#cuantizando-el-hessiano-fluctuaciones-vía-holstein-primakoff">Cuantizando el Hessiano: fluctuaciones vía
+Holstein-Primakoff</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

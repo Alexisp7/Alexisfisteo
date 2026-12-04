@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Modelo LMG: origen, Hamiltoniano y estados de Dicke — Mecánica cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Modelo LMG: origen, Hamiltoniano y estados de Dicke — Partes 1 a 3: de dónde viene el modelo Lipkin–Meshkov–Glick, sus simetrías y la reducción al subespacio simétrico."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Mecánica cuántica">
+      <a class="ts-curso-t" href="../mecanica-cuantica.html">Mecánica cuántica</a>
+      <ol><li><a href="fundamentos.html"><b>2.1</b><span>Fundamentos de mecánica cuántica</span></a></li><li><a href="ising.html"><b>2.2</b><span>Modelo de Ising clásico y cuántico</span></a></li><li><a href="entrelazamiento.html"><b>2.3</b><span>Entrelazamiento y su cuantificación</span></a></li><li aria-current="page"><a href="lmg-hamiltoniano.html"><b>2.4.1–3</b><span>Modelo LMG: origen, Hamiltoniano y estados de Dicke</span></a></li><li><a href="lmg-campo-medio.html"><b>2.4.4–5</b><span>Modelo LMG: campo medio y puntos críticos</span></a></li><li><a href="lmg-termodinamica.html"><b>2.4.6</b><span>Modelo LMG: física estadística</span></a></li><li><a href="lmg-solucion-exacta.html"><b>2.4.7–8</b><span>Modelo LMG: solución exacta y bipartición</span></a></li><li><a href="lmg-parametros.html"><b>2.4.9</b><span>Modelo LMG: elección de parámetros</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Mecánica cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../mecanica-cuantica.html">Mecánica cuántica</a><i>·</i><span>2.4.1–3</span></p>
+        <h1>Modelo LMG: origen, Hamiltoniano y estados de Dicke</h1>
+        <p class="ts-lema">Partes 1 a 3: de dónde viene el modelo Lipkin–Meshkov–Glick, sus simetrías y la reducción al subespacio simétrico.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx">
+
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Esta sección resuelve un
+solo problema, en tres preguntas: <em>cuál es el estado fundamental de
+<span class="math inline">\(N\)</span> espines acoplados todos con
+todos, cuánto entrelazamiento tiene, y cómo se convierte su Hamiltoniano
+en compuertas</em>. Para eso avanza en diez partes encadenadas (de la 1
+a la 7, con tres complementos, 4b, 4c y 5b), y cada una entrega un
+resultado que la siguiente consume (Fig. <a href="#fig:lmg-ruta">2.13</a>). Al comienzo de cada parte se repite esa
+ruta, con la parte actual resaltada.</p>
+<figure id="fig:lmg-ruta">
+<img class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-2424b7f963.svg"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>No es una gráfica sino un diagrama de flujo: cada recuadro es una
+parte de esta sección; la flecha significa “el resultado de esta parte
+se usa en la siguiente”.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Fijar el orden de lectura antes de empezar, y que ningún resultado
+quede sin destino.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>La historia (Parte 1) justifica el Hamiltoniano (Parte 2); sus
+simetrías reducen el problema (Parte 3); el campo medio y el Hessiano
+localizan y clasifican la transición (Partes 4 y 4b), y la física
+estadística la extiende al estado fundamental y a temperatura finita
+(Parte 4c); la diagonalización exacta mide energía, gap y
+entrelazamiento (Partes 5 y 5b); con eso se eligen los parámetros (Parte
+6) y se construye el circuito.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Diagrama TikZ a partir de la estructura de esta sección.</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p>Todo gira en torno a <span class="math inline">\(H_{LMG}=-\frac{\lambda}{N}\big(J_x^2+\gamma
+J_y^2\big)-hJ_z\)</span> (Parte 2).</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.12.</strong> Ruta de la sección: cada parte
+responde una pregunta y entrega el resultado que usa la siguiente
+(lectura en serpentina).</figcaption>
+</figure>
+<section data-num="2.4.1" id="parte-1-origen-físico-y-motivación-del-modelo">
+<h2><span class="num">2.4.1</span>Parte 1 — Origen físico y motivación del modelo</h2>
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-9a94733d47.svg"/></p>
+</div>
+<section id="el-problema-original-en-física-nuclear">
+<h3 class="unnumbered">El problema original en física nuclear</h3>
+<p>El modelo que hoy conocemos como Lipkin-Meshkov-Glick (LMG) no nació
+en el contexto de la información cuántica, sino como una herramienta de
+control dentro de la física nuclear de muchos cuerpos. A mediados de la
+década de 1960, el problema central en la teoría de estructura nuclear
+era el siguiente: los métodos aproximados usados para describir un
+núcleo con muchos nucleones interactuantes —Hartree-Fock, la
+aproximación de fases al azar (RPA), la teoría de perturbaciones— no
+podían contrastarse contra una solución exacta, porque el Hamiltoniano
+nuclear realista es demasiado complicado para diagonalizarse. Sin un
+caso exactamente soluble de referencia, era imposible saber con certeza
+en qué régimen esas aproximaciones eran confiables y en cuál dejaban de
+serlo.</p>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> <a href="#ref-Lipkin1965">Lipkin et al.</a> propusieron entonces, en un
+trabajo publicado en tres partes en <em>Nuclear Physics</em><sup>2</sup> (1965), un modelo deliberadamente
+simplificado pero exactamente soluble, para poder responder esa pregunta
+de manera controlada. El sistema físico que consideraron es el
+siguiente:</p>
+<ul>
+<li><p>Se tienen <span class="math inline">\(N\)</span> fermiones
+(pensemos en nucleones, aunque el argumento es general).</p></li>
+<li><p>Estos fermiones sólo pueden ocupar dos niveles de energía de un
+solo cuerpo, ambos con degeneración <span class="math inline">\(N\)</span>: un nivel inferior, de energía <span class="math inline">\(-\epsilon/2\)</span>, y un nivel superior, de
+energía <span class="math inline">\(+\epsilon/2\)</span>.</p></li>
+<li><p>Además de la energía de un cuerpo, existe una interacción de dos
+cuerpos que <strong>dispersa pares de partículas</strong> entre ambos
+niveles, conservando en todo momento el número total de partículas <span class="math inline">\(N\)</span>.</p></li>
+</ul>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La razón por la que este
+modelo, a pesar de su simplicidad, sigue siendo relevante casi seis
+décadas después es que su estructura de interacción —todas las
+partículas acopladas entre sí con la misma intensidad, sin importar su
+posición— es exactamente la misma estructura que aparece, por razones
+físicas completamente distintas, en varias plataformas de computación
+cuántica actuales. Esa coincidencia estructural es la que se explota en
+este trabajo, y se detalla más abajo.</p>
+</section>
+<section id="del-sistema-de-dos-niveles-al-espín-colectivo">
+<h3 class="unnumbered">Del sistema de dos niveles al espín
+colectivo</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> La razón por la que el
+modelo de Lipkin es exactamente soluble, y la razón por la que en este
+trabajo hablamos de él en el lenguaje de espines en lugar de en el
+lenguaje original de niveles fermiónicos, es una misma: existe una
+equivalencia matemática exacta entre ambas descripciones, conocida como
+<strong>formalismo de cuasi-espín</strong> (o mapeo de Schwinger). La
+idea, que se derivará con todo detalle en la siguiente parte de este
+capítulo, es la siguiente: como cada uno de los <span class="math inline">\(N\)</span> fermiones sólo puede estar en uno de
+dos niveles (abajo o arriba), a cada partícula <span class="math inline">\(i\)</span> se le puede asociar un espín efectivo
+<span class="math inline">\(\frac{1}{2}\)</span>, de modo que “partícula
+en el nivel inferior” se identifica con <span class="math inline">\(\ket{\downarrow}_i\)</span> y “partícula en el
+nivel superior” con <span class="math inline">\(\ket{\uparrow}_i\)</span>. La interacción que
+dispersa pares de partículas entre niveles se convierte entonces en una
+interacción que voltea pares de espines, y el problema completo de <span class="math inline">\(N\)</span> fermiones en dos niveles se reescribe
+como un problema de <span class="math inline">\(N\)</span> espines-<span class="math inline">\(\frac{1}{2}\)</span> mutuamente acoplados,
+descrito por operadores de <strong>espín colectivo</strong> <span class="math inline">\(J_x\)</span>, <span class="math inline">\(J_y\)</span>, <span class="math inline">\(J_z\)</span> que resumen el comportamiento
+conjunto de las <span class="math inline">\(N\)</span> partículas.</p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Esta traducción no es un
+simple cambio de notación: es la que permite, más adelante en este
+capítulo, reducir el problema a un subespacio de dimensión <span class="math inline">\(N+1\)</span> (en lugar de <span class="math inline">\(2^N\)</span>) y diagonalizarlo exactamente incluso
+para varias partículas, y es también la que permite reconocer el mismo
+Hamiltoniano en sistemas físicos completamente distintos al núcleo
+atómico.</p>
+</section>
+<section id="por-qué-se-retoma-este-modelo-seis-décadas-después">
+<h3 class="unnumbered">Por qué se retoma este modelo seis décadas
+después</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Aunque el LMG se
+introdujo como un modelo de prueba en física nuclear, su solubilidad
+exacta y su transición de fase cuántica lo convirtieron, a partir de la
+década de 2000, en un banco de pruebas estándar para el estudio del
+entrelazamiento en sistemas de muchos cuerpos. <a href="#ref-Dusuel2004">Dusuel y Vidal</a> calcularon los exponentes
+críticos de tamaño finito del modelo combinando la transformación de
+Holstein-Primakoff con transformaciones unitarias continuas<sup>3</sup>, mientras que <a href="#ref-Latorre2005">Latorre et al.</a> mostraron que la entropía de
+entrelazamiento del estado fundamental presenta una singularidad
+exactamente en el punto crítico, con un comportamiento sorprendentemente
+similar al de la cadena de espines <span class="math inline">\(XY\)</span> unidimensional<sup>4</sup>.
+Esta última cantidad, la entropía de entrelazamiento del estado
+fundamental, es precisamente la variable <span class="math inline">\(S\)</span> que se definió en el Capítulo 1
+(Planteamiento del Problema) como variable dependiente del primer
+objetivo específico de esta tesis, de modo que el trabajo de Latorre
+<em>et al.</em> sirve como referencia teórica directa para validar los
+cálculos que se harán en la Parte 5 de este capítulo.</p>
+<p>Más adelante, <a href="#ref-Ma2009">Ma y Wang</a> usaron la
+información de Fisher cuántica para caracterizar la misma transición de
+fase desde la perspectiva de la teoría de estimación de parámetros<sup>5</sup>, y <a href="#ref-Carrasco2016">Carrasco et al.</a> generalizaron el modelo a
+interacciones isotrópicas de largo alcance no constantes, mostrando cómo
+escalan sus entropías de entrelazamiento y de Rényi en el límite
+termodinámico<sup>6</sup>. El conjunto de estos trabajos es lo
+que hace del LMG un modelo particularmente apropiado para esta tesis:
+existe una literatura extensa y consolidada contra la cual comparar y
+validar cualquier cálculo propio, tal como exige la skill de
+documentación de este proyecto (no aceptar un resultado numérico sin una
+referencia teórica o bibliográfica de contraste).</p>
+</section>
+<section id="por-qué-el-lmg-y-no-otro-modelo-en-este-trabajo">
+<h3 class="unnumbered">Por qué el LMG, y no otro modelo, en este
+trabajo</h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La razón última por la
+que este trabajo parte del LMG y no de otro Hamiltoniano de espines está
+en la física de los <strong>iones atrapados</strong>, la plataforma
+sobre la que se apoya la Justificación del Capítulo 1. En un ion
+atrapado, dos niveles internos de cada ion se usan como qubit, y la
+interacción <em>efectiva</em> entre los qubits de iones distintos no se
+produce por contacto directo, sino que está mediada por los modos de
+vibración colectivos (fonónicos) que comparte toda la cadena de iones.
+Cuando esta interacción mediada por fonones se trata perturbativamente,
+el resultado es, salvo detalles del esquema de pulsos usado, un
+acoplamiento efectivo de largo alcance entre todos los pares de espines
+de la cadena, con la misma estructura “todos contra todos” que ya
+apareció en el problema fermiónico original de Lipkin: cada espín
+interactúa con todos los demás con una intensidad comparable,
+independientemente de la distancia física entre los iones.</p>
+<p>Esta coincidencia estructural, y no una similitud superficial de
+nombres, es lo que justifica el orden de trabajo de esta tesis: primero
+resolver el LMG como problema cerrado (Partes 2 a 6 de este capítulo), y
+sólo después usar esa solución para construir, mediante oscilaciones de
+Rabi, la compuerta cuántica nativa <span class="math inline">\(U_{LMG}\)</span> que se ejecutará realmente en el
+circuito (ver Cap. 1, Objetivos Específicos). En otras palabras: no
+elegimos el LMG por ser un modelo de espines conveniente entre muchos
+posibles, sino porque su Hamiltoniano es, hasta la parametrización de
+sus constantes de acoplamiento, el mismo que la física de iones
+atrapados ya nos entrega de forma natural.</p>
+<figure id="fig:lmg-origen">
+<img class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-e04a1149ee.svg"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>No es una gráfica sino una línea de tiempo conceptual: de izquierda a
+derecha, cuatro contextos en los que aparece el mismo operador. Sobre
+cada flecha, el tipo de paso.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Justificar por qué la tesis estudia el LMG y no otro modelo de
+espines.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>El primer paso (cuasi-espín) es un mapeo <em>exacto</em>: dos niveles
+por partícula son un espín <span class="math inline">\(\frac12\)</span>.
+El segundo es <em>físico</em>: la interacción mediada por fonones de una
+cadena de iones tiene la misma forma “todos con todos” (Parte 6). El
+tercero es la construcción de <span class="math inline">\(U_{LMG}\)</span> del Cap. 4.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Diagrama TikZ elaborado a partir de <a href="#ref-Lipkin1965">Lipkin
+et al.</a> (1965) y Häffner, Roos y Blatt (2008).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\(H=-\frac{\lambda}{N}\sum_{i&lt;j}\big(\sigma_i^x\sigma_j^x+\gamma\sigma_i^y\sigma_j^y\big)-h\sum_i\sigma_i^z\)</span>
+(Parte 2), el mismo en los cuatro recuadros.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.13.</strong> De la física nuclear al
+circuito de esta tesis: el mismo Hamiltoniano describe un problema
+fermiónico de dos niveles y la interacción colectiva entre iones
+atrapados.</figcaption>
+</figure>
+<div class="caja hallazgo">
+<p class="caja-t">Por qué se cuenta esta historia antes de escribir una sola
+ecuación</p>
+<p>No se trata de un preámbulo decorativo. Entender el origen del LMG
+deja claras, de antemano, dos restricciones que gobiernan todo el resto
+de este capítulo:</p>
+<ol>
+<li><p>El número total de partículas (o, en el lenguaje de espines, la
+magnitud del espín colectivo <span class="math inline">\(J\)</span>) se
+conserva exactamente. Esto es lo que permite, en la Parte 3, restringir
+el problema al subespacio simétrico de dimensión <span class="math inline">\(N+1\)</span> generado por los estados de Dicke, en
+lugar de trabajar en el espacio completo de dimensión <span class="math inline">\(2^N\)</span>.</p></li>
+<li><p>Los parámetros del Hamiltoniano que elijamos en la Parte 6 no
+pueden ser arbitrarios: deben corresponder a una región del diagrama de
+fases del LMG que sea, además, físicamente alcanzable mediante pulsos
+Rabi sobre una cadena de iones atrapados de tamaño <span class="math inline">\(N=4\)</span> a <span class="math inline">\(8\)</span>, tal como se fijó en la Viabilidad del
+Capítulo 1.</p></li>
+</ol>
+<p>Con esta motivación establecida, la Parte 2 formaliza el Hamiltoniano
+y sus simetrías.</p>
+</div>
+</section>
+</section><section data-num="2.4.2" id="parte-2-planteamiento-del-hamiltoniano-y-sus-simetrías">
+<h2><span class="num">2.4.2</span>Parte 2 — Planteamiento del Hamiltoniano y sus simetrías</h2>
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-2d79380ff2.svg"/></p>
+</div>
+<section id="de-espines-individuales-a-espín-colectivo">
+<h3 class="unnumbered">De espines individuales a espín colectivo</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> La Parte 1 anticipó, sin
+desarrollarlo, que el mapeo de cuasi-espín traduce el problema de <span class="math inline">\(N\)</span> fermiones en dos niveles a un problema
+de <span class="math inline">\(N\)</span> espines-<span class="math inline">\(\frac{1}{2}\)</span> acoplados. Formalizamos ahora
+esa traducción, apoyándonos en las matrices de Pauli <span class="math inline">\(\sigma_x,\sigma_y,\sigma_z\)</span> ya definidas
+en la sección <em>Rotaciones – Prescripción de Feynman</em> de este
+mismo capítulo. A cada una de las <span class="math inline">\(N\)</span>
+partículas <span class="math inline">\(i=1,\dots,N\)</span> le asociamos
+su propio conjunto de operadores de Pauli <span class="math inline">\(\sigma_i^\alpha\)</span> (con <span class="math inline">\(\alpha=x,y,z\)</span>), que actúan únicamente
+sobre el espacio de Hilbert de la partícula <span class="math inline">\(i\)</span> y como la identidad sobre todas las
+demás. A partir de estos operadores individuales se construyen los
+<strong>operadores de espín colectivo</strong>: <span class="math display">\[J_\alpha \;=\; \frac{1}{2}\sum_{i=1}^{N}
+\sigma_i^\alpha, \qquad \alpha = x,y,z.\]</span></p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> Físicamente, <span class="math inline">\(J_\alpha\)</span> no mide el espín de una
+partícula en particular, sino la proyección a lo largo del eje <span class="math inline">\(\alpha\)</span> del momento angular <em>total</em>
+del ensamble de <span class="math inline">\(N\)</span> partículas,
+tratado como un solo objeto compuesto. Esta es la cantidad que, en el
+lenguaje de iones atrapados introducido en la Parte 1, corresponde al
+grado de libertad colectivo que los pulsos Rabi terminarán
+manipulando.</p>
+<p>Puesto que operadores que actúan sobre partículas distintas conmutan
+trivialmente (<span class="math inline">\([\sigma_i^\alpha,\sigma_j^\beta]=0\)</span> si
+<span class="math inline">\(i\neq j\)</span>), y cada operador
+individual satisface el álgebra de Pauli <span class="math inline">\([\sigma_i^\alpha,\sigma_i^\beta]=2i\,\epsilon_{\alpha\beta\gamma}\,\sigma_i^\gamma\)</span>,
+el conmutador de dos componentes colectivas se reduce a una suma de
+términos con <span class="math inline">\(i=j\)</span>: <span class="math display">\[\begin{aligned}
+&amp;= \frac{1}{4}\sum_{i,j=1}^N
+\left[\sigma_i^\alpha,\sigma_j^\beta\right]
+= \frac{1}{4}\sum_{i=1}^N \left[\sigma_i^\alpha,\sigma_i^\beta\right]
+= \frac{1}{4}\sum_{i=1}^N
+2i\,\epsilon_{\alpha\beta\gamma}\,\sigma_i^\gamma \\
+&amp;= \frac{i}{2}\,\epsilon_{\alpha\beta\gamma}\sum_{i=1}^N
+\sigma_i^\gamma
+= i\,\epsilon_{\alpha\beta\gamma}\,J_\gamma .
+\end{aligned}\]</span> Es decir, <span class="math inline">\(\vec
+J=(J_x,J_y,J_z)\)</span> satisface exactamente la misma álgebra de
+momento angular que un único espín, <span class="math inline">\([J_\alpha,J_\beta]=i\epsilon_{\alpha\beta\gamma}J_\gamma\)</span>.
+Esta es la propiedad que hace del LMG un modelo distinto de una cadena
+de espines genérica: por muy grande que sea <span class="math inline">\(N\)</span>, el conjunto completo de partículas se
+comporta, en lo que respecta a sus operadores colectivos, como <em>un
+solo espín efectivo</em> de magnitud tan grande como <span class="math inline">\(J=N/2\)</span>. Esta observación es la que se
+explota en la Parte 3 para reducir la dimensión del problema.</p>
+</section>
+<section id="el-hamiltoniano-lmg-en-términos-de-espín-colectivo">
+<h3 class="unnumbered">El Hamiltoniano LMG en términos de espín
+colectivo</h3>
+<p>En la notación de espines que usan tanto el trabajo original de <a href="#ref-Lipkin1965">Lipkin et al.</a> como los estudios posteriores
+de <a href="#ref-Dusuel2004">Dusuel y Vidal</a> (2004) y <a href="#ref-Latorre2005">Latorre et al.</a> (2005), el Hamiltoniano LMG
+microscópico —es decir, escrito todavía en los operadores individuales
+<span class="math inline">\(\sigma_i^\alpha\)</span>— es <span class="math display">\[H \;=\;
+-\frac{\lambda}{N}\sum_{i&lt;j}\left(\sigma_i^x\sigma_j^x +
+\gamma\,\sigma_i^y\sigma_j^y\right) \;-\; h\sum_{i=1}^{N}\sigma_i^z
+.\]</span></p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> El primer término
+acopla, con la misma intensidad <span class="math inline">\(\lambda/N\)</span>, <strong>a cada par de
+partículas con cualquier otro par</strong>, sin importar cuán lejos
+estén: es una interacción de alcance infinito, muy distinta de una
+cadena con acoplamiento sólo a primeros vecinos. El segundo término es
+un campo externo uniforme a lo largo de <span class="math inline">\(z\)</span>, de intensidad <span class="math inline">\(h\)</span>, que actúa igual sobre cada partícula
+individual.</p>
+<p>Para reescribir <span class="math inline">\(H\)</span> en términos de
+<span class="math inline">\(J_x,J_y,J_z\)</span> necesitamos expresar la
+suma sobre pares <span class="math inline">\(\sum_{i&lt;j}\sigma_i^\alpha\sigma_j^\alpha\)</span>
+en función de <span class="math inline">\(J_\alpha^2\)</span>. Partimos
+de la definición de <span class="math inline">\(J_\alpha\)</span> y
+elevamos al cuadrado: <span class="math display">\[\begin{aligned}
+J_\alpha^2 &amp;= \frac{1}{4}\sum_{i,j=1}^N
+\sigma_i^\alpha\sigma_j^\alpha
+= \frac{1}{4}\left(\sum_{i=1}^N (\sigma_i^\alpha)^2 + \sum_{i\neq
+j}\sigma_i^\alpha\sigma_j^\alpha\right).
+\end{aligned}\]</span> Como cada matriz de Pauli satisface <span class="math inline">\((\sigma_i^\alpha)^2=\mathbb{I}\)</span>, el primer
+paréntesis vale simplemente <span class="math inline">\(N\)</span>. El
+segundo, al recorrer cada par no ordenado dos veces (una vez como <span class="math inline">\((i,j)\)</span> y otra como <span class="math inline">\((j,i)\)</span>, y <span class="math inline">\(\sigma_i^\alpha\sigma_j^\alpha=\sigma_j^\alpha\sigma_i^\alpha\)</span>
+por actuar en partículas distintas), se reduce a <span class="math inline">\(2\sum_{i&lt;j}\sigma_i^\alpha\sigma_j^\alpha\)</span>.
+Por lo tanto: <span class="math display">\[J_\alpha^2 =
+\frac{N}{4}\,\mathbb{I} +
+\frac{1}{2}\sum_{i&lt;j}\sigma_i^\alpha\sigma_j^\alpha
+\quad\Longrightarrow\quad
+\sum_{i&lt;j}\sigma_i^\alpha\sigma_j^\alpha = 2J_\alpha^2 -
+\frac{N}{4}\,\mathbb{I}.\]</span> Sustituyendo esta identidad, junto con
+<span class="math inline">\(\sum_i \sigma_i^z = 2J_z\)</span>, en la
+expresión microscópica de <span class="math inline">\(H\)</span>: <span class="math display">\[H =
+-\frac{\lambda}{N}\left[\left(2J_x^2-\frac{N}{4}\right)+\gamma\left(2J_y^2-\frac{N}{4}\right)\right]
+- 2hJ_z
+= -\frac{2\lambda}{N}\left(J_x^2+\gamma J_y^2\right) - 2hJ_z +
+\frac{\lambda(1+\gamma)}{4}\,\mathbb{I}.\]</span> El último término es
+proporcional a la identidad: desplaza por igual todos los niveles de
+energía sin alterar los estados propios, las diferencias de energía, el
+entrelazamiento ni ninguna otra cantidad física que se calculará en este
+trabajo, de modo que puede descartarse sin pérdida de información.</p>
+<div class="caja criterio">
+<p class="caja-t">Convención de esta tesis</p>
+<p>En la literatura del LMG conviven varias normalizaciones que difieren
+por factores de <span class="math inline">\(2\)</span>, según se trabaje
+con los operadores de Pauli <span class="math inline">\(\sigma_i^\alpha\)</span> o con los operadores
+colectivos <span class="math inline">\(J_\alpha\)</span>. Para no
+arrastrar ese factor en cada ecuación, se <strong>redefinen</strong>
+<span class="math inline">\(\lambda\to 2\lambda\)</span> y <span class="math inline">\(h\to 2h\)</span>, y se descarta el término
+constante. El Hamiltoniano de trabajo de toda la tesis es <span class="math display">\[\Clave{H_{LMG} \;=\;
+-\frac{\lambda}{N}\left(J_x^2 + \gamma\, J_y^2\right) \;-\; h\,J_z
+.}\]</span></p>
+</div>
+<p>Esta forma es equivalente, salvo el reescalamiento de constantes ya
+señalado, a la ecuación (1)–(2) de <a href="#ref-Latorre2005">Latorre et
+al.</a> (2005) y a la ecuación (2)–(3) de <a href="#ref-Dusuel2004">Dusuel y Vidal</a> (2004), lo que permite usar
+directamente los resultados de ambos trabajos como referencia de
+validación en la Parte 5.</p>
+</section>
+<section id="significado-físico-de-cada-parámetro">
+<h3 class="unnumbered">Significado físico de cada parámetro</h3>
+<ul>
+<li><p><span class="math inline">\(N\)</span>: número de espines-<span class="math inline">\(\frac12\)</span> del ensamble (número de qubits
+del circuito, en el lenguaje del Cap. 1).</p></li>
+<li><p><span class="math inline">\(\lambda\)</span>: intensidad del
+acoplamiento colectivo. Fija la escala de energía de la interacción de
+largo alcance y, en el límite termodinámico <span class="math inline">\(N\to\infty\)</span>, controla junto con <span class="math inline">\(h\)</span> la posición de la transición de fase
+cuántica que se estudiará en la Parte 4.</p></li>
+<li><p><span class="math inline">\(\gamma\in[-1,1]\)</span>: anisotropía
+entre el acoplamiento a lo largo de <span class="math inline">\(x\)</span> y de <span class="math inline">\(y\)</span>. El caso <span class="math inline">\(\gamma=0\)</span> deja únicamente el término <span class="math inline">\(J_x^2\)</span> y se conoce como el <em>LMG de tipo
+Ising</em>, por su parecido estructural con un Ising colectivo en campo
+transverso; el caso <span class="math inline">\(\gamma=1\)</span> es el
+<em>caso isotrópico</em>, en el que <span class="math inline">\(J_x^2+J_y^2=J^2-J_z^2\)</span> y la interacción no
+distingue direcciones dentro del plano <span class="math inline">\(xy\)</span>.</p></li>
+<li><p><span class="math inline">\(h\)</span>: intensidad del campo
+transverso a lo largo de <span class="math inline">\(z\)</span>. Compite
+con el término de interacción: mientras <span class="math inline">\(\lambda\)</span> favorece que los espines se
+ordenen colectivamente en el plano <span class="math inline">\(xy\)</span>, <span class="math inline">\(h\)</span> favorece que se alineen a lo largo de
+<span class="math inline">\(z\)</span>. El balance entre ambas
+tendencias es, precisamente, el origen físico de la transición de fase
+que se analizará en la Parte 4.</p></li>
+</ul>
+</section>
+<section id="simetrías-del-hamiltoniano">
+<h3 class="unnumbered">Simetrías del Hamiltoniano</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Dos simetrías exactas de
+<span class="math inline">\(H_{LMG}\)</span> son las que hacen tratable
+este problema, y ambas se siguen directamente de que <span class="math inline">\(H_{LMG}\)</span> está construido únicamente a
+partir de <span class="math inline">\(J_x,J_y,J_z\)</span>, sin
+referencia a ningún otro grado de libertad:</p>
+<ol>
+<li><p><strong>Conservación del espín total.</strong> El operador de
+Casimir <span class="math inline">\(\vec
+J^{\,2}=J_x^2+J_y^2+J_z^2\)</span> conmuta con cada una de sus tres
+componentes, <span class="math inline">\([\vec
+J^{\,2},J_\alpha]=0\)</span>, y por lo tanto conmuta con cualquier
+función de ellas, en particular con <span class="math inline">\(H_{LMG}\)</span>: <span class="math inline">\([\vec J^{\,2},H_{LMG}]=0\)</span>. Esto significa
+que el número cuántico <span class="math inline">\(J\)</span> (con <span class="math inline">\(\vec J^{\,2}\ket{J,m}=J(J+1)\ket{J,m}\)</span>) se
+conserva exactamente, y el espacio de Hilbert completo de dimensión
+<span class="math inline">\(2^N\)</span> se descompone en bloques
+invariantes rotulados por <span class="math inline">\(J=\frac{N}{2},\frac{N}{2}-1,\dots\)</span>: <span class="math inline">\(H_{LMG}\)</span> jamás conecta estados de sectores
+<span class="math inline">\(J\)</span> distintos. El sector de espín
+máximo <span class="math inline">\(J=N/2\)</span> tiene dimensión <span class="math inline">\(N+1\)</span> y aparece con multiplicidad
+exactamente <span class="math inline">\(1\)</span> en la descomposición
+del espacio completo; es también, como se mostrará en la Parte 3, el
+único sector que contiene estados totalmente simétricos bajo el
+intercambio de partículas, y por lo tanto el que contiene al estado
+físico de interés.</p></li>
+<li><p><strong>Simetría de paridad.</strong> Una rotación de <span class="math inline">\(\pi\)</span> alrededor del eje <span class="math inline">\(z\)</span>, generada por <span class="math inline">\(\Pi=\exp\!\left[i\pi\!\left(J_z+\tfrac{N}{2}\right)\right]\)</span>,
+envía <span class="math inline">\(J_x\to -J_x\)</span> y <span class="math inline">\(J_y\to -J_y\)</span> dejando <span class="math inline">\(J_z\)</span> invariante. Como <span class="math inline">\(H_{LMG}\)</span> depende de <span class="math inline">\(J_x\)</span> y <span class="math inline">\(J_y\)</span> sólo a través de sus cuadrados, es
+invariante bajo esta transformación: <span class="math inline">\([\Pi,H_{LMG}]=0\)</span>. En la base de Dicke
+<span class="math inline">\(\{\ket{J,m}\}\)</span> que se construirá en
+la Parte 3, esto se traduce en que <span class="math inline">\(H_{LMG}\)</span> nunca conecta un estado <span class="math inline">\(\ket{J,m}\)</span> con otro de paridad distinta de
+<span class="math inline">\(m\)</span>: los términos <span class="math inline">\(J_x^2\)</span> y <span class="math inline">\(J_y^2\)</span> sólo tienen elementos de matriz
+entre <span class="math inline">\(\ket{J,m}\)</span> y <span class="math inline">\(\ket{J,m}\)</span>, <span class="math inline">\(\ket{J,m+2}\)</span> o <span class="math inline">\(\ket{J,m-2}\)</span>. En consecuencia, dentro de
+cada sector <span class="math inline">\(J\)</span> el Hamiltoniano se
+separa todavía más, en dos bloques independientes (valores de <span class="math inline">\(m\)</span> pares e impares) que ni siquiera es
+necesario diagonalizar juntos.</p></li>
+</ol>
+<figure id="fig:lmg-sectores">
+<img class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-2939c65a86.svg"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>No es una gráfica sino un árbol: cada nivel parte el espacio en
+bloques invariantes; sobre cada flecha, la simetría responsable. Los
+tamaños de las cajas no están a escala.</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Mostrar cuánto se reduce el problema gracias a dos simetrías, antes
+de hacer ninguna cuenta.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>El estado inicial vive en el sector simétrico (<span class="math inline">\(N+1\)</span> estados), y dentro de él en el bloque
+par. Para <span class="math inline">\(N=8\)</span> la diagonalización
+pasa de una matriz de <span class="math inline">\(256\times256\)</span>
+a dos de <span class="math inline">\(5\times5\)</span> y <span class="math inline">\(4\times4\)</span>, y solo la de <span class="math inline">\(5\times5\)</span> contiene al estado físico.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Diagrama TikZ; dimensiones por conteo de estados de Dicke (<span class="math inline">\(m+J=0,\dots,N\)</span>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p><span class="math inline">\([\vec J^{\,2},H_{LMG}]=0\)</span> y <span class="math inline">\([\Pi,H_{LMG}]=0\)</span>, con <span class="math inline">\(\Pi=e^{i\pi(J_z+N/2)}\)</span>.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.14.</strong> Descomposición del espacio de
+Hilbert en bloques que <span class="math inline">\(H_{LMG}\)</span> no
+mezcla: primero por espín total, luego por paridad.</figcaption>
+</figure>
+<div class="caja hallazgo">
+<p class="caja-t">Por qué esto importa antes de construir la base de Dicke</p>
+<p>Las dos simetrías anteriores no son una curiosidad matemática: son la
+razón concreta por la que, en la Parte 3, alcanza con diagonalizar un
+bloque de tamaño del orden de <span class="math inline">\(N/2\)</span>
+en lugar de una matriz <span class="math inline">\(2^N\times
+2^N\)</span>. Para <span class="math inline">\(N=8\)</span> (el límite
+superior fijado en la Viabilidad del Cap. 1), esto es la diferencia
+entre diagonalizar una matriz de <span class="math inline">\(256\times
+256\)</span> o una de a lo sumo <span class="math inline">\(5\times
+5\)</span> dentro de cada bloque de paridad. Sin esta reducción, el
+análisis exacto que se hará en la Parte 5 –y que sirve para validar
+tanto el ansatz LMG como, más adelante, el circuito de <em>quantum
+annealing</em>– no sería computacionalmente trivial ni pedagógicamente
+transparente.</p>
+</div>
+</section>
+</section><section data-num="2.4.3" id="parte-3-reducción-al-subespacio-simétrico-estados-de-dicke">
+<h2><span class="num">2.4.3</span>Parte 3 — Reducción al subespacio simétrico: estados de Dicke</h2>
+<div class="ruta">
+<p><img alt="" class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-0ed30ebe18.svg"/></p>
+</div>
+<section id="por-qué-el-estado-físico-de-interés-vive-exactamente-en-jn2">
+<h3 class="unnumbered">Por qué el estado físico de interés vive
+exactamente en <span class="math inline">\(J=N/2\)</span></h3>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La Parte 2 mostró que
+<span class="math inline">\(\vec J^{\,2}\)</span> se conserva, de modo
+que el espacio de <span class="math inline">\(2^N\)</span> estados se
+separa en bloques rotulados por <span class="math inline">\(J\)</span>.
+Falta responder una pregunta más concreta: ¿en cuál de esos bloques vive
+el estado que realmente nos interesa? La respuesta no es una elección de
+conveniencia, sino una consecuencia directa de cómo se prepara
+físicamente el sistema.</p>
+<p>En la plataforma de iones atrapados que motivó este trabajo (Parte
+1), el protocolo experimental parte siempre de todos los iones enfriados
+y preparados en el mismo estado interno, típicamente <span class="math inline">\(\ket{\downarrow}_1\otimes\ket{\downarrow}_2\otimes\cdots\otimes\ket{\downarrow}_N\)</span>.
+Este estado producto tiene una propiedad algebraica crucial: es
+<strong>totalmente simétrico</strong> bajo el intercambio de cualquier
+par de partículas, ya que intercambiar dos factores idénticos <span class="math inline">\(\ket{\downarrow}_i\leftrightarrow\ket{\downarrow}_j\)</span>
+no cambia nada. De la teoría de adición de <span class="math inline">\(N\)</span> momentos angulares <span class="math inline">\(\tfrac12\)</span> se sabe que el subespacio
+totalmente simétrico bajo permutaciones coincide, exactamente, con el
+sector de espín máximo <span class="math inline">\(J=N/2\)</span>, y que
+ese sector aparece con multiplicidad <span class="math inline">\(1\)</span> dentro de la descomposición completa
+(esto ya se anticipó en la Parte 2). Los sectores con <span class="math inline">\(J&lt;N/2\)</span>, en cambio, están formados por
+combinaciones con simetría de permutación mixta, que no describen el
+estado inicial de una cadena de iones preparada de manera homogénea.</p>
+<p>Como además <span class="math inline">\([\vec
+J^{\,2},H_{LMG}]=0\)</span> (Parte 2), el sector <span class="math inline">\(J=N/2\)</span> es un <strong>subespacio
+invariante</strong>: si el sistema empieza ahí, ninguna evolución
+generada por <span class="math inline">\(H_{LMG}\)</span> –ni, más
+adelante, por los pulsos Rabi que construirán <span class="math inline">\(U_{LMG}\)</span>– puede sacarlo de ese sector.
+Esto es lo que permite, sin aproximar nada, olvidarnos por completo de
+los demás sectores y trabajar de aquí en adelante exclusivamente dentro
+del subespacio de dimensión <span class="math inline">\(N+1\)</span>
+correspondiente a <span class="math inline">\(J=N/2\)</span>.</p>
+</section>
+<section id="construcción-explícita-de-la-base-de-dicke">
+<h3 class="unnumbered">Construcción explícita de la base de Dicke</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Dentro del sector <span class="math inline">\(J=N/2\)</span> (que abreviaremos simplemente <span class="math inline">\(J\)</span> cuando no haya ambigüedad), construimos
+una base ortonormal usando los <strong>operadores de escalera
+colectivos</strong>: <span class="math display">\[J_+ \;=\; J_x + iJ_y,
+\qquad J_- \;=\; J_x - iJ_y \;=\; J_+^\dagger .\]</span> Estos
+operadores no son hermíticos por separado, pero su combinación sí
+reproduce toda la información de <span class="math inline">\(J_x\)</span> y <span class="math inline">\(J_y\)</span>: <span class="math inline">\(J_x=\tfrac12(J_++J_-)\)</span> y <span class="math inline">\(J_y=\tfrac{1}{2i}(J_+-J_-)\)</span>. Físicamente,
+<span class="math inline">\(J_+\)</span> y <span class="math inline">\(J_-\)</span> hacen exactamente lo que hacían los
+operadores de creación/aniquilación del problema fermiónico original de
+Lipkin (Parte 1): trasladan una unidad de “población” del nivel inferior
+al superior (o viceversa), pero ahora actuando sobre el espín colectivo
+completo en lugar de sobre una partícula a la vez.</p>
+<p>Partimos del estado de peso mínimo, que es precisamente el estado
+físico de preparación mencionado arriba: <span class="math display">\[\ket{J,-J} \;\equiv\;
+\ket{\downarrow\downarrow\cdots\downarrow} .\]</span> Este es autoestado
+simultáneo de <span class="math inline">\(\vec J^{\,2}\)</span> (con
+autovalor <span class="math inline">\(J(J+1)\)</span>) y de <span class="math inline">\(J_z\)</span> (con autovalor <span class="math inline">\(-J\)</span>, el mínimo posible). A partir de él,
+los demás estados de la base se generan aplicando repetidamente <span class="math inline">\(J_+\)</span>: <span class="math display">\[\ket{J,m} \;=\; \mathcal{N}_m \,
+(J_+)^{\,m+J}\ket{J,-J}, \qquad m = -J,-J+1,\dots,J,\]</span> donde
+<span class="math inline">\(\mathcal{N}_m\)</span> es una constante de
+normalización que fijamos exigiendo <span class="math inline">\(\braket{J,m}{J,m}=1\)</span>. Estos <span class="math inline">\(\ket{J,m}\)</span> son exactamente los
+<strong>estados de Dicke</strong> que <a href="#ref-Latorre2005">Latorre
+et al.</a> (2005) denotan <span class="math inline">\(\ket{N/2,M}\)</span> en su análisis del LMG<sup>7</sup>: estados completamente simétricos
+bajo la permutación de las <span class="math inline">\(N\)</span>
+partículas, y autoestados simultáneos de <span class="math inline">\(\vec J^{\,2}\)</span> y <span class="math inline">\(J_z\)</span>.</p>
+<p>Para no dejar <span class="math inline">\(\mathcal{N}_m\)</span> como
+una caja negra, calculamos la acción de <span class="math inline">\(J_\pm\)</span> sobre <span class="math inline">\(\ket{J,m}\)</span> de la manera estándar en teoría
+del momento angular (ver p. ej. <a href="#ref-Pena2014">Peña</a>, 2014):
+usando la identidad <span class="math inline">\(J_\mp J_\pm = \vec
+J^{\,2}-J_z^2\mp J_z\)</span>, la norma al cuadrado de <span class="math inline">\(J_+\ket{J,m}\)</span> es <span class="math display">\[\big\|J_+\ket{J,m}\big\|^2 =
+\bra{J,m}J_-J_+\ket{J,m} = \bra{J,m}\big(\vec
+J^{\,2}-J_z^2-J_z\big)\ket{J,m} = J(J+1)-m(m+1),\]</span> donde usamos
+que <span class="math inline">\(\ket{J,m}\)</span> ya es autoestado de
+<span class="math inline">\(\vec J^{\,2}\)</span> y de <span class="math inline">\(J_z\)</span>. Tomando la raíz cuadrada (con la
+convención de fase estándar, en la que todos los coeficientes se toman
+reales positivos) se obtiene la relación de recurrencia normalizada:
+<span id="eq:jplus"></span><span id="eq:jminus"></span><span id="eq:jz"></span><span class="math display">\begin{align*}
+J_+\ket{J,m} &amp;= \sqrt{(J-m)(J+m+1)}\ \ket{J,m+1}, \tag{2.13}\\
+J_-\ket{J,m} &amp;= \sqrt{(J+m)(J-m+1)}\ \ket{J,m-1}, \tag{2.14}\\
+J_z\ket{J,m} &amp;= m\ \ket{J,m}. \tag{2.15}
+\end{align*}</span> Nótese que la ecuación (<a href="#eq:jplus">2.13</a>) se anula automáticamente en <span class="math inline">\(m=J\)</span> (no hay estado por encima del máximo)
+y la ecuación (<a href="#eq:jminus">2.14</a>) se anula en <span class="math inline">\(m=-J\)</span> (no hay estado por debajo del
+mínimo), como debe ser.</p>
+<div class="caja criterio">
+<p class="caja-t">Significado físico del número cuántico <span class="math inline">\(m\)</span></p>
+<p>En el lenguaje del problema fermiónico original (Parte 1), <span class="math inline">\(m\)</span> es, salvo un factor <span class="math inline">\(2\)</span>, la diferencia entre el número de
+partículas en el nivel superior y en el nivel inferior: si <span class="math inline">\(N_\uparrow\)</span> y <span class="math inline">\(N_\downarrow=N-N_\uparrow\)</span> son esas
+poblaciones, entonces <span class="math inline">\(m=\tfrac12(N_\uparrow-N_\downarrow)\)</span>. El
+estado <span class="math inline">\(\ket{J,-J}\)</span> es “todas abajo”
+(<span class="math inline">\(N_\uparrow=0\)</span>) y <span class="math inline">\(\ket{J,+J}\)</span> es “todas arriba” (<span class="math inline">\(N_\uparrow=N\)</span>). En el lenguaje de espín
+colectivo, <span class="math inline">\(m\)</span> es simplemente el
+valor de la magnetización total a lo largo de <span class="math inline">\(z\)</span>. Ambas lecturas son la misma cantidad
+física vista desde los dos mapeos discutidos en la Parte 1.</p>
+</div>
+</section>
+<section id="el-hamiltoniano-lmg-en-la-base-de-dicke-estructura-de-banda">
+<h3 class="unnumbered">El Hamiltoniano LMG en la base de Dicke:
+estructura de banda</h3>
+<p><span class="c-egeo"><span class="smallcaps">Definición.</span></span> Con la base <span class="math inline">\(\{\ket{J,m}\}_{m=-J}^{J}\)</span> ya construida,
+el paso final de esta parte es escribir <span class="math inline">\(H_{LMG}=-\frac{\lambda}{N}(J_x^2+\gamma
+J_y^2)-hJ_z\)</span> en términos de <span class="math inline">\(J_+,J_-,J_z\)</span>, para poder leer directamente
+su matriz. Elevando al cuadrado <span class="math inline">\(J_x=\tfrac12(J_++J_-)\)</span> y <span class="math inline">\(J_y=\tfrac{1}{2i}(J_+-J_-)\)</span>: <span class="math display">\[J_x^2 =
+\tfrac14\big(J_+^2+J_-^2+J_+J_-+J_-J_+\big), \qquad
+J_y^2 = -\tfrac14\big(J_+^2+J_-^2-J_+J_--J_-J_+\big).\]</span> Sumando
+con el peso relativo <span class="math inline">\(\gamma\)</span> de
+<span class="math inline">\(H_{LMG}\)</span>: <span class="math display">\[J_x^2+\gamma J_y^2 =
+\frac{1-\gamma}{4}\big(J_+^2+J_-^2\big) +
+\frac{1+\gamma}{4}\big(J_+J_-+J_-J_+\big).\]</span> El segundo
+paréntesis es diagonal en la base de Dicke: usando <span class="math inline">\(J_\mp J_\pm=\vec J^{\,2}-J_z^2\mp J_z\)</span> se
+obtiene <span class="math inline">\(J_+J_-+J_-J_+=2\big(\vec
+J^{\,2}-J_z^2\big)\)</span>, cuyo valor sobre <span class="math inline">\(\ket{J,m}\)</span> es simplemente <span class="math inline">\(2\big(J(J+1)-m^2\big)\)</span>. El primer
+paréntesis, en cambio, es puramente <strong>fuera de la
+diagonal</strong>: por la ecuación (<a href="#eq:jplus">2.13</a>)
+aplicada dos veces, <span class="math inline">\(J_+^2\ket{J,m}\)</span>
+es proporcional a <span class="math inline">\(\ket{J,m+2}\)</span>, y
+análogamente <span class="math inline">\(J_-^2\ket{J,m}\)</span> es
+proporcional a <span class="math inline">\(\ket{J,m-2}\)</span>. Ningún
+término de <span class="math inline">\(H_{LMG}\)</span> conecta <span class="math inline">\(\ket{J,m}\)</span> con <span class="math inline">\(\ket{J,m\pm1}\)</span>: esto es exactamente la
+simetría de paridad de la Parte 2, ahora vista al nivel de cada elemento
+de matriz individual, no solo como un argumento de simetría
+abstracto.</p>
+<p>Reuniendo todo, los elementos de matriz no nulos de <span class="math inline">\(H_{LMG}\)</span> en la base de Dicke son: <span id="eq:Hdiag"></span><span id="eq:Hoffdiag"></span><span class="math display">\begin{align*}
+\bra{J,m}H_{LMG}\ket{J,m} &amp;=
+-\frac{\lambda}{2N}(1+\gamma)\big(J(J+1)-m^2\big) - hm, \tag{2.16}\\
+\bra{J,m+2}H_{LMG}\ket{J,m} &amp;=
+-\frac{\lambda}{4N}(1-\gamma)\,\sqrt{(J-m)(J+m+1)(J-m-1)(J+m+2)}.
+\tag{2.17}
+\end{align*}</span></p>
+<p><span class="c-teja"><span class="smallcaps">Interpretación.</span></span> La ecuación (<a href="#eq:Hoffdiag">2.17</a>) sale de aplicar la ecuación (<a href="#eq:jplus">2.13</a>) dos veces seguidas (subiendo primero de <span class="math inline">\(m\)</span> a <span class="math inline">\(m+1\)</span> y luego de <span class="math inline">\(m+1\)</span> a <span class="math inline">\(m+2\)</span>) y multiplicar los dos factores de
+normalización resultantes.</p>
+<figure id="fig:dicke-chain">
+<img class="dibujo" decoding="async" loading="lazy" src="../img/tesis/dib-666daf49b2.svg"/>
+<div class="ficha">
+<dl>
+<dt>Ejes</dt>
+<dd>
+<p>Horizontal: número cuántico <span class="math inline">\(m\)</span> de
+<span class="math inline">\(-J\)</span> a <span class="math inline">\(J\)</span>; cada círculo es un estado de Dicke
+<span class="math inline">\(\ket{J,m}\)</span>. Los lazos son los
+elementos diagonales de <span class="math inline">\(H_{LMG}\)</span>;
+los arcos, los elementos fuera de la diagonal (arriba y abajo, las dos
+cadenas).</p>
+</dd>
+<dt>Propósito</dt>
+<dd>
+<p>Ver, antes de diagonalizar, por qué la matriz se separa en dos
+cadenas independientes.</p>
+</dd>
+<dt>Lectura</dt>
+<dd>
+<p>Todos los arcos saltan exactamente dos lugares: ninguno une un
+círculo azul (par) con uno gris (impar). Cada color forma una cadena en
+la que cada estado solo toca a sus dos vecinos: una matriz tridiagonal.
+Con <span class="math inline">\(N\)</span> par, los extremos <span class="math inline">\(-J\)</span> y <span class="math inline">\(J\)</span> tienen la misma paridad.</p>
+</dd>
+<dt>Origen</dt>
+<dd>
+<p>Diagrama TikZ con la estructura de las Ecs. (<a href="#eq:Hdiag">2.16</a>)–(<a href="#eq:Hoffdiag">2.17</a>).</p>
+</dd>
+<dt>Ecuación</dt>
+<dd>
+<p>Lazos: <span class="math inline">\(\bra{J,m}H_{LMG}\ket{J,m}\)</span>, Ec. (<a href="#eq:Hdiag">2.16</a>); arcos: <span class="math inline">\(\bra{J,m+2}H_{LMG}\ket{J,m}\)</span>, Ec. (<a href="#eq:Hoffdiag">2.17</a>); como <span class="math inline">\(J_+^2\)</span> sube <span class="math inline">\(m\)</span> en <span class="math inline">\(2\)</span>, no existe ningún elemento <span class="math inline">\(\bra{J,m+1}H\ket{J,m}\)</span>.</p>
+</dd>
+</dl>
+</div>
+<figcaption><strong>Figura 2.15.</strong> Estructura de <span class="math inline">\(H_{LMG}\)</span> en la base de Dicke (<span class="math inline">\(N\)</span> par): solo hay saltos <span class="math inline">\(\Delta m=0\)</span> (lazos) y <span class="math inline">\(\Delta m=\pm2\)</span> (arcos).</figcaption>
+</figure>
+<div id="tab:dicke-correspondencia">
+<div class="tabla"><table>
+<caption><strong>Tabla 2.1.</strong> Correspondencia entre los objetos
+matemáticos de esta parte y su significado físico. La función de
+<code>lmg.py</code> que implementa cada uno está en la Tabla <a href="lmg-solucion-exacta.html#tab:parte5-correspondencia">2.3</a>.</caption>
+<thead>
+<tr class="header">
+<th style="text-align: center;"><strong>Física /
+matemática</strong></th>
+<th style="text-align: center;"><strong>Símbolo</strong></th>
+<th style="text-align: left;"><strong>Significado</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">Número cuántico de espín total</td>
+<td style="text-align: center;"><span class="math inline">\(J=N/2\)</span></td>
+<td style="text-align: left;">Sector físico único, invariante bajo <span class="math inline">\(H_{LMG}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Proyección de espín</td>
+<td style="text-align: center;"><span class="math inline">\(m\in\{-J,\dots,J\}\)</span></td>
+<td style="text-align: left;">Magnetización; índice de la base de
+Dicke</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">Estado de Dicke</td>
+<td style="text-align: center;"><span class="math inline">\(\ket{J,m}\)</span></td>
+<td style="text-align: left;">Vector de la base, dimensión total <span class="math inline">\(N+1\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Operadores de escalera</td>
+<td style="text-align: center;"><span class="math inline">\(J_\pm=J_x\pm
+iJ_y\)</span></td>
+<td style="text-align: left;">Generan la base a partir de <span class="math inline">\(\ket{J,-J}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">Elemento diagonal</td>
+<td style="text-align: center;">Ec. (<a href="#eq:Hdiag">2.16</a>)</td>
+<td style="text-align: left;">Energía “clásica” de cada <span class="math inline">\(\ket{J,m}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">Elemento fuera de diagonal</td>
+<td style="text-align: center;">Ec. (<a href="#eq:Hoffdiag">2.17</a>)</td>
+<td style="text-align: left;">Acoplamiento entre <span class="math inline">\(\ket{J,m}\)</span> y <span class="math inline">\(\ket{J,m+2}\)</span></td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<div class="caja hallazgo">
+<p class="caja-t">Recordando el flujo: de aquí a la diagonalización exacta</p>
+<p>Esta parte convirtió un problema abstracto ( “diagonalizar <span class="math inline">\(H_{LMG}\)</span> en un sector de dimensión <span class="math inline">\(N+1\)</span>” ) en un problema completamente
+concreto: las ecuaciones (<a href="#eq:Hdiag">2.16</a>) y (<a href="#eq:Hoffdiag">2.17</a>) son fórmulas cerradas, evaluables para
+cualquier <span class="math inline">\(N\)</span>, <span class="math inline">\(\lambda\)</span>, <span class="math inline">\(\gamma\)</span>, <span class="math inline">\(h\)</span> y <span class="math inline">\(m\)</span>, sin ninguna aproximación. Reordenando
+los <span class="math inline">\(\ket{J,m}\)</span> por paridad de <span class="math inline">\(m\)</span> (Figura <a href="#fig:dicke-chain">2.16</a>), <span class="math inline">\(H_{LMG}\)</span> se convierte en dos matrices
+tridiagonales independientes, cada una de tamaño a lo sumo <span class="math inline">\(\lceil (N+1)/2\rceil\)</span>. Esto es exactamente
+lo que la Parte 5 diagonalizará numéricamente para obtener el estado
+fundamental, su energía y su entropía de entrelazamiento <span class="math inline">\(S\)</span>.</p>
+<p>Antes de llegar ahí, sin embargo, falta la otra mitad del panorama:
+la Parte 4 obtiene una aproximación de campo medio (estados coherentes
+de espín) que servirá como referencia de validación cruzada frente a la
+diagonalización exacta, y que además es la que revela la transición de
+fase cuántica del modelo.</p>
+</div>
+</section>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Carrasco2016" role="listitem">
+Carrasco, José A., Federico Finkel, Artemio González-López, Miguel A.
+Rodríguez, y Piergiulio Tempesta. 2016. <span>«Generalized isotropic
+<span>Lipkin-Meshkov-Glick</span> models: ground state entanglement and
+quantum entropies»</span>. <em>Journal of Statistical Mechanics: Theory
+and Experiment</em> 2016: 033114. <a href="https://doi.org/10.1088/1742-5468/2016/03/033114">https://doi.org/10.1088/1742-5468/2016/03/033114</a>.
+</div><div class="csl-entry" id="ref-Dusuel2004" role="listitem">
+Dusuel, Sébastien, y Julien Vidal. 2004. <span>«Finite-Size Scaling
+Exponents of the Lipkin-Meshkov-Glick Model»</span>. <em>Physical Review
+Letters</em> 93 (23): 237204. <a href="https://doi.org/10.1103/PhysRevLett.93.237204">https://doi.org/10.1103/PhysRevLett.93.237204</a>.
+</div><div class="csl-entry" id="ref-Latorre2005" role="listitem">
+Latorre, José I., Román Orús, Enrique Rico, y Julien Vidal. 2005.
+<span>«Entanglement entropy in the Lipkin-Meshkov-Glick model»</span>.
+<em>Physical Review A</em> 71: 064101. <a href="https://doi.org/10.1103/PhysRevA.71.064101">https://doi.org/10.1103/PhysRevA.71.064101</a>.
+</div><div class="csl-entry" id="ref-Lipkin1965" role="listitem">
+Lipkin, H. J., N. Meshkov, y A. J. Glick. 1965. <span>«Validity of
+many-body approximation methods for a solvable model: (I). Exact
+solutions and perturbation theory»</span>. <em>Nuclear Physics</em> 62
+(2): 188-98. <a href="https://doi.org/10.1016/0029-5582(65)90862-X">https://doi.org/10.1016/0029-5582(65)90862-X</a>.
+</div><div class="csl-entry" id="ref-Ma2009" role="listitem">
+Ma, Jian, y Xiaoguang Wang. 2009. <span>«Fisher information and spin
+squeezing in the Lipkin-Meshkov-Glick model»</span>. <em>Physical Review
+A</em> 80: 012318. <a href="https://doi.org/10.1103/PhysRevA.80.012318">https://doi.org/10.1103/PhysRevA.80.012318</a>.
+</div><div class="csl-entry" id="ref-Pena2014" role="listitem">
+Peña, Luis de la. 2014. <em>Introducci<span>ó</span>n a la
+mec<span>á</span>nica cu<span>á</span>ntica</em>. Fondo de Cultura
+Econ<span>ó</span>mica.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="entrelazamiento.html"><small>Anterior</small><span>Entrelazamiento y su cuantificación</span></a><a class="sig" href="lmg-campo-medio.html"><small>Siguiente</small><span>Modelo LMG: campo medio y puntos críticos</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#parte-1-origen-físico-y-motivación-del-modelo"><b>2.4.1</b>Parte 1 — Origen físico y motivación del modelo</a></li><li class="t3"><a href="#el-problema-original-en-física-nuclear">El problema original en física nuclear</a></li><li class="t3"><a href="#del-sistema-de-dos-niveles-al-espín-colectivo">Del sistema de dos niveles al espín
+colectivo</a></li><li class="t3"><a href="#por-qué-se-retoma-este-modelo-seis-décadas-después">Por qué se retoma este modelo seis décadas
+después</a></li><li class="t3"><a href="#por-qué-el-lmg-y-no-otro-modelo-en-este-trabajo">Por qué el LMG, y no otro modelo, en este
+trabajo</a></li><li class="t2"><a href="#parte-2-planteamiento-del-hamiltoniano-y-sus-simetrías"><b>2.4.2</b>Parte 2 — Planteamiento del Hamiltoniano y sus simetrías</a></li><li class="t3"><a href="#de-espines-individuales-a-espín-colectivo">De espines individuales a espín colectivo</a></li><li class="t3"><a href="#el-hamiltoniano-lmg-en-términos-de-espín-colectivo">El Hamiltoniano LMG en términos de espín
+colectivo</a></li><li class="t3"><a href="#significado-físico-de-cada-parámetro">Significado físico de cada parámetro</a></li><li class="t3"><a href="#simetrías-del-hamiltoniano">Simetrías del Hamiltoniano</a></li><li class="t2"><a href="#parte-3-reducción-al-subespacio-simétrico-estados-de-dicke"><b>2.4.3</b>Parte 3 — Reducción al subespacio simétrico: estados de Dicke</a></li><li class="t3"><a href="#por-qué-el-estado-físico-de-interés-vive-exactamente-en-jn2">Por qué el estado físico de interés vive
+exactamente en \(J=N/2\)</a></li><li class="t3"><a href="#construcción-explícita-de-la-base-de-dicke">Construcción explícita de la base de Dicke</a></li><li class="t3"><a href="#el-hamiltoniano-lmg-en-la-base-de-dicke-estructura-de-banda">El Hamiltoniano LMG en la base de Dicke:
+estructura de banda</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

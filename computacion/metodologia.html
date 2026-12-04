@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Metodología — Computación cuántica — Alexis R. Salvatierra</title>
+  <meta name="description" content="Metodología — Tipo de investigación, hipótesis, variables y matriz de consistencia."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Space+Mono:wght@400;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx-llega")}catch(e){}</script>
+  <link rel="stylesheet" href="../css/efectos.css"/>
+  <link rel="stylesheet" href="../css/tesis.css"/>
+  <script>
+    window.MathJax = {
+      loader: { load: [] },
+      tex: {
+        packages: { '[+]': ['physics', 'color', 'cancel', 'mathtools', 'boldsymbol'] },
+        tags: 'none',
+        macros: {
+          Clave: ['{\\color[RGB]{168,121,26}{#1}}', 1], Lin: ['{\\color[RGB]{31,78,121}{#1}}', 1], Cua: ['{\\color[RGB]{156,59,46}{#1}}', 1],
+          basce: '{\\color{gray}{\\left| 0 \\right\\rangle}}', basun: '{\\color{gray}{\\left| 1 \\right\\rangle}}',
+          basmas: '{\\color{gray}{\\left| + \\right\\rangle}}', basmen: '{\\color{gray}{\\left| - \\right\\rangle}}',
+          degree: '^{\\circ}', And: '\\mathbin{\\&}', bm: ['\\boldsymbol{#1}', 1], ang: ['{#1}^{\\circ}', 1],
+          dbinom: ['\\binom{#1}{#2}', 2], uline: ['\\underline{#1}', 1], textsc: ['\\text{#1}', 1]
+        }
+      },
+      chtml: { scale: 1, matchFontHeight: false, displayOverflow: 'linebreak' },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script defer src="../js/mathjax/tex-chtml-full.js"></script>
+</head>
+<body class="ts">
+  <script src="../js/carga.js"></script>
+
+  <nav class="ts-nav"><a href="../index.html">Inicio</a><span>·</span><a href="../cursos.html" class="active">Cursos</a><span>·</span><a href="../proyectos.html">Proyectos</a><span>·</span><a href="../contacto.html">Contacto</a></nav>
+
+  <div class="ts-raiz">
+    <aside class="ts-curso" aria-label="Capítulos de Computación cuántica">
+      <a class="ts-curso-t" href="../computacion-cuantica.html">Computación cuántica</a>
+      <ol><li><a href="planteamiento.html"><b>1</b><span>Planteamiento del problema</span></a></li><li><a href="circuito-lmg.html"><b>2.4.10</b><span>Circuito cuántico generado por el Hamiltoniano LMG</span></a></li><li><a href="algoritmos.html"><b>2.5</b><span>Software y algoritmos cuánticos</span></a></li><li><a href="annealing.html"><b>2.6</b><span>Quantum annealing y Monte Carlo</span></a></li><li aria-current="page"><a href="metodologia.html"><b>3</b><span>Metodología</span></a></li><li><a href="laboratorio.html"><b>3.10</b><span>Laboratorio de juguete</span></a></li><li><a href="diseno-ulmg.html"><b>4.1</b><span>Solución del modelo LMG y construcción de U_LMG</span></a></li><li><a href="diseno-rabi.html"><b>4.2</b><span>Del Hamiltoniano al pulso de Rabi</span></a></li><li><a href="diseno-hilo.html"><b>4.3</b><span>El hilo del estado</span></a></li><li><a href="diseno-annealing.html"><b>4.4</b><span>Trotterización del protocolo de annealing</span></a></li><li><a href="diseno-montecarlo.html"><b>4.5</b><span>Suzuki–Trotter, Monte Carlo y métricas</span></a></li><li><a href="resultados.html"><b>5</b><span>Resultados y validación</span></a></li><li><a href="codigo.html"><b>A</b><span>Documentación del código fuente</span></a></li></ol>
+    </aside>
+
+    <main class="ts-hoja">
+      <p class="ts-corrido" aria-hidden="true"><span>Universidad Nacional Mayor de San Marcos</span><span>Computación cuántica</span></p>
+      <header class="ts-cab">
+        <p class="ts-serie"><a href="../computacion-cuantica.html">Computación cuántica</a><i>·</i><span>3</span></p>
+        <h1>Metodología</h1>
+        <p class="ts-lema">Tipo de investigación, hipótesis, variables y matriz de consistencia.</p>
+        <p class="ts-fuente">Del trabajo de tesis de licenciatura en Física, UNMSM: <em>Diseño y caracterización de un circuito cuántico basado en el modelo LMG para la implementación de un protocolo de quantum annealing y la comparación de su desempeño con métodos de Monte Carlo en su aplicación al modelo de Ising</em>.</p>
+      </header>
+      <article>
+<div class="tx"><section data-num="3.1" id="tipo-y-diseño-de-investigación">
+<h2><span class="num">3.1</span>Tipo y Diseño de Investigación</h2>
+<section data-num="3.1.1" id="tipología-investigación-aplicada-experimental-computacional-cuántico-clásica">
+<h3><span class="num">3.1.1</span>Tipología: investigación aplicada, experimental, computacional
+cuántico-clásica</h3>
+<p>Siguiendo la clasificación estándar de <a href="#ref-Hernandez2014">Hernández Sampieri et al.</a> (2014), este
+trabajo tiene un <strong>enfoque cuantitativo</strong>: todas sus
+conclusiones se apoyan en magnitudes numéricas medidas por simulación
+(<span class="math inline">\(S\)</span>, <span class="math inline">\(S_f\)</span>, <span class="math inline">\(P_s\)</span>, <span class="math inline">\(E_{\text{QA}}\)</span>, <span class="math inline">\(\langle E\rangle_{\text{MC}}\)</span>, <span class="math inline">\(\Delta E\)</span>, <span class="math inline">\(\varepsilon_{\text{rel}}\)</span>), no en
+interpretación cualitativa. Es de <strong>tipo aplicado</strong>: no
+busca extender la teoría del modelo LMG o del Ising en sí –ambos están
+completamente resueltos en la literatura citada en el Marco Teórico–,
+sino aplicar esa teoría ya establecida para construir, calibrar y
+validar un protocolo concreto (compuertas <span class="math inline">\(U_{LMG}\)</span> <span class="math inline">\(\to\)</span> circuito de <em>annealing</em> <span class="math inline">\(\to\)</span> comparación con Monte Carlo). Su
+<strong>nivel</strong> es explicativo-comparativo: no se limita a
+describir el comportamiento de cada pieza por separado, sino que busca
+explicar las diferencias observadas entre el método cuántico y el
+clásico a través de una variable concreta, la entropía de
+entrelazamiento <span class="math inline">\(S_f\)</span> (Cap. 1,
+Problema Específico 3).</p>
+<p>El <strong>diseño</strong> es <strong>experimental de simulación
+computacional</strong>, con una precisión importante respecto al sentido
+clásico del término en <a href="#ref-Hernandez2014">Hernández Sampieri
+et al.</a>: no hay sujetos, muestreo poblacional ni asignación aleatoria
+a grupos de tratamiento, porque no hay población alguna –el
+“experimento” consiste en variar sistemáticamente parámetros de control
+bien definidos (<span class="math inline">\(N\)</span>, <span class="math inline">\(\tau\)</span>, <span class="math inline">\(\Gamma\)</span>, <span class="math inline">\(M\)</span> para el circuito cuántico; <span class="math inline">\(L\)</span>, <span class="math inline">\(T\)</span>, <span class="math inline">\(P\)</span>
+para el Monte Carlo clásico) y registrar las variables dependientes
+resultantes, bajo condiciones perfectamente reproducibles (semillas de
+números aleatorios fijas y reportadas, exigencia ya impuesta por la
+skill <code>ising-montecarlo</code> y respetada en todo el Cap. 4). Esto
+corresponde, en la clasificación de la investigación computacional, a un
+diseño <strong>cuántico-clásico</strong>: las mismas cantidades físicas
+(<span class="math inline">\(E\)</span>, <span class="math inline">\(\Delta E\)</span>) se obtienen por dos vías de
+naturaleza distinta –evolución unitaria de un circuito cuántico
+simulado, y muestreo estocástico de Metropolis– y se comparan bajo el
+mismo criterio estadístico (Cap. 4, umbral <span class="math inline">\(2\sigma_{MC}\)</span>), sin mezclar sus fuentes de
+incertidumbre. Como ya se estableció en la Viabilidad (Cap. 1), no se
+usan datos externos ni hardware cuántico real: toda cifra que aparece en
+el Cap. 5 proviene de ejecutar el código ya mostrado en el Cap. 4 sobre
+esta computadora personal.</p>
+</section>
+</section><section data-num="3.2" id="unidad-de-análisis">
+<h2><span class="num">3.2</span>Unidad de Análisis</h2>
+<p>La unidad de análisis de este trabajo no es un sujeto ni un
+documento, sino una <strong>ejecución individual</strong> (<em>run</em>)
+de uno de los dos procesos de simulación definidos en el Cap. 4, cada
+una identificada de forma única por su tupla de parámetros de control y
+su semilla:</p>
+<ul>
+<li><p><strong>Lado cuántico</strong>: una corrida del circuito de
+<em>annealing</em> Trotterizado, identificada por <span class="math inline">\((N,\tau,\Gamma,M)\)</span> –y, cuando se evalúa la
+compuerta <span class="math inline">\(U_{LMG}\)</span> por separado
+(Cap. 4, Sección 1), por <span class="math inline">\((N,\lambda,\gamma,h,T,n_{\text{steps}})\)</span>–.
+Por ser una simulación de estado exacto (sin ruido, Cap. 4), no lleva
+semilla: su resultado es determinista dado el parámetro.</p></li>
+<li><p><strong>Lado clásico</strong>: una corrida de Monte Carlo
+Metropolis, identificada por <span class="math inline">\((L,T,\text{sweeps de termalización},\text{sweeps
+de medición},\text{semilla})\)</span> para el Ising 2D directo
+(<code>ising_mc.py</code>), o por <span class="math inline">\((L,P,J,\Gamma,\beta,\text{semilla})\)</span> para
+el mapeo de Suzuki–Trotter (<code>suzuki_trotter_mc.py</code>).</p></li>
+</ul>
+<p>De cada unidad de análisis se registran, según corresponda, las
+magnitudes ya definidas operacionalmente en el Cap. 4: la entropía de
+entrelazamiento <span class="math inline">\(S\)</span> o <span class="math inline">\(S_f\)</span>, la probabilidad de éxito <span class="math inline">\(P_s\)</span>, la energía esperada <span class="math inline">\(E_{\text{QA}}\)</span> o <span class="math inline">\(\langle E\rangle_{\text{MC}}\)</span> (con su
+error estándar <span class="math inline">\(\sigma_{MC}\)</span> en el
+caso clásico), y el error relativo <span class="math inline">\(\varepsilon_{\text{rel}}\)</span>. Un barrido (por
+ejemplo, sobre <span class="math inline">\(\tau\)</span> o sobre <span class="math inline">\(T\)</span>) es, en consecuencia, una colección
+ordenada de unidades de análisis que difieren en un único parámetro de
+control, exactamente como se reportará en las tablas del Cap. 5.</p>
+</section><section data-num="3.3" id="técnicas-de-recolección">
+<h2><span class="num">3.3</span>Técnicas de Recolección</h2>
+<section data-num="3.3.1" id="instrumentos-de-simulación-y-recolección-de-datos">
+<h3><span class="num">3.3.1</span>Instrumentos de simulación y recolección de datos</h3>
+<p>A diferencia de un estudio con datos externos, aquí el “instrumento
+de recolección” es, literalmente, el código que genera el dato: no
+existe ninguna fuente de datos ajena a las simulaciones ya presentadas y
+mostradas en el Cap. 4. Los instrumentos, ya implementados y en uso (no
+una descripción prospectiva), son cuatro:</p>
+<ul>
+<li><p><strong>Simulador de estado cuántico exacto</strong>
+(<code>qiskit.quantum_info.Statevector</code>, sin ruido): construye el
+vector de <span class="math inline">\(2^N\)</span> amplitudes tras
+aplicar el circuito de <span class="math inline">\(U_{LMG}\)</span>
+(<code>quantum_circuit.py</code>) o de <em>annealing</em>
+(<code>annealing.py</code>). Es exacto porque <span class="math inline">\(N\le8\)</span> (Cap. 1, Viabilidad) mantiene el
+vector de estado perfectamente manejable, sin necesitar aproximar con
+<em>shots</em> finitos salvo cuando la métrica lo exige explícitamente
+(Cap. 4, distinción entre amplitudes exactas y mediciones
+simuladas).</p></li>
+<li><p><strong>Diagonalización exacta</strong>
+(<code>numpy.linalg.eigh</code>/<code>eigvalsh</code>): resuelve <span class="math inline">\(H_{LMG}\)</span> en la base de Dicke
+(<code>lmg.py</code>) y extrae los autovalores de la matriz densidad
+reducida para la entropía de entrelazamiento (Cap. 4, Sección 1), sin
+ningún paso estocástico.</p></li>
+<li><p><strong>Muestreador de Metropolis de un solo espín</strong>
+(skill <code>ising-montecarlo</code>, implementado en
+<code>ising_mc.py</code> y generalizado en
+<code>suzuki_trotter_mc.py</code> a la red anisótropa <span class="math inline">\(L\times P\)</span> del mapeo de Suzuki–Trotter):
+produce las configuraciones clásicas de espín con termalización y
+medición separadas, siempre con semilla reportada.</p></li>
+<li><p><strong>Orquestador</strong> (<code>main.py</code>): ejecuta y
+reporta los tres instrumentos anteriores sobre los parámetros fijados en
+cada sección del Cap. 5, sin ningún paso manual entre la simulación y el
+número reportado.</p></li>
+</ul>
+<p>No se generan ni se requieren datos sintéticos externos: todo valor
+citado en el Cap. 5 es la salida directa de uno de estos cuatro
+instrumentos, ejecutado sobre esta computadora personal.</p>
+</section>
+</section><section data-num="3.4" id="técnicas-de-análisis-e-interpretación-de-los-resultados">
+<h2><span class="num">3.4</span>Técnicas de Análisis e Interpretación de los Resultados</h2>
+<section data-num="3.4.1" id="validación-de-hipótesis">
+<h3><span class="num">3.4.1</span>Validación de Hipótesis</h3>
+<p>Las tres hipótesis específicas (subsección siguiente) se validan –o
+se rechazan– con los mismos criterios operacionales ya fijados, sin
+ambigüedad, en el Cap. 4 (Métricas de validación y comparación); esta
+subsección solo los reúne explícitamente como criterio de decisión, sin
+adelantar aquí ningún resultado numérico:</p>
+<ol>
+<li><p><strong>H1 (LMG y <span class="math inline">\(U_{LMG}\)</span>)</strong> se acepta si, para el
+<span class="math inline">\(N\)</span> y <span class="math inline">\(h\)</span> finalmente usados en el Cap. 5, la
+fidelidad de <span class="math inline">\(U_{LMG}\)</span> frente a la
+evolución exacta supera <span class="math inline">\(0.95\)</span>
+<em>y</em> el error relativo de energía cumple <span class="math inline">\(\varepsilon_{\text{rel}}&lt;5\%\)</span> frente a
+la diagonalización exacta de <span class="math inline">\(H_{LMG}\)</span> (Cap. 4, primera validación de
+<span class="math inline">\(\varepsilon_{\text{rel}}\)</span>). Basta
+que <em>uno</em> de los dos umbrales falle para rechazarla.</p></li>
+<li><p><strong>H2 (protocolo de <em>annealing</em>)</strong> se acepta
+si <span class="math inline">\(P_s\)</span> crece monótonamente (o, al
+menos, de forma consistente dentro del ruido de discretización) al
+aumentar <span class="math inline">\(\tau\)</span> a <span class="math inline">\(\Gamma\)</span> y <span class="math inline">\(N\)</span> fijos –la tendencia exigida por el
+teorema adiabático (Cap. 4)– <em>y</em> si <span class="math inline">\(P_s\gg P_s^{\text{azar}}\)</span> para los tiempos
+de <em>annealing</em> reportados como adiabáticos. No se fija aquí
+ningún valor absoluto de <span class="math inline">\(P_s\)</span> como
+umbral, siguiendo la misma decisión ya justificada en el
+Cap. 4.</p></li>
+<li><p><strong>H3 (comparación cuántico-clásica)</strong> se acepta si
+la clasificación de <span class="math inline">\(\Delta E\)</span>
+(Cap. 4, criterio de <span class="math inline">\(2\sigma_{MC}\)</span>)
+resulta <strong>Comparable</strong> o <strong>Superior</strong> en la
+mayoría de las configuraciones evaluadas, <em>y</em> si se observa una
+correlación –de signo consistente con la interpretación física dada en
+el Cap. 4– entre <span class="math inline">\(\Delta E\)</span> y <span class="math inline">\(S_f\)</span> a lo largo del barrido de parámetro
+de control. Una correlación débil o ausente no invalida por sí sola la
+clasificación de <span class="math inline">\(\Delta E\)</span>: son dos
+afirmaciones distintas dentro de la misma hipótesis, y se reportan por
+separado en el Cap. 5.</p></li>
+</ol>
+<p>Ninguno de estos tres criterios se modifica después de ver los
+números: quedan fijados aquí, antes de la ejecución sistemática del
+Cap. 5, precisamente para que la validación no pueda ajustarse al
+resultado obtenido.</p>
+</section>
+</section><section data-num="3.5" id="ética-de-la-investigación">
+<h2><span class="num">3.5</span>Ética de la Investigación</h2>
+<p>El estudio es enteramente computacional: consiste en simulación
+numérica con software libre (Python, NumPy, Qiskit) sobre datos
+generados por el propio código, sin sujetos humanos, animales, datos
+personales ni información sensible de ningún tipo. Por lo tanto no
+involucra los riesgos éticos habituales de la investigación con seres
+vivos (consentimiento informado, confidencialidad, riesgo físico o
+psicológico), y la responsabilidad ética se reduce, en este caso, a la
+<strong>honestidad científica</strong>: no inventar ni ajustar
+resultados numéricos para que coincidan con lo esperado (disciplina ya
+exigida explícitamente en el Cap. 4, por ejemplo al no fijar de antemano
+un umbral de <span class="math inline">\(P_s\)</span> ni una correlación
+esperada entre <span class="math inline">\(\Delta E\)</span> y <span class="math inline">\(S_f\)</span>), reportar explícitamente las
+limitaciones y aproximaciones del método (errores de Trotter, tamaño
+finito, ruido estadístico del Monte Carlo, ya cuantificados donde
+corresponde), y citar correctamente la literatura de LMG, Ising y
+computación cuántica usada como referencia de validación
+(Bibliografía.bib), sin presentar como propio ningún resultado teórico
+ya establecido en ella.</p>
+</section><section data-num="3.6" id="hipótesis-y-variables">
+<h2><span class="num">3.6</span>Hipótesis y Variables</h2>
+<section data-num="3.6.1" id="hipótesis-general">
+<h3><span class="num">3.6.1</span>Hipótesis General</h3>
+<p>Es posible construir un circuito cuántico basado en el modelo LMG,
+validado frente a resultados exactos de la literatura con un error
+relativo <span class="math inline">\(\varepsilon_{\text{rel}}&lt;5\%\)</span>, que
+ejecute un protocolo de <em>quantum annealing</em> sobre el modelo de
+Ising con un desempeño –medido por <span class="math inline">\(\Delta
+E=E_{\text{QA}}-\langle E\rangle_{\text{MC}}\)</span>– clasificado como
+comparable o superior frente a una simulación clásica de Monte Carlo
+sobre el mapeo de Suzuki–Trotter; y las diferencias observadas entre
+ambos métodos están relacionadas con la entropía de entrelazamiento
+final <span class="math inline">\(S_f\)</span> generada por las
+compuertas derivadas del LMG.</p>
+</section>
+<section data-num="3.6.2" id="hipótesis-específicas">
+<h3><span class="num">3.6.2</span>Hipótesis Específicas</h3>
+<ul>
+<li><p><strong>H1</strong> (asociada al Problema Específico 1, Cap. 1):
+la entropía de entrelazamiento <span class="math inline">\(S\)</span>
+del estado generado por las compuertas <span class="math inline">\(U_{LMG}\)</span>, obtenida analíticamente mediante
+estados coherentes de espín del LMG, permite calibrar pulsos Rabi que
+reproducen la energía del estado fundamental del Ising disponible en la
+literatura, con fidelidad de estado preparado mayor a <span class="math inline">\(0.95\)</span> y error relativo menor al <span class="math inline">\(5\%\)</span>.</p></li>
+<li><p><strong>H2</strong> (asociada al Problema Específico 2, Cap. 1):
+el protocolo de <em>quantum annealing</em> obtenido al trotterizar <span class="math inline">\(H(t)\)</span> con rotaciones de un qubit (campo
+transverso) y compuertas <span class="math inline">\(U_{LMG}\)</span>
+calibradas (acoplamiento) alcanza una probabilidad de éxito <span class="math inline">\(P_s\)</span> que crece con el tiempo total de
+<em>annealing</em> <span class="math inline">\(\tau\)</span> y con la
+lentitud relativa del <em>schedule</em> frente al campo transverso <span class="math inline">\(\Gamma\)</span>, superando significativamente la
+probabilidad de acierto al azar <span class="math inline">\(P_s^{\text{azar}}\)</span>.</p></li>
+<li><p><strong>H3</strong> (asociada al Problema Específico 3, Cap. 1):
+al comparar el protocolo de <em>quantum annealing</em> con Monte Carlo
+clásico sobre el mapeo de Suzuki–Trotter a 2D, la diferencia de energías
+<span class="math inline">\(\Delta E\)</span> se clasifica como
+comparable o superior según el criterio de <span class="math inline">\(2\sigma_{MC}\)</span>, y su magnitud está
+correlacionada con la entropía de entrelazamiento final <span class="math inline">\(S_f\)</span> generada durante el
+protocolo.</p></li>
+</ul>
+</section>
+</section><section data-num="3.7" id="identificación-de-las-variables">
+<h2><span class="num">3.7</span>Identificación de las Variables</h2>
+<section data-num="3.7.1" id="variable-independiente">
+<h3><span class="num">3.7.1</span>Variable Independiente</h3>
+<p>Circuito cuántico basado en el modelo LMG, generado mediante
+evolución temporal controlada por oscilaciones de Rabi, con dimensiones:
+número de qubits <span class="math inline">\(N\)</span>, tiempo total de
+<em>annealing</em> <span class="math inline">\(\tau\)</span>, campo
+transverso <span class="math inline">\(\Gamma\)</span>, y forma/duración
+de los pulsos Rabi (consistente con el Cap. 1).</p>
+</section>
+<section data-num="3.7.2" id="variables-dependientes">
+<h3><span class="num">3.7.2</span>Variables Dependientes</h3>
+<ul>
+<li><p>Entropía de entrelazamiento <span class="math inline">\(S\)</span> del estado generado por <span class="math inline">\(U_{\text{LMG}}\)</span>.</p></li>
+<li><p>Entropía de entrelazamiento final <span class="math inline">\(S_f\)</span> al término del protocolo de
+<em>annealing</em>.</p></li>
+<li><p>Probabilidad de éxito <span class="math inline">\(P_s\)</span>
+del protocolo de <em>annealing</em>, en función de <span class="math inline">\(\tau\)</span> y <span class="math inline">\(\Gamma\)</span>.</p></li>
+<li><p>Diferencia de energía <span class="math inline">\(\Delta E =
+E_{\text{QA}} - \langle E\rangle_{\text{MC}}\)</span>.</p></li>
+<li><p>Error relativo de validación <span class="math inline">\(\varepsilon_{\text{rel}} = \dfrac{|E_{\text{sim}}
+- E_{\text{exacto}}|}{|E_{\text{exacto}}|}\times
+100\%\)</span>.</p></li>
+</ul>
+</section>
+</section><section data-num="3.8" id="operacionalización-de-las-variables">
+<h2><span class="num">3.8</span>Operacionalización de las Variables</h2>
+<p>La siguiente tabla reproduce los umbrales ya fijados en el Cap. 1
+(Planteamiento del Problema), junto con el instrumento exacto de
+medición de cada variable –ya implementado, no prospectivo, en el
+<em>pipeline</em> de <code>Claude/main.py</code> y submódulos descrito
+en la Sección 3 de este capítulo–.</p>
+<div id="tab:variables">
+<div class="tabla"><table>
+<caption><strong>Tabla 3.1.</strong> Variables dependientes e
+independientes del estudio</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><strong>Variable</strong></th>
+<th style="text-align: left;"><strong>Problema Asociado</strong></th>
+<th style="text-align: left;"><strong>Valor Meta</strong></th>
+<th style="text-align: left;"><strong>Instrumento de
+Medición</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Error relativo (<span class="math inline">\(\varepsilon_{\text{rel}}\)</span>)</td>
+<td style="text-align: left;">General (validación global)</td>
+<td style="text-align: left;"><span class="math inline">\(&lt;
+5\%\)</span></td>
+<td style="text-align: left;">Diagonalización exacta / Jordan–Wigner del
+Ising 1D vs. energía del circuito simulado (Qiskit)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Entropía de entrelazamiento (<span class="math inline">\(S\)</span>)</td>
+<td style="text-align: left;">Específico 1 (compuertas <span class="math inline">\(U_{\text{LMG}}\)</span>)</td>
+<td style="text-align: left;">Fidelidad <span class="math inline">\(&gt;
+0.95\)</span></td>
+<td style="text-align: left;">Estados coherentes de espín del LMG +
+tomografía de estado simulada (Qiskit Statevector)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Probabilidad de éxito (<span class="math inline">\(P_s\)</span>)</td>
+<td style="text-align: left;">Específico 2 (protocolo de
+<em>annealing</em>)</td>
+<td style="text-align: left;"><span class="math inline">\(P_s\gg
+P_s^{\text{azar}}=2/2^N\)</span>; sin umbral absoluto (criterio
+justificado en el Cap. 4)</td>
+<td style="text-align: left;">Circuito trotterizado, <em>shots</em>
+simulados y amplitudes exactas del <em>statevector</em></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Diferencia de energía (<span class="math inline">\(\Delta E\)</span>) y entropía final (<span class="math inline">\(S_f\)</span>)</td>
+<td style="text-align: left;">Específico 3 (comparación
+cuántico–clásica)</td>
+<td style="text-align: left;">Clasificar como comparable/superior</td>
+<td style="text-align: left;">Simulación cuántica (<span class="math inline">\(E_{\text{QA}}\)</span>) vs. Monte Carlo Metropolis
+sobre mapeo Suzuki–Trotter (<span class="math inline">\(\langle
+E\rangle_{\text{MC}}\)</span>)</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</section><section data-num="3.9" id="sec:matriz-consistencia">
+<h2><span class="num">3.9</span>Matriz de consistencia</h2>
+<p>A continuación se mostrará una tabla que resume y relaciona los
+parámetros que estudiaremos, las problemáticas que buscamos solucionar y
+nuestros objetivos.</p>
+<div class="tabla"><table>
+<thead>
+<tr class="header cabeza">
+<th style="text-align: center;"><span class="c-blanco"><strong>Problema</strong></span></th>
+<th style="text-align: center;"><span class="c-blanco"><strong>Objetivo</strong></span></th>
+<th style="text-align: center;"><span class="c-blanco"><strong>Metodología y
+variables</strong></span></th>
+<th style="text-align: center;"><span class="c-blanco"><strong>Hipótesis</strong></span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">¿Es posible construir un entorno de
+computación cuántica basado en el modelo LMG que, mediante compuertas
+cuánticas generadas por la evolución temporal bajo oscilaciones de Rabi,
+permita ejecutar un protocolo de <span class="math inline">\(quantum\
+annealing\)</span> aplicado al modelo de Ising, que en la comparación de
+su desempeño con simulaciones clásicas de Monte Carlo demuestre tener
+ventajas, y que, en comparación con la literatura, presente un error
+relativo menor al 5<span class="math inline">\(\%\)</span>?</td>
+<td style="text-align: left;">Diseñar y caracterizar un entorno de
+computación cuántica basado en el modelo LMG, cuyas compuertas se
+generen mediante evolución temporal controlada por oscilaciones de Rabi,
+para ejecutar un protocolo de quantum annealing aplicado al modelo de
+Ising; validar dicho entorno frente a resultados exactos de la
+literatura con un error relativo menor al 5<span class="math inline">\(\%\)</span>, y comparar su desempeño con
+simulaciones clásicas de Monte Carlo, evaluando si presenta ventajas, y
+<span class="c-vino">atribuir las diferencias al entrelazamiento
+<span class="math inline">\(S_f\)</span> generado por el
+LMG</span>.</td>
+<td style="text-align: left;"><strong>Var. independiente:</strong> <span class="math inline">\(\varepsilon_{rel}\)</span> del circuito validado.
+<strong>Var. dependendiente:</strong> <span class="math inline">\(S\)</span>, <span class="c-vino"><span class="math inline">\(S_f\)</span></span>, <span class="math inline">\(P_s\)</span>, <span class="math inline">\(E_{QA}\)</span>, <span class="math inline">\(\langle E\rangle_{MC}\)</span>, <span class="math inline">\(\Delta E\)</span>. <strong>Método
+general:</strong> Primero se resuelve el LMG y con eso se arma un
+circuito que imita al Ising. Ese circuito se corre como un proceso de
+enfriamiento cuántico (<em>quantum annealing</em>). Aparte, se simula el
+mismo problema de forma clásica con Monte Carlo. Al final se comparan
+las dos energías obtenidas, y se revisa si la diferencia se explica por
+el entrelazamiento que generó el circuito cuántico. <strong>Proceso
+especifico:</strong> Solución variacional del LMG <span class="math inline">\(\to\)</span> ansatz <span class="math inline">\(U_{LMG}\)</span> optimizado contra <span class="math inline">\(H_{Ising}\)</span> <span class="math inline">\(\to\)</span> <em>quantum annealing</em> vía
+Trotter <span class="math inline">\(\to\)</span> Monte Carlo por
+Suzuki–Trotter <span class="math inline">\(\to\)</span> comparación
+según el criterio <span class="math inline">\(\to\)</span> correlación
+con <span class="math inline">\(S_f\)</span>.</td>
+<td style="text-align: left;">Si es posible construir un circuito
+validado (<span class="math inline">\(\varepsilon_{rel}&lt;5\%\)</span>,
+<span class="math inline">\(F&gt;0.95\)</span>) y un protocolo de
+<em>quantum annealing</em> clasificado como comparable o superior según
+<span class="math inline">\(\Delta E\)</span>, con evidencia de que
+<span class="math inline">\(S_f\)</span> explica las diferencias.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="color:#3D6A96"><strong>PE1.</strong></span> ¿Qué características
+de las interacciones colectivas del LMG permiten generar compuertas
+cuánticas entrelazantes, y con qué precisión puede un ansatz variacional
+construido a partir de ellas reproducir la energía del estado
+fundamental del Ising disponible en la literatura, garantizando un error
+relativo menor al 5%?</td>
+<td style="text-align: left;">Obtener analíticamente la entropía de
+entrelazamiento <span class="math inline">\(S\)</span> del modelo LMG
+mediante estados coherentes de espín, y derivar los pulsos Rabi que
+generan compuertas nativas <span class="math inline">\(U_{LMG}\)</span>,
+exigiendo que la fidelidad del estado preparado supere <span class="math inline">\(0.95\)</span>.</td>
+<td style="text-align: left;"><strong>Var. dependiente:</strong> <span style="color:#3D6A96"><span class="math inline">\(S\)</span></span>
+(entropía de entrelazamiento del estado generado por <span class="math inline">\(U_{LMG}\)</span>). <strong>Instrumento:</strong>
+diagonalización exacta de <span class="math inline">\(H_{LMG}\)</span>
+en la base de Dicke (<code>lmg.py</code>) + circuito Trotterizado de
+<span class="math inline">\(U_{LMG}\)</span> en Qiskit
+(<code>quantum_circuit.py</code>), fidelidad frente a la evolución
+exacta.</td>
+<td style="text-align: left;"><span style="color:#3D6A96"><strong>H1.</strong></span> La entropía <span class="math inline">\(S\)</span>, obtenida analíticamente vía estados
+coherentes de espín, permite calibrar pulsos Rabi que reproducen la
+energía del Ising con fidelidad <span class="math inline">\(&gt;0.95\)</span> y <span class="math inline">\(\varepsilon_{rel}&lt;5\%\)</span>.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span style="color:#2F6F77"><strong>PE2.</strong></span> ¿Cómo se implementa
+un protocolo de <em>quantum annealing</em> para el modelo de Ising
+trotterizando <span class="math inline">\(H(t)\)</span> con rotaciones
+de un qubit y compuertas <span class="math inline">\(U_{LMG}\)</span>
+calibradas, y cuál es la probabilidad de éxito <span class="math inline">\(P_s\)</span> en función del tiempo de
+<em>annealing</em> y del campo transverso?</td>
+<td style="text-align: left;">Diseñar y simular el circuito de
+<em>quantum annealing</em> trotterizando <span class="math inline">\(H(t)\)</span> con rotaciones de un qubit para el
+campo transverso y <span class="math inline">\(U_{LMG}\)</span>
+calibrado para el acoplamiento, calculando la probabilidad de éxito
+<span class="math inline">\(P_s\)</span> en función del tiempo de
+<em>annealing</em> y del campo.</td>
+<td style="text-align: left;"><strong>Var. dependiente:</strong> <span style="color:#2F6F77"><span class="math inline">\(P_s\)</span></span> en
+función de <span class="math inline">\(\tau\)</span> y <span class="math inline">\(\Gamma\)</span>. <strong>Instrumento:</strong>
+circuito de <em>annealing</em> Trotterizado (<code>annealing.py</code>),
+estado final exacto y/o mediciones simuladas, comparado contra <span class="math inline">\(P_s^{\text{azar}}=2/2^N\)</span>.</td>
+<td style="text-align: left;"><span style="color:#2F6F77"><strong>H2.</strong></span> <span class="math inline">\(P_s\)</span> crece con <span class="math inline">\(\tau\)</span> (a <span class="math inline">\(\Gamma\)</span>, <span class="math inline">\(N\)</span> fijos), acercándose al régimen
+adiabático, y supera significativamente <span class="math inline">\(P_s^{\text{azar}}\)</span>.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span style="color:#7A5A92"><strong>PE3.</strong></span> ¿Cómo se comparan los
+resultados del <em>quantum annealing</em> con los de Monte Carlo clásico
+realizado sobre el mapeo de Suzuki–Trotter a 2D, y qué papel juega la
+entropía de entrelazamiento final <span class="math inline">\(S_f\)</span> en las diferencias observadas?</td>
+<td style="text-align: left;">Implementar la simulación clásica de Monte
+Carlo sobre el mapeo de Suzuki–Trotter del Ising cuántico a un Ising
+clásico 2D, y evaluar <span class="math inline">\(\Delta
+E=E_{QA}-\langle E\rangle_{MC}\)</span>, clasificando el desempeño como
+comparable o superior y correlacionando <span class="math inline">\(\Delta E\)</span> con <span class="math inline">\(S_f\)</span>.</td>
+<td style="text-align: left;"><strong>Var. dependiente:</strong> <span style="color:#7A5A92"><span class="math inline">\(\Delta
+E\)</span></span> <span class="math inline">\(=E_{QA}-\langle
+E\rangle_{MC}\)</span>. <strong>Instrumento:</strong> Monte Carlo
+Metropolis sobre la red anisótropa <span class="math inline">\(L\times
+P\)</span> de Suzuki–Trotter (<code>suzuki_trotter_mc.py</code>),
+clasificación por <span class="math inline">\(2\sigma_{MC}\)</span>,
+correlación con <span class="math inline">\(S_f=-\text{Tr}(\rho_L\log_2\rho_L)\)</span> del
+estado final del <em>annealing</em>.</td>
+<td style="text-align: left;"><span style="color:#7A5A92"><strong>H3.</strong></span> <span class="math inline">\(\Delta E\)</span> se clasifica como comparable o
+superior, y su magnitud está correlacionada con <span class="math inline">\(S_f\)</span>.</td>
+</tr>
+</tbody>
+</table></div>
+</section></div>
+      </article>
+      <section class="refs" id="referencias"><h2>Referencias</h2><div class="csl-entry" id="ref-Hernandez2014" role="listitem">
+Hernández Sampieri, Roberto, Carlos Fernández Collado, y María del Pilar
+Baptista Lucio. 2014. <em>Metodolog<span>í</span>a de la
+investigaci<span>ó</span>n</em>. 6ta ed. M<span>é</span>xico D.F.:
+McGraw-Hill.
+</div></section>
+      <nav class="pasos" aria-label="Capítulos"><a class="ant" href="annealing.html"><small>Anterior</small><span>Quantum annealing y Monte Carlo</span></a><a class="sig" href="laboratorio.html"><small>Siguiente</small><span>Laboratorio de juguete</span></a></nav>
+    </main>
+
+    <aside class="ts-toc" aria-label="En esta página">
+      <p>En esta página</p>
+      <ol><li class="t2"><a href="#tipo-y-diseño-de-investigación"><b>3.1</b>Tipo y Diseño de Investigación</a></li><li class="t3"><a href="#tipología-investigación-aplicada-experimental-computacional-cuántico-clásica"><b>3.1.1</b>Tipología: investigación aplicada, experimental, computacional
+cuántico-clásica</a></li><li class="t2"><a href="#unidad-de-análisis"><b>3.2</b>Unidad de Análisis</a></li><li class="t2"><a href="#técnicas-de-recolección"><b>3.3</b>Técnicas de Recolección</a></li><li class="t3"><a href="#instrumentos-de-simulación-y-recolección-de-datos"><b>3.3.1</b>Instrumentos de simulación y recolección de datos</a></li><li class="t2"><a href="#técnicas-de-análisis-e-interpretación-de-los-resultados"><b>3.4</b>Técnicas de Análisis e Interpretación de los Resultados</a></li><li class="t3"><a href="#validación-de-hipótesis"><b>3.4.1</b>Validación de Hipótesis</a></li><li class="t2"><a href="#ética-de-la-investigación"><b>3.5</b>Ética de la Investigación</a></li><li class="t2"><a href="#hipótesis-y-variables"><b>3.6</b>Hipótesis y Variables</a></li><li class="t3"><a href="#hipótesis-general"><b>3.6.1</b>Hipótesis General</a></li><li class="t3"><a href="#hipótesis-específicas"><b>3.6.2</b>Hipótesis Específicas</a></li><li class="t2"><a href="#identificación-de-las-variables"><b>3.7</b>Identificación de las Variables</a></li><li class="t3"><a href="#variable-independiente"><b>3.7.1</b>Variable Independiente</a></li><li class="t3"><a href="#variables-dependientes"><b>3.7.2</b>Variables Dependientes</a></li><li class="t2"><a href="#operacionalización-de-las-variables"><b>3.8</b>Operacionalización de las Variables</a></li><li class="t2"><a href="#sec:matriz-consistencia"><b>3.9</b>Matriz de consistencia</a></li></ol>
+    </aside>
+  </div>
+
+  <footer class="ts-pie">© 2025 Alexis R. Salvatierra · Todos los derechos reservados</footer>
+  <script src="../js/tesis.js" defer></script>
+  <script src="../js/efectos.js" defer></script>
+</body>
+</html>

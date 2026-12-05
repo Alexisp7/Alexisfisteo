@@ -129,3 +129,7 @@ html.fx-llega body.ti-pagina::after { background:#fff !important; }
 }
 .ti.ti-solo { padding-bottom:0; }
 .ti.ti-solo .ti-cab { border-bottom:0; padding-bottom:8px; }
+
+/* texto corrido: el papel es el mismo blanco de la página, sin bordes ni sombras */
+.lt-hojas.continuo { gap:0; }
+.lt-hojas.continuo .lt-hoja, .lt-hojas.continuo .lt-hoja.sigue, .lt-hojas.continuo .lt-hoja.parte { margin-top:0; box-shadow:none; }

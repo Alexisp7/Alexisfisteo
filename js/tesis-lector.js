@@ -21,12 +21,11 @@
 
   function arma(M) {
     const W = M.ancho, H = M.alto;
+    if (M.continuo) col.classList.add('continuo');
     // ---------- hojas (con su alto ya conocido: la página aparece completa antes de dibujarse)
     const hojas = M.hojas.map(([pag, top, bot, orig], i) => {
       const el = document.createElement('div');
       el.className = 'lt-hoja';
-      if (top < H - 1) el.classList.add('corte-arriba');
-      if (bot > 1) el.classList.add('corte-abajo');
       const prev = M.hojas[i - 1];
       if (prev && prev[0] === pag) { el.classList.add('sigue'); col.lastElementChild.classList.add('parte'); }
       el.dataset.pag = orig;
